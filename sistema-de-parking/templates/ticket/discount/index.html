@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+{% endblock %}
+
+<div class="card mb-4">
+  <div class="card-header">
+    <h3 class="mb-0">Nueva tarifa fija / descuento</h3>
+  </div>
+  <div class="card-body">
+    <form id="discount-create-form" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="new-label" class="form-label fw-semibold">Identificador</label>
+        <input type="text" id="new-label" class="form-control" placeholder="Ej: ALAS, EVENTO" maxlength="50" required autocomplete="off">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="new-kind" class="form-label fw-semibold">Tipo</label>
+        <select id="new-kind" class="form-select">
+          <option value="PERCENT" selected>Descuento (%)</option>
+          <option value="FIXED">Tarifa fija ($)</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="new-value" class="form-label fw-semibold" id="new-value-label">Porcentaje</label>
+        <div class="input-group">
+          <span class="input-group-text" id="new-prefix" style="display:none;">$</span>
+          <input type="number" id="new-value" class="form-control" placeholder="10" min="0" max="100" step="0.01" required>
+          <span class="input-group-text" id="new-suffix">%</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-1">
+        <div class="form-check form-switch mt-4">
+          <input class="form-check-input" type="checkbox" id="new-active" checked>
+          <label class="form-check-label" for="new-active">Activo</label>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <button type="submit" class="btn btn-success w-100">+ Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="mb-0">Tarifas fijas y descuentos</h3>
+  </div>
+  <div class="card-body">
+    <table class="table table-sm fs-9 mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Identificador</th>
+          <th class="text-center">Tipo</th>
+          <th class="text-center">Valor</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center" style="width: 160px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="discount-tbody">
+        <tr><td colspan="5" class="text-center text-muted py-3">Cargando…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'build/js/views/ticket/discount/index.js' %}"></script>
+{% endblock %}

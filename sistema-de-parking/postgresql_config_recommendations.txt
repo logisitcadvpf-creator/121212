@@ -1,0 +1,77 @@
+# =============================================================================
+# CONFIGURACIÓN RECOMENDADA PARA postgresql.conf EN EL SERVIDOR
+# =============================================================================
+# Agregar estas líneas al final del archivo o modificar si ya existen
+# Después de los cambios, reiniciar PostgreSQL: net stop postgresql-x64-XX && net start postgresql-x64-XX
+
+# 1. TIMEOUTS - CRÍTICO para evitar que se acumulen conexiones
+# -----------------------------------------------------------------------------
+# Cierra transacciones que quedan idle (inactivas) después de 10 minutos
+# Esto evita que se acumulen conexiones "idle in transaction" que bloquean recursos
+idle_in_transaction_session_timeout = '10min'
+
+# Timeout para statements individuales (queries) - 5 minutos máximo
+# Si un query tarda más de esto, se cancela (ajustar según necesidad)
+statement_timeout = '5min'
+
+# Cierra conexiones completamente idle después de 30 minutos
+# Libera recursos de conexiones que no están haciendo nada
+idle_session_timeout = '30min'
+
+
+# 2. CONFIGURACIÓN DE CONEXIONES
+# -----------------------------------------------------------------------------
+# Número máximo de conexiones (con 16GB RAM, 100 es razonable)
+max_connections = 100
+
+# Conexiones reservadas para superusuarios (para mantenimiento de emergencia)
+superuser_reserved_connections = 3
+
+
+# 3. MEMORIA - Para servidor con 16GB RAM
+# -----------------------------------------------------------------------------
+# Memoria compartida para caché de PostgreSQL (25% de RAM = ~4GB)
+# Ayuda a mantener datos frecuentes en memoria
+shared_buffers = 4GB
+
+# Memoria de trabajo por operación (ordenamiento, hash, etc)
+# Con max_connections=100: 64MB es razonable
+work_mem = 64MB
+
+# Memoria para operaciones de mantenimiento (VACUUM, CREATE INDEX, etc)
+maintenance_work_mem = 512MB
+
+# Memoria para WAL buffers
+wal_buffers = 16MB
+
+
+# 4. LOGGING - Para diagnosticar problemas
+# -----------------------------------------------------------------------------
+# Log de conexiones y desconexiones (útil para debugging)
+log_connections = on
+log_disconnections = on
+
+# Log de statements que tarden más de 1 segundo
+log_min_duration_statement = 1000
+
+# Log de transacciones idle in transaction que duren más de 5 minutos
+log_lock_waits = on
+
+
+# 5. AUTOVACUUM - Limpieza automática (IMPORTANTE)
+# -----------------------------------------------------------------------------
+# Asegurar que autovacuum esté activo (debería estar por defecto)
+autovacuum = on
+
+# Frecuencia de limpieza (cada minuto revisa si hay que limpiar)
+autovacuum_naptime = 1min
+
+
+# =============================================================================
+# NOTAS IMPORTANTES:
+# =============================================================================
+# 1. Después de modificar postgresql.conf, DEBES reiniciar PostgreSQL
+# 2. Para verificar que se aplicaron: SELECT name, setting FROM pg_settings WHERE name IN ('idle_in_transaction_session_timeout', 'statement_timeout');
+# 3. Estos valores son recomendaciones - ajustar según el uso real
+# 4. BACKUP del postgresql.conf antes de modificar
+# =============================================================================

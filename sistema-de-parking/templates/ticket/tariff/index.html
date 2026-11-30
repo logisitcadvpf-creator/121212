@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+{% endblock %}
+
+<script>
+  const TARIFF_EDIT_URL = "{% url 'tariff.edit' id=0 %}";
+  const TARIFF_DETAIL_URL = "{% url 'tariff.view' id=0 %}";
+  const TARIFFS_URL = "{% url 'tariff.datatables' %}";
+
+  // Permisos del usuario
+  const CAN_EDIT_TARIFF = {{ perms.ticket.change_tariff|yesno:"true,false" }};
+  const CAN_DELETE_TARIFF = {{ perms.ticket.delete_tariff|yesno:"true,false" }};
+</script>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">Listado de Tarifas</h3>
+    <div class="d-flex gap-2">
+      <a href="{% url 'tariff.documentation' %}" class="btn btn-outline-info btn-sm">
+        <i class="uil uil-book-open me-1"></i>
+        Ver Documentación
+      </a>
+      {% if perms.ticket.add_tariff %}
+      <a href="{% url 'tariff.create' %}" class="btn btn-success btn-sm">+ Nueva Tarifa</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <table id="tariffTable" class="table table-sm fs-9 mb-0 overflow-hidden">
+      <thead>
+        <tr>
+          <th>Tipo de Vehículo</th>
+          <th>1° Hora</th>
+          <th>+5 min</th>
+          <th>Diaria</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="datatable">
+        <!-- DataTables llenará este tbody automáticamente -->
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'build/js/views/ticket/tariff/index.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-AR" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Parking | Pedestal Abonados</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/img/favicons/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/img/favicons/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/img/favicons/favicon-16x16.png' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'assets/img/favicons/favicon.ico' %}">
+    <script src="{% static 'vendors/simplebar/simplebar.min.js' %}"></script>
+    <script src="{% static 'assets/js/config.js' %}"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;700;800;900&display=swap" rel="stylesheet">
+    <link href="{% static 'vendors/simplebar/simplebar.min.css' %}" rel="stylesheet">
+    <link href="{% static 'assets/css/theme.min.css' %}" type="text/css" rel="stylesheet">
+    <link href="{% static 'assets/css/user.min.css' %}" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.8/css/line.css">
+    <script src="{% static 'vendors/fontawesome/all.min.js' %}"></script>
+
+    <link href="{% static 'build/css/views/home/pedestal_abonados.min.css' %}" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Campo oculto para capturar lectura del lector de tarjetas (keyboard wedge) -->
+    <input type="text" id="card-input" autocomplete="off"
+           style="position:absolute;left:-9999px;opacity:0;" tabindex="-1" />
+
+    <main class="screen">
+        <header style="display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;">
+            <img class="brand" src="{% static 'assets/img/icons/rottec.png' %}" alt="Rottec">
+            {% if debug %}
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="js-test-sound" data-sound="bienvenido" style="padding:8px 16px; border-radius:8px; border:2px solid #10b981; background:#d1fae5; color:#065f46; font-weight:700; cursor:pointer;">
+                    ▶ Bienvenido
+                </button>
+                <button class="js-test-sound" data-sound="por-vencer" style="padding:8px 16px; border-radius:8px; border:2px solid #fcd34d; background:#fef3c7; color:#78350f; font-weight:700; cursor:pointer;">
+                    ▶ Por vencer
+                </button>
+                <button class="js-test-sound" data-sound="adios" style="padding:8px 16px; border-radius:8px; border:2px solid #fca5a5; background:#fee2e2; color:#7f1d1d; font-weight:700; cursor:pointer;">
+                    ▶ Vencido
+                </button>
+            </div>
+            {% endif %}
+        </header>
+
+        <section class="panel">
+            <!-- Badge de dirección -->
+            <div id="direction-badge" class="direction-badge">
+                <i id="direction-icon" class="fas fa-car"></i>
+                <span id="direction-text">ENTRADA</span>
+            </div>
+
+            <!-- Mensaje principal -->
+            <h1 id="status-message" class="waiting">Esperando lectura</h1>
+
+            <!-- Icono de tarjeta (solo en estado card) -->
+            <div id="card-icon"><i class="fas fa-id-card"></i></div>
+
+            <!-- Spinner (solo card processing) -->
+            <div class="spinner-ring" id="spinner"></div>
+
+            <!-- Patente -->
+            <div id="plate-value">---</div>
+
+            <!-- Nombre del abonado -->
+            <p id="subscriber-name"></p>
+
+            <!-- Aviso de vencimiento (expiring_soon / grace_period / expired) -->
+            <div id="expiry-alert" style="display:none; margin: 10px auto 0; max-width: 900px;
+                 padding: 14px 28px; border-radius: 16px; font-size: clamp(18px,1.8vw,32px);
+                 font-weight: 800; letter-spacing: 0.02em;">
+                <i id="expiry-icon" class="fas fa-exclamation-triangle" style="margin-right:10px;"></i>
+                <span id="expiry-text"></span>
+            </div>
+
+            <!-- Subtítulo / timestamp -->
+            <p id="status-subtitle">La patente detectada se mostrará aquí</p>
+        </section>
+
+        <footer class="footer">
+            <i class="fas fa-clock"></i>
+            <p id="clock"></p>
+        </footer>
+    </main>
+
+    <!-- Sonidos de pedestal -->
+    <audio id="snd-bienvenido"  src="{% static 'sounds/bienvenido.m4a' %}"       preload="auto"></audio>
+    <audio id="snd-por-vencer" src="{% static 'sounds/abono-por-vencer.m4a' %}" preload="auto"></audio>
+    <audio id="snd-adios"      src="{% static 'sounds/adios.m4a' %}"           preload="auto"></audio>
+
+    <script>
+        const ENTRADA_RFID_VALIDATE_URL = "{% url 'rfid-validate' %}";
+        const ENTRADA_SSE_URL = "{% url 'abonados_sse' %}";
+    </script>
+    <script src="{% static 'build/js/views/home/pedestal_abonados.js' %}"></script>
+</body>
+
+</html>

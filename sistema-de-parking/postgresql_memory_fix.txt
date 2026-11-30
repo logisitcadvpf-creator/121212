@@ -1,0 +1,83 @@
+# =============================================================================
+# FIX CRÍTICO PARA postgresql.conf - CONFIGURACIÓN DE MEMORIA
+# =============================================================================
+# Ubicación: C:\Program Files\PostgreSQL\[VERSION]\data\postgresql.conf
+#
+# PROBLEMA DETECTADO:
+# - shared_buffers actual: 128MB (MUY BAJO para servidor con 16GB RAM)
+# - work_mem actual: 4MB (BAJO)
+# - maintenance_work_mem actual: 64MB (OK)
+#
+# Con 16GB de RAM y uso ligero-moderado, PostgreSQL necesita más memoria
+# para evitar crashes por falta de recursos.
+# =============================================================================
+
+# CAMBIOS REQUERIDOS (buscar estas líneas y modificar):
+
+# 1. Shared Buffers - Caché de PostgreSQL
+# ACTUAL:    shared_buffers = 128MB
+# CAMBIAR A:
+shared_buffers = 2GB
+# Explicación: Regla general es 25% de RAM, pero como Windows usa memoria,
+# 2GB (12.5% de 16GB) es un valor conservador y seguro
+
+
+# 2. Work Memory - Memoria por operación de ordenamiento/hash
+# ACTUAL:    work_mem = 4MB
+# CAMBIAR A:
+work_mem = 32MB
+# Explicación: Con max_connections=100, 32MB x 100 = 3.2GB máximo
+# Esto permite operaciones más complejas sin ir a disco
+
+
+# 3. Effective Cache Size - Le indica a PostgreSQL cuánta RAM tiene el sistema
+# PROBABLEMENTE NO EXISTE, AGREGAR:
+effective_cache_size = 8GB
+# Explicación: Debe ser ~50% de RAM total. Ayuda al query planner
+# a tomar mejores decisiones
+
+
+# 4. Maintenance Work Memory - Para VACUUM, CREATE INDEX, etc
+# ACTUAL:    maintenance_work_mem = 64MB
+# CAMBIAR A:
+maintenance_work_mem = 512MB
+# Explicación: Operaciones de mantenimiento serán más rápidas
+
+
+# 5. WAL Buffers - Buffers para Write-Ahead Log
+# PROBABLEMENTE NO EXISTE, AGREGAR:
+wal_buffers = 16MB
+# Explicación: -1 es automático, pero 16MB es un buen valor explícito
+
+
+# 6. Agregar también idle_session_timeout si no existe
+# (Cierra conexiones completamente idle después de 30 min)
+idle_session_timeout = '30min'
+
+
+# =============================================================================
+# DESPUÉS DE LOS CAMBIOS:
+# =============================================================================
+# 1. Guardar postgresql.conf
+# 2. Como Administrador en CMD:
+#    net stop postgresql-x64-18
+#    net start postgresql-x64-18
+#
+# 3. Verificar que se aplicaron los cambios:
+#    py check_db_health.py
+#    (Debe mostrar shared_buffers = 2GB)
+# =============================================================================
+
+# =============================================================================
+# ALTERNATIVA: Si no puedes reiniciar PostgreSQL ahora
+# =============================================================================
+# Puedes aplicar algunos cambios sin reiniciar usando ALTER SYSTEM:
+# (conectándote como superuser postgres)
+#
+# ALTER SYSTEM SET work_mem = '32MB';
+# ALTER SYSTEM SET maintenance_work_mem = '512MB';
+# ALTER SYSTEM SET effective_cache_size = '8GB';
+# SELECT pg_reload_conf();
+#
+# NOTA: shared_buffers SÍ requiere reinicio, no se puede cambiar en caliente
+# =============================================================================

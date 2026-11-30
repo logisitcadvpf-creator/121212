@@ -1,0 +1,10 @@
+{
+    "redis_host": "192.168.1.100",
+    "redis_port": 6379,
+    "redis_password": "CAMBIAR_CLAVE",
+    "redis_db": 1,
+    "station_id": "CAJA_01",
+    "default_printer": null,
+    "auto_cut": true,
+    "copies": 1
+}

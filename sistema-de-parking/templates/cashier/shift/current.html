@@ -1,0 +1,269 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12">
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <span class="fas fa-exclamation-circle me-2"></span>
+            <strong>Error:</strong> {{ error }}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'cashier:dashboard' %}" class="btn btn-primary">
+                <span class="fas fa-arrow-left me-2"></span>
+                Volver al Dashboard
+            </a>
+        </div>
+        {% else %}
+        <!-- Información del turno -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <span class="fas fa-clock me-2"></span>
+                    Turno Actual
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Cajero</small>
+                            <strong>{{ current_shift.cashier.get_full_name|default:current_shift.cashier.username }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Tipo de Turno</small>
+                            <strong>{{ current_shift.get_shift_type_display }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Estado</small>
+                            <span class="badge bg-success">{{ current_shift.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <small class="text-muted d-block">Efectivo Inicial</small>
+                                <h4 class="text-primary mb-0">${{ current_shift.initial_cash|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <small class="text-muted d-block">Total Recaudado</small>
+                                <h4 class="text-success mb-0">${{ total_collected|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <small class="text-muted d-block">Tickets Procesados</small>
+                                <h4 class="text-info mb-0">{{ total_tickets }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <small class="text-muted d-block">Efectivo Esperado</small>
+                                <h4 class="text-warning mb-0">${{ current_shift.get_expected_cash|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">Apertura</small><br>
+                        <strong>{{ current_shift.opened_at|date:"d/m/Y H:i" }}</strong>
+                    </div>
+                    {% if current_shift.notes %}
+                    <div class="col-md-6">
+                        <small class="text-muted">Notas</small><br>
+                        <span>{{ current_shift.notes }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Movimientos de caja -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <span class="fas fa-exchange-alt me-2"></span>
+                    Movimientos de Caja
+                </h5>
+                <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegisterMovement">
+                    <span class="fas fa-plus me-1"></span>
+                    Registrar Movimiento
+                </button>
+            </div>
+            <div class="card-body">
+                {% if movements %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th class="text-end">Monto</th>
+                                <th>Ticket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in movements %}
+                            <tr>
+                                <td>{{ movement.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if movement.movement_type == 'INCOME' %}
+                                        <span class="badge bg-success">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'EXPENSE' %}
+                                        <span class="badge bg-danger">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'WITHDRAWAL' %}
+                                        <span class="badge bg-warning">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'ADJUSTMENT' %}
+                                        <span class="badge bg-secondary">{{ movement.get_movement_type_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-info">{{ movement.get_movement_type_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ movement.description }}</td>
+                                <td class="text-end">
+                                    {% if movement.movement_type == 'ADJUSTMENT' %}
+                                        {% if movement.amount < 0 %}
+                                            <span class="text-danger">-${{ movement.amount|floatformat:2|cut:"-" }}</span>
+                                        {% else %}
+                                            <span class="text-success">+${{ movement.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    {% elif movement.movement_type == 'INCOME' or movement.movement_type == 'DEPOSIT' %}
+                                        <span class="text-success">+${{ movement.amount|floatformat:2 }}</span>
+                                    {% else %}
+                                        <span class="text-danger">-${{ movement.amount|floatformat:2 }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if movement.ticket %}
+                                        <a href="{% url 'ticket.view' movement.ticket.id %}" class="text-decoration-none">
+                                            #{{ movement.ticket.ticket_number }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <span class="fas fa-inbox fa-3x mb-3 d-block"></span>
+                    <p>No hay movimientos registrados en este turno</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{% url 'cashier:dashboard' %}" class="btn btn-outline-secondary">
+                <span class="fas fa-arrow-left me-2"></span>
+                Volver al Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal para Registrar Movimiento de Caja -->
+<div class="modal fade" id="modalRegisterMovement" tabindex="-1" aria-labelledby="modalRegisterMovementLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="modalRegisterMovementLabel">
+                    <span class="fas fa-exchange-alt me-2"></span>
+                    Registrar Movimiento de Caja
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formRegisterMovement">
+                <div class="modal-body">
+                    <!-- Tipo de Movimiento -->
+                    <div class="mb-3">
+                        <label for="movementType" class="form-label">Tipo de Movimiento <span class="text-danger">*</span></label>
+                        <select class="form-select" id="movementType" name="movement_type" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="INCOME">💰 Ingreso - Dinero que entra</option>
+                            <option value="EXPENSE">💸 Egreso - Dinero que sale</option>
+                            <option value="WITHDRAWAL">🏦 Retiro - Sacar efectivo (depósito/seguridad)</option>
+                            <option value="DEPOSIT">💵 Depósito - Agregar efectivo (cambio)</option>
+                        </select>
+                        <small class="text-muted">Selecciona el tipo de operación</small>
+                    </div>
+
+                    <!-- Monto -->
+                    <div class="mb-3">
+                        <label for="movementAmount" class="form-label">Monto <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="movementAmount" name="amount"
+                                   step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-3">
+                        <label for="movementDescription" class="form-label">Descripción <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="movementDescription" name="description"
+                               placeholder="Ej: Compra de cambio, Pago de servicio, etc." maxlength="255" required>
+                        <small class="text-muted">Describe brevemente el motivo</small>
+                    </div>
+
+                    <!-- Notas Adicionales -->
+                    <div class="mb-3">
+                        <label for="movementNotes" class="form-label">Notas Adicionales (Opcional)</label>
+                        <textarea class="form-control" id="movementNotes" name="notes" rows="2"
+                                  placeholder="Detalles adicionales, referencias, etc."></textarea>
+                    </div>
+
+                    <!-- Alerta informativa -->
+                    <div class="alert alert-info small mb-0">
+                        <span class="fas fa-info-circle me-2"></span>
+                        Este movimiento quedará registrado en tu turno actual y se reflejará en el arqueo de cierre.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <span class="fas fa-times me-1"></span>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-info">
+                        <span class="fas fa-save me-1"></span>
+                        Guardar Movimiento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    window.SAVE_MOVEMENT_URL = "{% url 'cashier:save_movement_api' %}";
+</script>
+<script src="{% static 'build/js/views/cashier/shift/current.js' %}"></script>
+{% endblock %}

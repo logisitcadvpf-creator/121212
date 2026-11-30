@@ -1,0 +1,86 @@
+certifi==2025.10.5
+charset-normalizer==3.4.4
+colorama==0.4.6
+contourpy==1.3.2
+cycler==0.12.1
+filelock==3.20.0
+fonttools==4.60.1
+fsspec==2025.9.0
+idna==3.11
+imageio==2.37.0
+Jinja2==3.1.6
+kiwisolver==1.4.9
+lazy_loader==0.4
+MarkupSafe==3.0.3
+matplotlib==3.10.7
+mpmath==1.3.0
+networkx==3.4.2
+ninja==1.13.0
+numpy==2.2.6
+opencv-python==4.12.0.88
+opencv-python-headless==4.12.0.88
+packaging==25.0
+pandas==2.3.3
+pillow==12.0.0
+polars==1.34.0
+polars-runtime-32==1.34.0
+psutil==7.1.1
+py-cpuinfo==9.0.0
+pyclipper==1.3.0.post6
+pyparsing==3.2.5
+PyQt5==5.15.11
+PyQt5-Qt5==5.15.2
+PyQt5_sip==12.17.1
+python-bidi==0.6.7
+python-dateutil==2.9.0.post0
+pytz==2025.2
+PyYAML==6.0.3
+requests==2.32.5
+scikit-image==0.25.2
+scipy==1.15.3
+seaborn==0.13.2
+shapely==2.1.2
+six==1.17.0
+sympy==1.14.0
+tifffile==2025.5.10
+# torch/torchvision/torchaudio: solo necesarios para la categorizacion de vehiculos
+# (ultralytics YOLO). Instalar aparte segun hardware, ver INSTALACION.md:
+# torch==2.9.0+cu130
+# torchaudio==2.9.0+cu130
+# torchvision==0.24.0+cu130
+tqdm==4.67.1
+typing_extensions==4.15.0
+tzdata==2025.2
+ultralytics==8.3.56
+ultralytics-thop==2.0.17
+urllib3==2.5.0
+
+# Cliente Redis (usado por ocr_redis_publisher.py / ocr_frame_server.py, faltaba
+# en la version anterior pese a que el codigo lo usa)
+redis>=5.0.0
+
+# --- LPR PRUEBAS: motor de patente (reemplaza EasyOCR + fast-plate-ocr "spike") ---
+# fast-alpr = detector YOLO (ONNX) de patentes + fast-plate-ocr (lectura), MIT license.
+# https://github.com/ankandrew/fast-alpr
+# Variante CPU (default, anda en cualquier PC). Para GPU NVIDIA, reemplazar esta
+# linea por: fast-alpr[onnx-gpu]>=0.3.0
+fast-alpr[onnx]>=0.3.0
+
+# --- LPR PRUEBAS CATEGORIZACION: motor de patente "legacy_cv" (opcional, por camara) ---
+# easyocr: solo hace falta si alguna camara tiene camera_config.json ->
+# cameras[].plate_engine = "legacy_cv" (el pipeline Canny+contornos+EasyOCR
+# original de LPR-2.0.0). El motor default "fast_alpr" no lo necesita.
+# Descarga sus modelos a ~/.EasyOCR la primera vez que se usa (necesita internet).
+easyocr>=1.7.0
+
+# --- LPR PRUEBAS CATEGORIZACION: clasificador de vehiculos (reemplaza el
+# heuristico de aspect ratio) ---
+# roboflow, scikit-learn, onnx, onnxscript: SOLO hacen falta para reentrenar
+# el clasificador (vehicle_classifier/download_datasets.py, train.py, evaluate.py,
+# prepare_dataset.py). Esta carpeta de despliegue no trae esos scripts (se excluyeron
+# a proposito), asi que estas 4 lineas se sacaron del todo: no se usan en produccion
+# (la app usa el modelo ya entrenado, vehicle_classifier/model/best_classifier.pt,
+# via PyTorch/onnxruntime) y ademas "roboflow" generaba un conflicto de dependencias
+# irresoluble con opencv-python-headless/idna/certifi al instalar. Si en el futuro
+# hace falta reentrenar el clasificador, instalar estas 4 en un venv APARTE, no en
+# el de produccion.

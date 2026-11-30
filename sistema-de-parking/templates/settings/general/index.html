@@ -1,0 +1,183 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <h2 class="mb-2">Configuración General</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Ajustes básicos del parking</h5>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Información del Parking</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="generalSettingsForm">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="parking_name">Nombre del Parking</label>
+                                    <input class="form-control" id="parking_name" name="parking_name" type="text"
+                                           value="{{ settings.parking_name }}" />
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="total_spaces">Espacios Totales</label>
+                                    <input class="form-control" id="total_spaces" name="total_spaces" type="number"
+                                           value="{{ settings.total_spaces }}" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="parking_address">Dirección</label>
+                                    <textarea class="form-control" id="parking_address" name="parking_address"
+                                              rows="2">{{ settings.parking_address }}</textarea>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="phone_number">Teléfono</label>
+                                    <input class="form-control" id="phone_number" name="phone_number" type="tel"
+                                           value="{{ settings.phone_number }}" />
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="email">Email</label>
+                                    <input class="form-control" id="email" name="email" type="email"
+                                           value="{{ settings.email }}" />
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-4" />
+                                    <h5 class="mb-3">Configuración Operativa</h5>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="operates_24_7" name="operates_24_7" type="checkbox"
+                                               {% if settings.operates_24_7 %}checked{% endif %} />
+                                        <label class="form-check-label" for="operates_24_7">
+                                            Opera 24/7
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6" id="opening_time_container" {% if settings.operates_24_7 %}style="display:none;"{% endif %}>
+                                    <label class="form-label" for="opening_time">Hora de Apertura</label>
+                                    <input class="form-control" id="opening_time" name="opening_time" type="time"
+                                           value="{{ settings.opening_time|date:'H:i' }}" />
+                                </div>
+
+                                <div class="col-12 col-md-6" id="closing_time_container" {% if settings.operates_24_7 %}style="display:none;"{% endif %}>
+                                    <label class="form-label" for="closing_time">Hora de Cierre</label>
+                                    <input class="form-control" id="closing_time" name="closing_time" type="time"
+                                           value="{{ settings.closing_time|date:'H:i' }}" />
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-4" />
+                                    <h5 class="mb-3">Configuración de Tickets</h5>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="ticket_prefix">Prefijo de Tickets</label>
+                                    <input class="form-control" id="ticket_prefix" name="ticket_prefix" type="text"
+                                           value="{{ settings.ticket_prefix }}" maxlength="10" />
+                                    <small class="form-text text-muted">Prefijo para los números de ticket (ej: PKG-001)</small>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="mt-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" id="auto_print_ticket" name="auto_print_ticket" type="checkbox"
+                                                   {% if settings.auto_print_ticket %}checked{% endif %} />
+                                            <label class="form-check-label" for="auto_print_ticket">
+                                                Imprimir ticket automáticamente
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="send_email_receipt" name="send_email_receipt" type="checkbox"
+                                               {% if settings.send_email_receipt %}checked{% endif %} />
+                                        <label class="form-check-label" for="send_email_receipt">
+                                            Enviar recibo por email
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-4" />
+                                    <h5 class="mb-3">Configuración de Alertas</h5>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="alert_when_full" name="alert_when_full" type="checkbox"
+                                               {% if settings.alert_when_full %}checked{% endif %} />
+                                        <label class="form-check-label" for="alert_when_full">
+                                            Alertar cuando el parking esté lleno
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6" id="alert_threshold_container" {% if not settings.alert_when_full %}style="display:none;"{% endif %}>
+                                    <label class="form-label" for="alert_threshold">Umbral de Alerta (%)</label>
+                                    <input class="form-control" id="alert_threshold" name="alert_threshold" type="number"
+                                           value="{{ settings.alert_threshold }}" min="1" max="100" />
+                                    <small class="form-text text-muted">Porcentaje de ocupación para activar la alerta</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-4" />
+                                    <h5 class="mb-3">Branding</h5>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="logo">Logo del Parking</label>
+                                    {% if settings.logo %}
+                                    <div class="mb-2">
+                                        <img src="{{ settings.logo.url }}" alt="Logo actual" class="img-thumbnail" style="max-height: 150px;">
+                                        <div class="mt-2">
+                                            <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" id="remove_logo" name="remove_logo">
+                                                Eliminar logo actual
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <input class="form-control" id="logo" name="logo" type="file" accept="image/*" />
+                                    <small class="form-text text-muted">Formatos aceptados: JPG, PNG, GIF. Tamaño máximo: 2MB</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-4" />
+                                </div>
+
+                                <div class="col-12">
+                                    <button class="btn btn-primary" type="submit">
+                                        <span class="fas fa-save me-2"></span>Guardar Cambios
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" type="button" onclick="location.reload()">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const UPDATE_GENERAL_SETTINGS_URL = "{% url 'settings_general_update' %}"
+</script>
+<script src="{% static 'build/js/views/settings/general/index.js' %}"></script>
+{% endblock %}

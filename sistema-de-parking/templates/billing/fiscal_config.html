@@ -1,0 +1,194 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <h2 class="mb-2">Configuración de Facturación</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Datos fiscales del emisor y certificados AFIP</h5>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form id="fiscalConfigForm">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">Datos del emisor</h6>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="company_name">Razón social</label>
+                                    <input class="form-control" id="company_name" name="company_name" type="text"
+                                           value="{{ cfg.company_name }}" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="owner_name">Titular</label>
+                                    <input class="form-control" id="owner_name" name="owner_name" type="text"
+                                           value="{{ cfg.owner_name }}" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="cuit">CUIT</label>
+                                    <input class="form-control" id="cuit" name="cuit" type="text"
+                                           value="{{ cfg.cuit }}" placeholder="20-12345678-9" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="ing_brutos">Ingresos Brutos</label>
+                                    <input class="form-control" id="ing_brutos" name="ing_brutos" type="text"
+                                           value="{{ cfg.ing_brutos }}" />
+                                </div>
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label" for="address">Dirección</label>
+                                    <input class="form-control" id="address" name="address" type="text"
+                                           value="{{ cfg.address }}" />
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="city">Localidad</label>
+                                    <input class="form-control" id="city" name="city" type="text"
+                                           value="{{ cfg.city }}" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="start_date">Inicio de actividades</label>
+                                    <input class="form-control" id="start_date" name="start_date" type="text"
+                                           value="{{ cfg.start_date }}" placeholder="01/01/2020" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="iva_condition">Condición IVA</label>
+                                    <input class="form-control" id="iva_condition" name="iva_condition" type="text"
+                                           value="{{ cfg.iva_condition }}" />
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-3" />
+                                    <h6 class="mb-2">Parámetros AFIP</h6>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="punto_venta">Punto de venta</label>
+                                    <input class="form-control" id="punto_venta" name="punto_venta" type="number"
+                                           min="1" value="{{ cfg.punto_venta|default_if_none:'' }}"
+                                           placeholder="Vacío = usar .env" />
+                                    <div class="form-text">Dejar vacío para usar el valor del <code>.env</code> (AFIP_PV).</div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="environment">Entorno</label>
+                                    <select class="form-select" id="environment" name="environment">
+                                        <option value="" {% if not cfg.environment %}selected{% endif %}>(Usar .env)</option>
+                                        {% for value, label in env_choices %}
+                                        <option value="{{ value }}" {% if cfg.environment == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4 d-flex align-items-end">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="mock_mode" name="mock_mode" type="checkbox"
+                                               {% if cfg.mock_mode %}checked{% endif %} />
+                                        <label class="form-check-label" for="mock_mode">Modo simulado (sin AFIP real)</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-3" />
+                                    <h6 class="mb-2">Certificados AFIP</h6>
+                                    <p class="text-body-tertiary fs-9">
+                                        Los archivos se guardan en una carpeta privada del servidor (no accesible por web).
+                                    </p>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="cert_file">Certificado (.crt / .pem)</label>
+                                    {% if cfg.cert_file %}
+                                    <div class="alert alert-subtle-success py-2 px-3 mb-2 fs-9">
+                                        <span class="fas fa-check-circle me-1"></span>Cargado
+                                        {% if cert_info %}<br>Vence: {{ cert_info.not_valid_after }}{% endif %}
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" id="remove_cert" name="remove_cert">
+                                            <label class="form-check-label" for="remove_cert">Quitar certificado</label>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <input class="form-control" id="cert_file" name="cert_file" type="file" accept=".crt,.pem,.cer" />
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="key_file">Clave privada (.key / .pem)</label>
+                                    {% if cfg.key_file %}
+                                    <div class="alert alert-subtle-success py-2 px-3 mb-2 fs-9">
+                                        <span class="fas fa-check-circle me-1"></span>Cargada
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" id="remove_key" name="remove_key">
+                                            <label class="form-check-label" for="remove_key">Quitar clave</label>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <input class="form-control" id="key_file" name="key_file" type="file" accept=".key,.pem" />
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-3" />
+                                    <button class="btn btn-primary" type="submit">
+                                        <span class="fas fa-save me-2"></span>Guardar Cambios
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" type="button" onclick="location.reload()">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function () {
+    const UPDATE_URL = "{% url 'billing.fiscal_config_update' %}";
+
+    function csrfToken() {
+        return (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+    }
+    function toast(message, ok) {
+        if (window.Swal) {
+            Swal.fire({
+                icon: ok ? 'success' : 'error',
+                title: ok ? 'Listo' : 'Error',
+                text: message,
+                toast: true, position: 'top-end', timer: 4000,
+                timerProgressBar: true, showConfirmButton: false,
+            });
+        } else { alert(message); }
+    }
+
+    const form = document.getElementById('fiscalConfigForm');
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="fas fa-spinner fa-spin me-2"></span>Guardando...';
+        try {
+            const resp = await fetch(UPDATE_URL, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken() },
+                body: new FormData(form),
+            });
+            const data = await resp.json();
+            toast(data.message, resp.ok && data.success);
+            if (resp.ok && data.success) setTimeout(() => location.reload(), 1200);
+        } catch (err) {
+            toast('Error de conexión: ' + err.message, false);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }
+    });
+})();
+</script>
+{% endblock %}

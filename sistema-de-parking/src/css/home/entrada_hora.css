@@ -1,0 +1,595 @@
+body {
+    overflow: hidden;
+}
+
+.kiosk {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+.view-container {
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* ===== LAYOUT “SIGNAGE” (vertical 34") ===== */
+.pedestal-wrap {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /* antes: space-between */
+    align-items: center;
+    padding: 90px 40px 40px;
+    gap: 26px;
+    /* un poco más de separación controlada */
+}
+
+
+#ticket-info h2 {
+    letter-spacing: 0.12em;
+    font-weight: 900;
+}
+
+#clock {
+    font-size: 2.2rem;
+    font-weight: 900;
+}
+
+.welcome-layout {
+    width: 100%;
+    max-width: 900px;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    gap: 26px;
+    align-items: center;
+    justify-items: center;
+}
+
+.welcome-hero {
+    width: 100%;
+    text-align: center;
+}
+
+.welcome-slide {
+    padding: 22px 18px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+    transform: translateZ(0);
+    opacity: 1;
+    transition: opacity .35s ease, transform .35s ease;
+}
+
+[data-bs-theme="light"] .welcome-slide {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.10);
+}
+
+.slide-out {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+}
+
+.slide-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.welcome-kicker {
+    font-size: 1.2rem;
+    font-weight: 800;
+    opacity: 0.9;
+    margin-bottom: 10px;
+}
+
+.welcome-title {
+    font-size: 2.4rem;
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+}
+
+.welcome-subtitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 16px;
+}
+
+.welcome-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(236, 140, 80, 0.14);
+    border: 1px solid rgba(236, 140, 80, 0.26);
+}
+
+[data-bs-theme="light"] .step {
+    background: rgba(236, 140, 80, 0.12);
+    border: 1px solid rgba(236, 140, 80, 0.22);
+}
+
+.step-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    background: rgba(236, 140, 80, 0.28);
+    border: 1px solid rgba(236, 140, 80, 0.32);
+}
+
+.step-text {
+    font-weight: 900;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+}
+
+/* ===== CTA hint ===== */
+.cta-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    opacity: 0.92;
+}
+
+.cta-pulse-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #EC8C50;
+    box-shadow: 0 0 0 0 rgba(236, 140, 80, 0.65);
+    animation: dotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(236, 140, 80, 0.65);
+    }
+
+    70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 16px rgba(236, 140, 80, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(236, 140, 80, 0);
+    }
+}
+
+/* ===== Bottom ticker (sin datos, solo loop de textos) ===== */
+.ticker {
+    width: 100%;
+    max-width: 980px;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+}
+
+[data-bs-theme="light"] .ticker {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.10);
+}
+
+.ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+    animation: tickerMove 22s linear infinite;
+    font-weight: 900;
+    opacity: 0.9;
+    letter-spacing: 0.02em;
+}
+
+.ticker-item {
+    display: inline-block;
+    padding: 0 26px;
+}
+
+.ticker-sep {
+    opacity: 0.45;
+    padding: 0 12px;
+}
+
+@keyframes tickerMove {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* ===== SPINNER y VIEWS de éxito/error (como tu versión) ===== */
+.thanks-message {
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse-icon {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.icon-success {
+    color: #28a745;
+    animation: pulse-icon 1s ease-in-out infinite;
+}
+
+.icon-error {
+    color: #dc3545;
+    animation: pulse-icon 1s ease-in-out infinite;
+}
+
+/* ===== Animación del auto (procesando) ===== */
+.road {
+    width: 100%;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+}
+
+.carWrap {
+    position: absolute;
+    left: -250px;
+    bottom: 10px;
+    animation: drive 3s linear infinite;
+}
+
+.car {
+    width: 220px;
+    height: auto;
+    display: block;
+    transform: scaleX(-1);
+    transform-origin: center;
+}
+
+.wheel {
+    animation: wheel-spin 0.6s linear infinite;
+}
+
+.tire {
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.rim {
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    opacity: 0.8;
+}
+
+.spokes line {
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    opacity: 0.9;
+}
+
+.st0 {
+    fill-rule: evenodd;
+    clip-rule: evenodd;
+    fill: #333;
+}
+
+[data-bs-theme="dark"] .st0 {
+    fill: #fff;
+}
+
+[data-bs-theme="light"] .st0 {
+    fill: #333;
+}
+
+[data-bs-theme="dark"] .tire,
+[data-bs-theme="dark"] .rim,
+[data-bs-theme="dark"] .spokes line {
+    stroke: #fff;
+}
+
+[data-bs-theme="light"] .tire,
+[data-bs-theme="light"] .rim,
+[data-bs-theme="light"] .spokes line {
+    stroke: #333;
+}
+
+@keyframes wheel-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes drive {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(calc(100vw + 250px));
+    }
+}
+
+/* ===== BOTÓN (tu versión) ===== */
+.button {
+    display: flex;
+    justify-content: center;
+    color: #fff;
+    width: 300px;
+    height: 300px;
+    border-radius: 100%;
+    background: linear-gradient(145deg, rgb(255, 160, 50) 0%, rgb(255, 130, 0) 40%, rgb(255, 38, 0) 100%);
+    transition: all 0.2s ease-in-out;
+    box-shadow:
+        rgba(255, 130, 0, 0.4) 0px 0px 0px 0px,
+        inset 0 8px 15px rgba(255, 200, 100, 0.5),
+        inset 0 -8px 15px rgba(150, 40, 0, 0.4),
+        0 15px 35px rgba(255, 100, 0, 0.4),
+        0 8px 15px rgba(0, 0, 0, 0.3);
+    animation: 1.2s cubic-bezier(0.8, 0, 0, 1) 0s infinite normal none running pulse;
+    align-items: center;
+    border: 0;
+    position: relative;
+    cursor: pointer;
+}
+
+.button::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    border-radius: 100%;
+    border: 3px solid rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+
+.button::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 80px;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.35) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.button:is(:hover, :focus) {
+    transform: scale(1.05);
+    box-shadow:
+        rgba(255, 130, 0, 0.6) 0px 0px 0px 0px,
+        inset 0 6px 12px rgba(255, 200, 100, 0.4),
+        inset 0 -6px 12px rgba(150, 40, 0, 0.5),
+        0 20px 40px rgba(255, 100, 0, 0.5),
+        0 10px 20px rgba(0, 0, 0, 0.4);
+}
+
+.button:active {
+    transform: scale(0.98);
+    box-shadow:
+        rgba(255, 130, 0, 0.6) 0px 0px 0px 0px,
+        inset 0 4px 10px rgba(150, 40, 0, 0.6),
+        inset 0 -2px 8px rgba(255, 200, 100, 0.3),
+        0 8px 20px rgba(255, 100, 0, 0.3),
+        0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.position-abs {
+    position: absolute;
+    top: 80px;
+    left: 80px;
+    z-index: 10;
+}
+
+@keyframes pulse {
+    100% {
+        box-shadow:
+            0 0 0 45px rgba(255, 130, 0, 0),
+            inset 0 8px 15px rgba(255, 200, 100, 0.5),
+            inset 0 -8px 15px rgba(150, 40, 0, 0.4),
+            0 15px 35px rgba(255, 100, 0, 0.4),
+            0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+}
+
+[data-bs-theme="light"] .button {
+    box-shadow:
+        rgba(255, 130, 0, 0.6) 0px 0px 0px 0px,
+        inset 0 8px 15px rgba(255, 200, 100, 0.6),
+        inset 0 -8px 15px rgba(150, 40, 0, 0.5),
+        0 18px 40px rgba(255, 100, 0, 0.5),
+        0 10px 20px rgba(0, 0, 0, 0.4);
+}
+/* =======================
+   GATE (BARRERA) ANIMADA
+   ======================= */
+
+.gate-wrap{
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.gate-base{
+  position: relative;
+  width: min(620px, 92vw);
+  height: 120px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 18px 60px rgba(0,0,0,0.18);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+[data-bs-theme="light"] .gate-base{
+  background: rgba(0,0,0,0.03);
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 18px 60px rgba(0,0,0,0.10);
+}
+
+.gate-post{
+  position: absolute;
+  left: 46px;
+  bottom: 18px;
+  width: 28px;
+  height: 78px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.15));
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+[data-bs-theme="light"] .gate-post{
+  background: linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.10));
+  border: 1px solid rgba(0,0,0,0.10);
+}
+
+.gate-arm{
+  position: absolute;
+  left: 68px;
+  bottom: 66px;
+  width: 420px;
+  height: 18px;
+  border-radius: 999px;
+  transform-origin: 0% 50%;
+  transform: rotate(0deg);
+  transition: transform 700ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+}
+
+[data-bs-theme="light"] .gate-arm{
+  background: rgba(0,0,0,0.04);
+  border: 1px solid rgba(0,0,0,0.10);
+}
+
+.gate-arm-stripes{
+  height: 100%;
+  width: 140%;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(236,140,80,0.90) 0 14px,
+    rgba(255,255,255,0.90) 14px 28px
+  );
+  opacity: 0.9;
+  transform: translateX(0);
+  animation: stripesMove 2.8s linear infinite;
+}
+
+@keyframes stripesMove{
+  0%{ transform: translateX(0); }
+  100%{ transform: translateX(-20%); }
+}
+
+.gate-light{
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(236,140,80,0.9);
+  box-shadow: 0 0 0 0 rgba(236,140,80,0.55);
+  animation: gateBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes gateBlink{
+  0%, 100% { opacity: .45; box-shadow: 0 0 0 0 rgba(236,140,80,0.0); }
+  50% { opacity: 1; box-shadow: 0 0 0 14px rgba(236,140,80,0.0); }
+}
+
+/* Estado “OPEN”: barrera levantada (en procesando) */
+.gate--open .gate-arm{
+  transform: rotate(-62deg);
+}
+
+/* Estado “LOCKED/ERROR” si querés: luz roja */
+.gate--error .gate-light{
+  background: rgba(220,53,69,0.95);
+  animation: gateBlinkError 0.7s ease-in-out infinite;
+}
+
+@keyframes gateBlinkError{
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+/* =======================
+   ANIMACIONES EXTRA
+   ======================= */
+
+@keyframes expandCircle {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0.6;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.4);
+        opacity: 0;
+    }
+}

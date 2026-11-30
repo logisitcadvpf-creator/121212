@@ -1,0 +1,210 @@
+/* Pedestal de entrada de abonados (kiosk fullscreen). Movido desde el <style>
+ * inline del template home/pedestal_abonados.html. */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Nunito Sans', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(236, 140, 80, 0.30), transparent 36%),
+        radial-gradient(circle at 80% 75%, rgba(64, 201, 255, 0.25), transparent 38%),
+        linear-gradient(140deg, #f7f8fa 0%, #ffffff 45%, #f2f4f8 100%);
+    color: #0f172a;
+    transition: background 0.6s ease;
+}
+
+/* ───────── estados de fondo ───────── */
+body.state-bienvenido {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.28), transparent 40%),
+        radial-gradient(circle at 75% 70%, rgba(5, 150, 105, 0.18), transparent 38%),
+        linear-gradient(140deg, #f0fdf4 0%, #ffffff 45%, #ecfdf5 100%);
+}
+body.state-por-vencer {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(245, 158, 11, 0.28), transparent 40%),
+        radial-gradient(circle at 75% 70%, rgba(217, 119, 6, 0.18), transparent 38%),
+        linear-gradient(140deg, #fffbeb 0%, #ffffff 45%, #fef3c7 100%);
+}
+body.state-vencido {
+    background:
+        radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.25), transparent 50%),
+        linear-gradient(140deg, #fff1f2 0%, #ffffff 50%, #ffe4e6 100%);
+}
+body.state-card-ok {
+    background:
+        radial-gradient(circle at 50% 40%, rgba(16, 185, 129, 0.35), transparent 50%),
+        linear-gradient(140deg, #f0fdf4 0%, #ffffff 50%, #ecfdf5 100%);
+}
+body.state-card-error {
+    background:
+        radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.25), transparent 50%),
+        linear-gradient(140deg, #fff1f2 0%, #ffffff 50%, #ffe4e6 100%);
+}
+body.state-ticket {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.28), transparent 40%),
+        radial-gradient(circle at 75% 70%, rgba(37, 99, 235, 0.18), transparent 38%),
+        linear-gradient(140deg, #eff6ff 0%, #ffffff 45%, #dbeafe 100%);
+}
+
+/* ───────── layout ───────── */
+.screen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 40px 40px;
+    text-align: center;
+}
+
+.brand { width: min(70vw, 300px); }
+
+.panel {
+    width: min(94vw, 1400px);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 2px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.11);
+    padding: 44px 60px 48px;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+/* ───────── badge de dirección ───────── */
+.direction-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(18px, 1.6vw, 28px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 22px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.direction-badge.visible { opacity: 1; }
+.direction-badge.entrada {
+    background: #d1fae5;
+    color: #065f46;
+    border: 2px solid #6ee7b7;
+}
+.direction-badge.salida {
+    background: #dbeafe;
+    color: #1e3a8a;
+    border: 2px solid #93c5fd;
+}
+.direction-badge.card-processing {
+    background: #fef3c7;
+    color: #78350f;
+    border: 2px solid #fcd34d;
+}
+.direction-badge.card-ok {
+    background: #d1fae5;
+    color: #065f46;
+    border: 2px solid #6ee7b7;
+}
+.direction-badge.card-error {
+    background: #fee2e2;
+    color: #7f1d1d;
+    border: 2px solid #fca5a5;
+}
+.direction-badge.ticket {
+    background: #dbeafe;
+    color: #1e3a8a;
+    border: 2px solid #93c5fd;
+}
+
+/* ───────── mensaje principal ───────── */
+#status-message {
+    margin: 0 0 8px;
+    font-size: clamp(44px, 5vw, 88px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    transition: color 0.3s;
+}
+#status-message.waiting    { color: #374151; }
+#status-message.bienvenido { color: #065f46; }
+#status-message.por-vencer { color: #92400e; }
+#status-message.vencido    { color: #991b1b; }
+#status-message.card-ok    { color: #065f46; }
+#status-message.card-error { color: #991b1b; }
+#status-message.ticket     { color: #1e3a8a; }
+
+/* ───────── patente ───────── */
+#plate-value {
+    margin: 18px 0 12px;
+    font-size: clamp(80px, 11vw, 210px);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: #0f172a;
+    text-transform: uppercase;
+    text-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    min-height: 1em;
+    transition: color 0.3s;
+}
+
+/* ───────── nombre del abonado ───────── */
+#subscriber-name {
+    margin: 0 0 6px;
+    font-size: clamp(28px, 3vw, 56px);
+    font-weight: 800;
+    color: #1f2937;
+    min-height: 1.2em;
+    transition: opacity 0.3s;
+}
+
+/* ───────── subtítulo / timestamp ───────── */
+#status-subtitle {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 38px);
+    color: #6b7280;
+    min-height: 1.2em;
+}
+
+/* ───────── icono de tarjeta (solo cuando procesa card) ───────── */
+#card-icon {
+    font-size: clamp(80px, 9vw, 160px);
+    display: none;
+    margin: 12px 0 4px;
+}
+#card-icon.visible { display: block; }
+
+/* ───────── spinner para card processing ───────── */
+.spinner-ring {
+    display: none;
+    width: 120px;
+    height: 120px;
+    border: 10px solid rgba(236, 140, 80, 0.3);
+    border-top-color: #ec8c50;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 12px auto 0;
+}
+.spinner-ring.visible { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ───────── footer / reloj ───────── */
+.footer {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    color: #1f2937;
+}
+.footer i { font-size: 40px; color: #ec8c50; }
+#clock {
+    margin: 0;
+    font-size: clamp(46px, 4.8vw, 86px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}

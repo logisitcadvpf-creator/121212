@@ -1,0 +1,154 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="d-flex flex-start content-min-h flex-column gap-10">
+    <div id="clock" class="fs-2 fw-bold text-center"></div>
+    <div class="card">
+        <div class="card-header">
+            <h2>Ticket N°: {{ ticket.ticket_number|default:ticket.id }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% if fotos %}
+                <div class="col-12 col-md-6 mb-4 mb-md-0">
+                    {# Todas del mismo tamaño: un recuadro 16:9 por foto, dos por fila. Con un clic se abre en grande. #}
+                    <div class="row g-3" id="ticket-fotos">
+                        {% for titulo, url, alt in fotos %}
+                        <div class="{% if fotos|length > 1 %}col-6{% else %}col-12{% endif %} text-center">
+                            <p class="fw-semibold mb-2">{{ titulo }}:</p>
+                            <a href="{{ url }}" target="_blank" rel="noopener" title="Ver en tamaño completo"
+                               class="ratio ratio-16x9 d-block rounded shadow-sm overflow-hidden bg-body-tertiary">
+                                <img src="{{ url }}" alt="{{ alt }}" class="w-100 h-100" style="object-fit: contain;">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="row">
+                {% else %}
+                <div class="col-12">
+                    <div class="row">
+                {% endif %}
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Ticket</label>
+                            <input type="text" class="form-control" value="{{ ticket.ticket_number }}" disabled>
+                        </div>
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Entrada</label>
+                            <input type="text" class="form-control" value="{{ ticket.entry_time }}" disabled>
+                        </div>
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">N° de patente</label>
+                            <input type="text" class="form-control" value="{{ ticket.license_plate }}" disabled>
+                        </div>
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Tipo de vehículo</label>
+                            <input type="text" class="form-control" value="{{ ticket.vehicle_type }}" disabled>
+                        </div>
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Estado</label>
+                            <select class="form-select" aria-label="status" disabled>
+                                <option value="1" {% if ticket.status == 'OPEN' %}selected{% endif %}>Abierto</option>
+                                <option value="2" {% if ticket.status == 'CLOSED' %}selected{% endif %}>Cerrado</option>
+                                <option value="3" {% if ticket.status == 'ANULADO' %}selected{% endif %}>Anulado</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Total</label>
+                            <input type="text" class="form-control" value="{{ ticket.total_amount }}" disabled>
+                        </div>
+                        {% if ticket.status == 'CLOSED' and not hide_payment_method %}
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Método de pago</label>
+                            <input type="text" id="ticket-payment-method" class="form-control" value="{{ ticket.get_payment_method_display|default:'Sin cargo' }}" disabled>
+                        </div>
+                        {% endif %}
+                        {% if ticket.status == 'CLOSED' %}
+                        <div class="col-12 col-sm-6 mb-5">
+                            <label for="form-label">Salió por la barrera{% if ticket.reentry_until %} (última vez){% endif %}</label>
+                            <input type="text" id="ticket-gate-exit" class="form-control" value="{% if ticket.gate_exit_time %}{{ ticket.gate_exit_time|date:'d/m/Y H:i:s' }}{% else %}Sin registro{% endif %}" disabled>
+                        </div>
+                        {% endif %}
+                        {% if ticket.status == 'ANULADO' %}
+                        <div class="col-12 mb-5" id="ticket-anulado">
+                            <div class="alert alert-secondary mb-0">
+                                <strong>Anulado{% if ticket.voided_at %} el {{ ticket.voided_at|date:"d/m/Y H:i" }}{% endif %}{% if ticket.voided_by %} por {{ ticket.voided_by.get_full_name|default:ticket.voided_by.username }}{% endif %}</strong>{% if ticket.void_reason %} — {{ ticket.get_void_reason_display }}{% endif %}{% if ticket.void_control_id and ticket.void_reason != 'CONTROL_GENERAL' %} (anulado por control general){% endif %}.
+                                {% if ticket.void_note %}<div class="mt-2" id="ticket-anulado-nota">Nota: {{ ticket.void_note|linebreaksbr }}</div>{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if ticket.premarked_discount %}
+                        <div class="col-12 mb-5" id="ticket-premarcado">
+                            <div class="alert alert-info mb-0">
+                                <strong>Descuento pre-marcado: {{ ticket.premarked_discount.label }}</strong>{% if ticket.premarked_at %} el {{ ticket.premarked_at|date:"d/m/Y H:i" }}{% endif %}{% if ticket.premarked_by %} por {{ ticket.premarked_by.get_full_name|default:ticket.premarked_by.username }}{% endif %}.{% if ticket.status == 'CLOSED' %}{% if ticket.discount_id == ticket.premarked_discount_id %} Se cobró con ese descuento.{% else %} Se cobró sin ese descuento.{% endif %}{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if ticket.reentry_until %}
+                        <div class="col-12 mb-5" id="ticket-reentry">
+                            <div class="alert alert-info mb-0">
+                                <strong>Ticket re-entrante{% if ticket.reentry_label %} por {{ ticket.reentry_label }}{% endif %}</strong>
+                                {% if reentry_valid %}vale{% else %}valía{% endif %} hasta {{ ticket.reentry_until|date:"d/m/Y H:i" }}{% if ticket.reentry_enabled_by %}, cobrado por {{ ticket.reentry_enabled_by.get_full_name|default:ticket.reentry_enabled_by.username }}{% endif %}.
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div> {# Cierre del row interno #}
+                </div> {# Cierre del col-12 col-md-6 o col-12 #}
+            </div> {# Cierre del row principal #}
+
+            {% if client %}
+            <div class="mt-4">
+                <h3>Datos del Cliente Frecuente</h3>
+                <div class="row">
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" value="{{ client.full_name }}" disabled>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Correo Electrónico</label>
+                        <input type="email" class="form-control" value="{{ client.email|default_if_none:'' }}" disabled>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Teléfono</label>
+                        <input type="text" class="form-control" value="{{ client.phone_number|default_if_none:'' }}" disabled>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Tipo de Vehículo</label>
+                        <input type="text" class="form-control" value="{{ client.get_vehicle_type_display }}" disabled>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Suscripción Activa</label>
+                        <input type="text" class="form-control" value="{% if client.is_active %}Sí{% else %}No{% endif %}" disabled>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="form-label">Vence el</label>
+                        <input type="text" class="form-control" value="{{ client.subscription_end|date:'d/m/Y H:i' }}" disabled>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{% if return_url %}{{ return_url }}{% else %}{% url 'ticket.view_all' %}{% endif %}" class="btn btn-secondary fs-8">Volver</a>
+            {% if ticket.status == 'OPEN' %}
+            <a href="{% url 'ticket.finish' id=ticket.id %}" class="btn btn-orange fs-8">Cerrar Ticket</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('clock').textContent = timeString;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+  "pedestal_type": "",
+  "device_id": "",
+  "kiosk_path": "",
+  "serial_port": "COM6",
+  "serial_baudrate": 115200,
+  "redis_host": "192.168.1.100",
+  "redis_port": 6379,
+  "redis_password": null,
+  "redis_db": 1,
+  "relay_count": 3,
+  "autoconnect": true,
+  "server_port": 8000
+}

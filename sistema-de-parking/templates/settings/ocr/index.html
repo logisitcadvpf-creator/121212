@@ -1,0 +1,184 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <h2 class="mb-2">Sistema OCR</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Estado del OCR y gestión de cámaras</h5>
+                </div>
+
+                {% if not ocr_table_ready %}
+                <div class="alert alert-warning" role="alert">
+                    <span class="fas fa-triangle-exclamation me-2"></span>
+                    Falta aplicar migraciones para gestionar cámaras.
+                    Ejecutá <code>python manage.py makemigrations settings &amp;&amp; python manage.py migrate</code>.
+                    Mientras tanto se usan los valores por defecto de configuración.
+                </div>
+                {% endif %}
+
+                {% if not ocr_enrichment_enabled %}
+                <div class="alert alert-info" role="alert">
+                    <span class="fas fa-circle-info me-2"></span>
+                    El enriquecimiento por OCR está <strong>desactivado</strong>
+                    (<code>OCR_ENRICHMENT_ENABLED=False</code>). Los tickets se crean igual,
+                    con su patente provisoria, sin consultar al OCR.
+                </div>
+                {% endif %}
+
+                <!-- Estado del OCR -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Estado del OCR</h5>
+                        <span id="ocrStatusBadge" class="badge bg-secondary">Verificando…</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            Último heartbeat: <span id="ocrLastHeartbeat" class="fw-semibold">-</span>
+                        </p>
+                        <label class="form-label mb-1">Cámaras que reporta el OCR en vivo ({{ available_cameras|length }})</label>
+                        {% if available_cameras %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for cam in available_cameras %}
+                            <button type="button" class="btn btn-sm btn-outline-primary js-quick-add" data-name="{{ cam }}">
+                                <span class="fas fa-plus me-1"></span>{{ cam }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <small class="text-body-tertiary">Tocá una para agregarla a la lista de abajo.</small>
+                        {% else %}
+                        <p class="text-body-tertiary mb-0">El OCR no reportó cámaras todavía. Igual podés agregarlas a mano abajo.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Gestión de roles (catálogo) -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">Roles del OCR</h5>
+                            <small class="text-body-tertiary">Las funciones que una cámara puede cumplir. Los de sistema están cableados al código; los que agregues quedan disponibles pero no tienen efecto hasta que haya código que los use.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addRoleBtn">
+                            <span class="fas fa-plus me-1"></span>Agregar rol
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width:180px;">Nombre visible</th>
+                                        <th style="min-width:140px;">Key</th>
+                                        <th class="text-center">Activo</th>
+                                        <th style="min-width:160px;">Descripción</th>
+                                        <th class="text-center">Tipo</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rolesTbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="mt-2">
+                            <button class="btn btn-primary" type="button" id="saveRolesBtn">
+                                <span class="fas fa-save me-2"></span>Guardar roles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestión de cámaras (CRUD) -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">Cámaras del OCR</h5>
+                            <small class="text-body-tertiary">Agregá las que necesites. Cada una puede cumplir un rol del parking o ninguno.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary" id="addCameraBtn">
+                            <span class="fas fa-plus me-1"></span>Agregar cámara
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <datalist id="ocrCamerasList">
+                            {% for cam in available_cameras %}<option value="{{ cam }}"></option>{% endfor %}
+                        </datalist>
+
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width:180px;">Nombre</th>
+                                        <th style="min-width:200px;">Rol en el parking</th>
+                                        <th class="text-center">Activa</th>
+                                        <th style="min-width:160px;">Descripción</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="camerasTbody"></tbody>
+                            </table>
+                        </div>
+                        <p id="camerasEmpty" class="text-body-tertiary d-none">No hay cámaras cargadas. Usá «Agregar cámara» o tocá una de las que reporta el OCR.</p>
+
+                        <div class="mt-3">
+                            <button class="btn btn-primary" type="button" id="saveCamerasBtn">
+                                <span class="fas fa-save me-2"></span>Guardar cámaras
+                            </button>
+                            <button class="btn btn-outline-secondary ms-2 js-reload" type="button">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen: qué cámara cumple cada rol -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Roles del parking</h5>
+                        <small class="text-body-tertiary">Qué cámara resuelve cada función. Si no asignás ninguna, se usa el valor por defecto de configuración.</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr><th>Rol</th><th>Cámara efectiva</th><th>Origen</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in role_summary %}
+                                    <tr>
+                                        <td>{{ r.label }}</td>
+                                        <td class="fw-semibold">{{ r.effective|default:"—" }}</td>
+                                        <td>
+                                            {% if r.assigned %}
+                                            <span class="badge bg-success-subtle text-success-emphasis">Asignada en panel</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Default (settings)</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ ocr_cameras|json_script:"existingCameras" }}
+{{ role_choices|json_script:"roleChoices" }}
+{{ ocr_roles|json_script:"existingRoles" }}
+{% csrf_token %}
+{% endblock %}
+
+{% block js %}
+{# Único JS inline permitido: constantes desde Django (URLs) para el módulo. #}
+<script>
+  const OCR_STATUS_URL = "{% url 'settings_ocr_status_api' %}";
+  const OCR_CAMERAS_SAVE_URL = "{% url 'settings_ocr_cameras_save' %}";
+  const OCR_ROLES_SAVE_URL = "{% url 'settings_ocr_roles_save' %}";
+</script>
+<script src="{% static 'build/js/views/settings/ocr/index.js' %}"></script>
+{% endblock %}

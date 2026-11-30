@@ -1,0 +1,132 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="mb-4 d-flex flex-wrap justify-content-between align-items-end gap-2">
+            <div>
+                <h2 class="mb-2">Tickets anulados</h2>
+                <h5 class="text-body-tertiary fw-semibold">Quién anuló cada ticket, cuándo y por qué. Los anulados no suman plata ni tienen factura.</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}format=xlsx" class="btn btn-sm btn-success" id="anulados-excel">
+                    <span class="fas fa-file-excel me-1"></span>Excel
+                </a>
+                <a href="{% url 'reports.index' %}" class="btn btn-sm btn-outline-secondary">Volver a Reportes</a>
+            </div>
+        </div>
+
+        {# Filtros #}
+        <form method="get" class="card mb-4" id="anulados-filtros">
+            <div class="card-body row g-3 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-desde">Anulados desde</label>
+                    <input type="date" class="form-control form-control-sm" id="f-desde" name="desde" value="{{ desde_str }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-hasta">Hasta</label>
+                    <input type="date" class="form-control form-control-sm" id="f-hasta" name="hasta" value="{{ hasta_str }}">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="f-usuario">Usuario</label>
+                    <select class="form-select form-select-sm" id="f-usuario" name="usuario">
+                        <option value="">Todos</option>
+                        {% for uid, nombre in usuarios %}
+                        <option value="{{ uid }}" {% if filtros.usuario == uid %}selected{% endif %}>{{ nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="f-razon">Razón</label>
+                    <select class="form-select form-select-sm" id="f-razon" name="razon">
+                        <option value="">Todas</option>
+                        {% for valor, etiqueta in razones %}
+                        <option value="{{ valor }}" {% if filtros.razon == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filtrar</button>
+                    <a href="{% url 'reports.anulados' %}" class="btn btn-sm btn-outline-secondary" title="Últimos 30 días, sin filtros">Limpiar</a>
+                </div>
+                <div class="col-12 text-body-tertiary fs-9">Con las dos fechas vacías se muestran todos los anulados.</div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {# Cantidad por usuario #}
+            <div class="col-12 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="mb-3">Cantidad por usuario</h5>
+                        <table class="table table-sm mb-0" id="anulados-por-usuario">
+                            <thead><tr><th>Usuario</th><th class="text-end">Anulados</th></tr></thead>
+                            <tbody>
+                                {% for fila in conteo_por_usuario %}
+                                <tr><td>{{ fila.nombre }}</td><td class="text-end">{{ fila.cantidad }}</td></tr>
+                                {% empty %}
+                                <tr><td colspan="2" class="text-body-tertiary">Sin anulados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot><tr><th>Total</th><th class="text-end" id="anulados-total">{{ total }}</th></tr></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {# Listado #}
+            <div class="col-12 col-lg-9">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0" id="anulados-tabla">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket</th>
+                                        <th>Patente</th>
+                                        <th>Ingreso</th>
+                                        <th>Anulado el</th>
+                                        <th>Por</th>
+                                        <th>Razón</th>
+                                        <th>Nota</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for t in tickets %}
+                                    <tr>
+                                        <td><a href="{% url 'ticket.view' id=t.id %}">{{ t.ticket_number|default:t.id }}</a></td>
+                                        <td>{{ t.license_plate|default:"—" }}</td>
+                                        <td style="white-space:nowrap;">{{ t.entry_time|date:"d/m/Y H:i" }}</td>
+                                        <td style="white-space:nowrap;">{{ t.voided_at|date:"d/m/Y H:i" }}</td>
+                                        <td>{% if t.voided_by %}{{ t.voided_by.get_full_name|default:t.voided_by.username }}{% else %}—{% endif %}</td>
+                                        <td>{{ t.get_void_reason_display|default:"—" }}</td>
+                                        <td class="anulado-nota">{{ t.void_note|linebreaksbr }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="7" class="text-body-tertiary text-center py-4">No hay tickets anulados con estos filtros.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if tickets.paginator.num_pages > 1 %}
+                        <nav class="mt-3 d-flex justify-content-between align-items-center">
+                            <span class="text-body-tertiary fs-9">Página {{ tickets.number }} de {{ tickets.paginator.num_pages }}</span>
+                            <div class="d-flex gap-2">
+                                {% if tickets.has_previous %}
+                                <a class="btn btn-sm btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ tickets.previous_page_number }}">Anterior</a>
+                                {% endif %}
+                                {% if tickets.has_next %}
+                                <a class="btn btn-sm btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ tickets.next_page_number }}">Siguiente</a>
+                                {% endif %}
+                            </div>
+                        </nav>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

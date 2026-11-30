@@ -1,0 +1,391 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+<link rel="stylesheet" href="{% static 'build/css/views/dashboard/parking_dashboard.min.css' %}">
+{% endblock %}
+
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12 col-xxl-12">
+                <div class="mb-8">
+                    <h2 class="mb-2">Dashboard del Parking</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Vista en tiempo real de las operaciones del parking</h5>
+                </div>
+
+                <!-- KPIs Cards -->
+                <div class="row align-items-center g-4 mb-4">
+                    <div class="col-12 col-md-6 col-lg">
+                        <div class="d-flex align-items-center">
+                            <span class="fa-stack" style="min-height: 46px;min-width: 46px;">
+                                <span class="fa-solid fa-square fa-stack-2x dark__text-opacity-50 text-warning-light"
+                                    data-fa-transform="down-4 rotate--10 left-4"></span>
+                                <span class="fa-solid fa-circle fa-stack-2x stack-circle text-stats-circle-warning"
+                                    data-fa-transform="up-4 right-3 grow-2"></span>
+                                <span class="fa-stack-1x fa-solid fa-car text-warning"
+                                    data-fa-transform="shrink-2 up-8 right-6"></span>
+                            </span>
+                            <div class="ms-3">
+                                <h4 class="mb-0" id="kpi-open-tickets">-</h4>
+                                <p class="text-body-secondary fs-9 mb-0">Vehículos en parking</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg">
+                        <div class="d-flex align-items-center">
+                            <span class="fa-stack" style="min-height: 46px;min-width: 46px;">
+                                <span class="fa-solid fa-square fa-stack-2x dark__text-opacity-50 text-success-light"
+                                    data-fa-transform="down-4 rotate--10 left-4"></span>
+                                <span class="fa-solid fa-circle fa-stack-2x stack-circle text-stats-circle-success"
+                                    data-fa-transform="up-4 right-3 grow-2"></span>
+                                <span class="fa-stack-1x fa-solid fa-check text-success"
+                                    data-fa-transform="shrink-2 up-8 right-6"></span>
+                            </span>
+                            <div class="ms-3">
+                                <h4 class="mb-0" id="kpi-closed-today">-</h4>
+                                <p class="text-body-secondary fs-9 mb-0">Tickets cerrados hoy</p>
+                                <span class="badge badge-phoenix badge-phoenix-success rounded-pill fs-10 ms-2 d-none" id="closed-change">
+                                    <span class="badge-label">+0%</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg">
+                        <div class="d-flex align-items-center">
+                            <span class="fa-stack" style="min-height: 46px;min-width: 46px;">
+                                <span class="fa-solid fa-square fa-stack-2x dark__text-opacity-50 text-primary-light"
+                                    data-fa-transform="down-4 rotate--10 left-4"></span>
+                                <span class="fa-solid fa-circle fa-stack-2x stack-circle text-stats-circle-primary"
+                                    data-fa-transform="up-4 right-3 grow-2"></span>
+                                <span class="fa-stack-1x fa-solid fa-dollar-sign text-primary"
+                                    data-fa-transform="shrink-2 up-8 right-6"></span>
+                            </span>
+                            <div class="ms-3">
+                                <h4 class="mb-0" id="kpi-revenue-today">$ -</h4>
+                                <p class="text-body-secondary fs-9 mb-0">Ingresos del día</p>
+                                <span class="badge badge-phoenix badge-phoenix-primary rounded-pill fs-10 ms-2 d-none" id="revenue-change">
+                                    <span class="badge-label">+0%</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg">
+                        <div class="d-flex align-items-center">
+                            <span class="fa-stack" style="min-height: 46px;min-width: 46px;">
+                                <span class="fa-solid fa-square fa-stack-2x dark__text-opacity-50 text-danger-light"
+                                    data-fa-transform="down-4 rotate--10 left-4"></span>
+                                <span class="fa-solid fa-circle fa-stack-2x stack-circle text-stats-circle-danger"
+                                    data-fa-transform="up-4 right-3 grow-2"></span>
+                                <span class="fa-stack-1x fa-solid fa-exclamation text-danger"
+                                    data-fa-transform="shrink-2 up-8 right-6"></span>
+                            </span>
+                            <div class="ms-3">
+                                <h4 class="mb-0" id="kpi-long-stay">-</h4>
+                                <p class="text-body-secondary fs-9 mb-0">Estadía > 24 horas</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg">
+                        <div class="d-flex align-items-center">
+                            <span class="fa-stack" style="min-height: 46px;min-width: 46px;">
+                                <span class="fa-solid fa-square fa-stack-2x dark__text-opacity-50 text-info-light"
+                                    data-fa-transform="down-4 rotate--10 left-4"></span>
+                                <span class="fa-solid fa-circle fa-stack-2x stack-circle text-stats-circle-info"
+                                    data-fa-transform="up-4 right-3 grow-2"></span>
+                                <span class="fa-stack-1x fa-solid fa-file-invoice-dollar text-info"
+                                    data-fa-transform="shrink-3 up-8 right-6"></span>
+                            </span>
+                            <div class="ms-3">
+                                <h4 class="mb-0" id="kpi-billed-today">$ -</h4>
+                                <p class="text-body-secondary fs-9 mb-0">Facturado hoy</p>
+                                <span class="badge badge-phoenix badge-phoenix-info rounded-pill fs-10 ms-2 d-none" id="billed-pct">
+                                    <span class="badge-label">0%</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="bg-body-secondary mb-6 mt-4" />
+
+                <!-- Gráfico de ingresos (por mes) -->
+                <div class="row flex-between-center mb-4 g-3">
+                    <div class="col-auto">
+                        <h3 class="mb-0">Ingresos del Parking</h3>
+                        <p class="text-body-tertiary lh-sm mb-0">Ingresos del <span id="revenue-range-label">—</span></p>
+                    </div>
+                    <div class="col-auto d-flex align-items-center gap-2">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary" type="button" id="revenue-month-picker-btn"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <span class="fas fa-calendar-days me-1"></span>Ir a fecha
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-3" id="revenue-month-panel" aria-labelledby="revenue-month-picker-btn">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <button class="btn btn-sm btn-link p-0" id="revenue-cal-prev" type="button">‹ Meses anteriores</button>
+                                    <button class="btn btn-sm btn-link p-0" id="revenue-cal-next" type="button">Meses siguientes ›</button>
+                                </div>
+                                <div class="d-flex gap-3 flex-wrap justify-content-center" id="revenue-cal-grids"></div>
+                                <p class="text-body-tertiary fs-10 mb-0 mt-2">Elegí un mes (encabezado) para ver sus ingresos, o un día para su detalle.</p>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="excel-export-btn"
+                                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    title="Descargar Excel (tickets, abonos y facturas)">
+                                <span class="fas fa-file-excel me-1"></span>Excel
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-3" id="excel-export-panel" aria-labelledby="excel-export-btn">
+                                <div class="fw-semibold fs-9 text-body-tertiary mb-2">Descargar reporte</div>
+                                <div class="d-flex gap-3">
+                                    <div class="d-flex flex-column gap-1" style="min-width: 130px;">
+                                        <input type="radio" class="btn-check" name="excel-mode" id="excel-mode-hoy" value="hoy" checked>
+                                        <label class="btn btn-sm btn-outline-primary text-start" for="excel-mode-hoy">Hoy</label>
+                                        <input type="radio" class="btn-check" name="excel-mode" id="excel-mode-dia" value="dia">
+                                        <label class="btn btn-sm btn-outline-primary text-start" for="excel-mode-dia">Por día</label>
+                                        <input type="radio" class="btn-check" name="excel-mode" id="excel-mode-mes" value="mes">
+                                        <label class="btn btn-sm btn-outline-primary text-start" for="excel-mode-mes">Por mes</label>
+                                        <input type="radio" class="btn-check" name="excel-mode" id="excel-mode-rango" value="rango">
+                                        <label class="btn btn-sm btn-outline-primary text-start" for="excel-mode-rango">Por rango</label>
+                                        <div id="excel-selection" class="fs-10 text-body-tertiary mt-2"></div>
+                                        <a id="excel-download" class="btn btn-sm btn-primary mt-1" href="#" role="button"><span class="fas fa-download me-1"></span>Descargar</a>
+                                    </div>
+                                    <div class="flex-grow-1" id="excel-cal-wrap">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <button class="btn btn-sm btn-link p-0" id="excel-cal-prev" type="button">‹ Meses anteriores</button>
+                                            <button class="btn btn-sm btn-link p-0" id="excel-cal-next" type="button">Meses siguientes ›</button>
+                                        </div>
+                                        <div class="d-flex gap-3 flex-wrap justify-content-center" id="excel-cal-grids"></div>
+                                        <p class="text-body-tertiary fs-10 mb-0 mt-2" id="excel-cal-hint"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button id="revenue-prev" class="btn btn-sm btn-outline-secondary rounded-circle rev-nav-arrow" type="button" title="7 días anteriores" aria-label="7 días anteriores">‹</button>
+                    <div class="echart-revenue-chart flex-grow-1" style="min-height:320px"></div>
+                    <button id="revenue-next" class="btn btn-sm btn-outline-secondary rounded-circle rev-nav-arrow" type="button" title="7 días siguientes" aria-label="7 días siguientes">›</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segunda fila de gráficos -->
+        <div class="row g-3 mt-4">
+            <!-- Tipos de vehículos -->
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Tipos de vehículos</h5>
+                                <h6 class="text-body-tertiary">Hoy</h6>
+                            </div>
+                            <a href="{% url 'dashboard_vehicle_types' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="pb-4 pt-3">
+                            <div class="echart-vehicle-types" style="height:200px;width:100%;"></div>
+                        </div>
+                        <div id="vehicle-types-legend">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clientes frecuentes vs regulares -->
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Clientes frecuentes vs regulares</h5>
+                                <h6 class="text-body-tertiary">Hoy</h6>
+                            </div>
+                            <a href="{% url 'dashboard_client_types' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="d-flex justify-content-center pt-3 flex-1">
+                            <div class="echart-client-types" style="height:200px;width:100%;"></div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="bullet-item bg-primary me-2"></div>
+                                <h6 class="text-body fw-semibold flex-1 mb-0">Clientes frecuentes</h6>
+                                <h6 class="text-body fw-semibold mb-0" id="frequent-percentage">0%</h6>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="bullet-item bg-primary-subtle me-2"></div>
+                                <h6 class="text-body fw-semibold flex-1 mb-0">Clientes regulares</h6>
+                                <h6 class="text-body fw-semibold mb-0" id="regular-percentage">0%</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tercera fila: ocupación por hora -->
+        <div class="row g-3 mt-4">
+            <div class="col-12">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Ocupación por hora del día</h5>
+                                <h6 class="text-body-tertiary">Ingresos (entradas) por hora · últimos 7 días</h6>
+                            </div>
+                            <a href="{% url 'dashboard_occupancy_by_hour' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel me-1"></span>Excel</a>
+                        </div>
+                        <div class="pt-3">
+                            <div class="echart-occupancy-hour" style="height:260px;width:100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuarta fila: ingresos por método de pago / por tipo de vehículo -->
+        <div class="row g-3 mt-4">
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Ingresos por método de pago</h5>
+                                <h6 class="text-body-tertiary">Últimos 7 días</h6>
+                            </div>
+                            <a href="{% url 'dashboard_payment_methods' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="pb-4 pt-3">
+                            <div class="echart-payment-methods" style="height:200px;width:100%;"></div>
+                        </div>
+                        <div id="payment-methods-legend"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Ingresos por tipo de vehículo</h5>
+                                <h6 class="text-body-tertiary">Últimos 7 días</h6>
+                            </div>
+                            <a href="{% url 'dashboard_revenue_by_vehicle' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="pt-3">
+                            <div class="echart-revenue-vehicle" style="height:240px;width:100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fila de facturación: facturado vs no facturado / Factura A vs B -->
+        <div class="row g-3 mt-4">
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Facturado vs No facturado</h5>
+                                <h6 class="text-body-tertiary">Últimos 7 días</h6>
+                            </div>
+                            <a href="{% url 'dashboard_billing_split' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="pb-4 pt-3">
+                            <div class="echart-billing-split" style="height:200px;width:100%;"></div>
+                        </div>
+                        <div id="billing-split-legend"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Factura A vs Factura B</h5>
+                                <h6 class="text-body-tertiary">Monto facturado · últimos 7 días</h6>
+                            </div>
+                            <a href="{% url 'dashboard_billing_types' %}?format=xlsx" class="btn btn-sm btn-outline-secondary align-self-start" title="Descargar Excel"><span class="fas fa-file-excel"></span></a>
+                        </div>
+                        <div class="pb-4 pt-3">
+                            <div class="echart-billing-types" style="height:200px;width:100%;"></div>
+                        </div>
+                        <div id="billing-types-legend"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quinta fila: distribución de estadía -->
+        <div class="row g-3 mt-4">
+            <div class="col-12">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-2">Distribución de estadía</h5>
+                                <h6 class="text-body-tertiary">Tickets cerrados · últimos 7 días</h6>
+                                <a href="{% url 'dashboard_stay_duration' %}?format=xlsx" class="btn btn-sm btn-outline-secondary mt-1" title="Descargar Excel"><span class="fas fa-file-excel me-1"></span>Excel</a>
+                            </div>
+                            <div class="text-end">
+                                <h6 class="text-body-tertiary mb-0">Estadía promedio</h6>
+                                <h5 class="mb-0" id="avg-stay">- h</h5>
+                            </div>
+                        </div>
+                        <div class="pt-3">
+                            <div class="echart-stay-duration" style="height:240px;width:100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: detalle del día de ingresos (se abre al clickear una barra) -->
+<div class="modal fade" id="revenueDayModal" tabindex="-1" aria-labelledby="revenueDayModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="revenueDayModalLabel">-</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="revenue-day-detail">
+                    <p class="text-body-tertiary mb-0">Cargando…</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+  const DASHBOARD_KPIS_URL = "{% url 'dashboard_kpis' %}"
+  const DASHBOARD_REVENUE_URL = "{% url 'dashboard_revenue_chart' %}"
+  const DASHBOARD_REVENUE_DAY_DETAIL_URL = "{% url 'dashboard_revenue_day_detail' %}"
+  const DASHBOARD_VEHICLE_TYPES_URL = "{% url 'dashboard_vehicle_types' %}"
+  const DASHBOARD_CLIENT_TYPES_URL = "{% url 'dashboard_client_types' %}"
+  const DASHBOARD_PAYMENT_METHODS_URL = "{% url 'dashboard_payment_methods' %}"
+  const DASHBOARD_REVENUE_BY_VEHICLE_URL = "{% url 'dashboard_revenue_by_vehicle' %}"
+  const DASHBOARD_OCCUPANCY_BY_HOUR_URL = "{% url 'dashboard_occupancy_by_hour' %}"
+  const DASHBOARD_STAY_DURATION_URL = "{% url 'dashboard_stay_duration' %}"
+  const DASHBOARD_BILLING_SPLIT_URL = "{% url 'dashboard_billing_split' %}"
+  const DASHBOARD_BILLING_TYPES_URL = "{% url 'dashboard_billing_types' %}"
+  const DASHBOARD_EXPORT_MONTH_URL = "{% url 'dashboard_export_month' %}"
+</script>
+<script src="{% static 'build/js/views/dashboard/parking_dashboard.js' %}"></script>
+{% endblock %}

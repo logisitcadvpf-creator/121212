@@ -1,0 +1,182 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12 col-lg-10 mx-auto">
+
+        <!-- Identidad del turno -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+                <h4 class="mb-0 text-white">
+                    <span class="fas fa-clock me-2"></span>
+                    Resumen del Turno #{{ shift.id }}
+                </h4>
+                {% if shift.status == 'OPEN' %}
+                    <span class="badge bg-success">{{ shift.get_status_display }}</span>
+                {% else %}
+                    <span class="badge bg-light text-dark">{{ shift.get_status_display }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Jornada</small>
+                        <span class="fw-semibold">{{ shift.workday.date|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Cajero</small>
+                        <span class="fw-semibold">{{ shift.cashier.get_full_name|default:shift.cashier.username }}</span>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted d-block">Tipo</small>
+                        <span class="fw-semibold">{{ shift.get_shift_type_display }}</span>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted d-block">Apertura</small>
+                        <span class="fw-semibold">{{ shift.opened_at|date:"d/m H:i" }}</span>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted d-block">Cierre</small>
+                        <span class="fw-semibold">{{ shift.closed_at|date:"d/m H:i"|default:"-" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body text-center">
+                    <small class="text-muted d-block">Efectivo Inicial</small>
+                    <h4 class="mb-0">${{ shift.initial_cash|floatformat:2 }}</h4>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body text-center">
+                    <small class="text-muted d-block">Total Recaudado</small>
+                    <h4 class="mb-0 text-success">${{ total_collected|floatformat:2 }}</h4>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body text-center">
+                    <small class="text-muted d-block">Efectivo Esperado</small>
+                    <h4 class="mb-0 text-warning">${{ expected_cash|floatformat:2 }}</h4>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body text-center">
+                    <small class="text-muted d-block">Tickets Procesados</small>
+                    <h4 class="mb-0">{{ total_tickets }}</h4>
+                </div></div>
+            </div>
+        </div>
+
+        <!-- Desglose por método de pago -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0 text-white">
+                    <span class="fas fa-chart-pie me-2"></span>
+                    Desglose por Método de Pago
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if revenue_by_method %}
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for method, amount in revenue_by_method.items %}
+                            <tr>
+                                <td>{{ method }}</td>
+                                <td class="text-end fw-semibold">${{ amount|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-top">
+                                <th>Total Recaudado</th>
+                                <th class="text-end">${{ total_collected|floatformat:2 }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <small class="text-muted d-block mt-2">
+                    <span class="fas fa-info-circle me-1"></span>
+                    Incluye tickets, renovaciones de abonados y facturas sin ticket (netas de notas de crédito).
+                </small>
+                {% else %}
+                <p class="text-muted mb-0">Sin recaudación registrada en este turno.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Movimientos de caja -->
+        {% if movements %}
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0 text-white">
+                    <span class="fas fa-exchange-alt me-2"></span>
+                    Movimientos de Caja ({{ movements.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in movements %}
+                            <tr>
+                                <td>
+                                    {% if movement.movement_type == 'INCOME' %}
+                                        <span class="badge bg-success">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'EXPENSE' %}
+                                        <span class="badge bg-danger">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'WITHDRAWAL' %}
+                                        <span class="badge bg-warning">{{ movement.get_movement_type_display }}</span>
+                                    {% elif movement.movement_type == 'ADJUSTMENT' %}
+                                        <span class="badge bg-secondary">{{ movement.get_movement_type_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-info">{{ movement.get_movement_type_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ movement.description }}</td>
+                                <td class="text-end">
+                                    {% if movement.movement_type == 'ADJUSTMENT' %}
+                                        {% if movement.amount < 0 %}
+                                            <span class="text-danger fw-bold">-${{ movement.amount|floatformat:2|cut:"-" }}</span>
+                                        {% else %}
+                                            <span class="text-success fw-bold">+${{ movement.amount|floatformat:2 }}</span>
+                                        {% endif %}
+                                    {% elif movement.movement_type == 'INCOME' or movement.movement_type == 'DEPOSIT' %}
+                                        <span class="text-success fw-bold">+${{ movement.amount|floatformat:2 }}</span>
+                                    {% else %}
+                                        <span class="text-danger fw-bold">-${{ movement.amount|floatformat:2 }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Secuencia completa de tickets del turno (#9) -->
+        {% include "cashier/shift/_secuencia_tickets.html" %}
+
+        <div class="mb-4">
+            <a href="{% url 'cashier:shift_history' %}" class="btn btn-outline-secondary">
+                <span class="fas fa-arrow-left me-2"></span>Volver a Turnos
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

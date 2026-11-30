@@ -1,0 +1,344 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">Usuarios del Sistema</h2>
+                            <h5 class="text-body-tertiary fw-semibold">Gestiona administradores y cajeros</h5>
+                        </div>
+                        <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                            <span class="fas fa-plus me-2"></span>Nuevo Usuario
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <table id="usersTable" class="table table-sm fs-9 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Email</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th>Fecha de Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="datatable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear usuario -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createUserModalLabel">Crear Nuevo Usuario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createUserForm" method="post" onsubmit="return false;">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <!-- Información de cuenta -->
+                        <div class="col-12">
+                            <h6 class="mb-3">Información de Cuenta</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Nombre de Usuario *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Información personal -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Información Personal</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone_number" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number">
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Configuración de acceso -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Configuración de Acceso</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="role" class="form-label">Rol *</label>
+                            <select class="form-select js-role-select" id="role" name="role" required>
+                                <option value="">Seleccionar rol...</option>
+                                <option value="CAJERO">Cajero</option>
+                                <option value="ADMIN">Administrador</option>
+                                <option value="CONVENIO">Convenio</option>
+                            </select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Solo rol Convenio: descuento que pre-marca desde /convenio/ -->
+                        <div class="col-md-6 js-solo-convenio" hidden>
+                            <label for="convenio_discount" class="form-label">Descuento del convenio *</label>
+                            <select class="form-select" id="convenio_discount" name="convenio_discount">
+                                <option value="">Seleccionar descuento...</option>
+                                {% for d in convenio_discounts %}
+                                <option value="{{ d.id }}">{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">El usuario de convenio solo puede usar la página del convenio para marcar este descuento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="is_active" class="form-label">Estado</label>
+                            <select class="form-select" id="is_active" name="is_active">
+                                <option value="true" selected>Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 js-permiso-caja">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="can_void_tickets" name="can_void_tickets" value="true" checked>
+                                <label class="form-check-label" for="can_void_tickets">Puede anular tickets</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 js-permiso-caja">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="can_general_control" name="can_general_control" value="true" checked>
+                                <label class="form-check-label" for="can_general_control">Puede hacer control general</label>
+                            </div>
+                        </div>
+
+                        <!-- Contraseña -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Contraseña</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Contraseña *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <div class="invalid-feedback"></div>
+                            <small class="form-text text-muted">Mínimo 8 caracteres</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="password_confirm" class="form-label">Confirmar Contraseña *</label>
+                            <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="fas fa-save me-2"></span>Crear Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para editar usuario -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">Editar Usuario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editUserForm" method="post" onsubmit="return false;">
+                {% csrf_token %}
+                <input type="hidden" id="edit_user_id" name="user_id">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <!-- Información de cuenta -->
+                        <div class="col-12">
+                            <h6 class="mb-3">Información de Cuenta</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_username" class="form-label">Nombre de Usuario *</label>
+                            <input type="text" class="form-control" id="edit_username" name="username" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="edit_email" name="email" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Información personal -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Información Personal</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_first_name" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="edit_first_name" name="first_name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_last_name" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="edit_last_name" name="last_name" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_phone_number" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="edit_phone_number" name="phone_number">
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Configuración de acceso -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Configuración de Acceso</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_role" class="form-label">Rol *</label>
+                            <select class="form-select js-role-select" id="edit_role" name="role" required>
+                                <option value="">Seleccionar rol...</option>
+                                <option value="CAJERO">Cajero</option>
+                                <option value="ADMIN">Administrador</option>
+                                <option value="CONVENIO">Convenio</option>
+                            </select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Solo rol Convenio: descuento que pre-marca desde /convenio/ -->
+                        <div class="col-md-6 js-solo-convenio" hidden>
+                            <label for="edit_convenio_discount" class="form-label">Descuento del convenio *</label>
+                            <select class="form-select" id="edit_convenio_discount" name="convenio_discount">
+                                <option value="">Seleccionar descuento...</option>
+                                {% for d in convenio_discounts %}
+                                <option value="{{ d.id }}">{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">El usuario de convenio solo puede usar la página del convenio para marcar este descuento.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_is_active" class="form-label">Estado</label>
+                            <select class="form-select" id="edit_is_active" name="is_active">
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 js-permiso-caja">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="edit_can_void_tickets" name="can_void_tickets" value="true">
+                                <label class="form-check-label" for="edit_can_void_tickets">Puede anular tickets</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 js-permiso-caja">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="edit_can_general_control" name="can_general_control" value="true">
+                                <label class="form-check-label" for="edit_can_general_control">Puede hacer control general</label>
+                            </div>
+                        </div>
+
+                        <!-- Contraseña (opcional en edición) -->
+                        <div class="col-12 mt-4">
+                            <h6 class="mb-3">Cambiar Contraseña (opcional)</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_password" class="form-label">Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="edit_password" name="password">
+                            <div class="invalid-feedback"></div>
+                            <small class="form-text text-muted">Dejar en blanco para mantener la contraseña actual</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_password_confirm" class="form-label">Confirmar Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="edit_password_confirm" name="password_confirm">
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="fas fa-save me-2"></span>Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const USERS_DATATABLE_URL = "{% url 'settings_users_datatable' %}";
+  const API_USER_CREATE_URL = "{% url 'api_user_create' %}";
+  // Para URLs con parámetros, guardamos la base y construimos dinámicamente
+  const API_URLS = {
+    detail: function(userId) {
+      const url = "{% url 'api_user_detail' 0 %}".replace('/0/', '/' + userId + '/');
+      console.log('API_URLS.detail(' + userId + '):', url);
+      return url;
+    },
+    update: function(userId) {
+      const url = "{% url 'api_user_update' 0 %}".replace('/0/', '/' + userId + '/');
+      console.log('API_URLS.update(' + userId + '):', url);
+      return url;
+    },
+    delete: function(userId) {
+      const url = "{% url 'api_user_delete' 0 %}".replace('/0/', '/' + userId + '/');
+      console.log('API_URLS.delete(' + userId + '):', url);
+      return url;
+    },
+    activate: function(userId) {
+      const url = "{% url 'api_user_activate' 0 %}".replace('/0/', '/' + userId + '/');
+      console.log('API_URLS.activate(' + userId + '):', url);
+      return url;
+    }
+  };
+
+  // Debug: mostrar URLs generadas
+  console.log('USERS_DATATABLE_URL:', USERS_DATATABLE_URL);
+  console.log('API_USER_CREATE_URL:', API_USER_CREATE_URL);
+</script>
+<script src="{% static 'build/js/views/settings/users/index.js' %}"></script>
+{% endblock %}

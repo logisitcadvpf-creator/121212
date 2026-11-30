@@ -1,0 +1,58 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+{% endblock %}
+
+<script>
+    const CLIENT_DETAIL_URL = "{% url 'client.edit' id=0 %}"
+    const CLIENTS_URL = "{% url 'client.get_all' %}"
+    const CLIENT_DELETE_URL = "{% url 'client.delete' id=0 %}"
+    const CLIENT_CREATE_URL = "{% url 'client.create' %}"
+    const IS_ADMIN = {{ is_admin|yesno:"true,false" }}
+</script>
+
+<div class="d-flex flex-column gap-4">
+    {% for pane in panes %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                {{ pane.title }}
+                <span class="badge badge-phoenix badge-phoenix-{{ pane.badge }} ms-2">{{ pane.count }}</span>
+            </h3>
+            <a href="{% url 'client.create' %}?profile_type={{ pane.profile }}" class="btn btn-success btn-sm">
+                + Nuevo {{ pane.label }}
+            </a>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm fs-9 mb-0 overflow-hidden js-clients-table" data-profile="{{ pane.profile }}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Patente</th>
+                        <th>Tipo</th>
+                        <th>Cochera</th>
+                        <th>RFID</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Inicio</th>
+                        <th>Fin</th>
+                        <th>Alta</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="datatable"></tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+{% block js %}
+<script src="{% static 'build/js/views/ticket/client/index.js' %}"></script>
+{% endblock %}

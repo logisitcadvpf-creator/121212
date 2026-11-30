@@ -1,0 +1,5 @@
+# Dependencias del pedestal unificado (barrera + impresion opcional de ticket)
+# pywin32 solo hace falta en el pedestal de ENTRADA (impresion del ticket).
+pyserial>=3.5
+redis>=5.0
+pywin32>=306 ; platform_system == "Windows"

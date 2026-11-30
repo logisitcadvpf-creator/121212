@@ -1,0 +1,11 @@
+{
+  "device_id": "PEDESTAL_ABONADOS_INGRESO",
+  "serial_port": "COM5",
+  "serial_baudrate": 9600,
+  "redis_host": "192.168.1.100",
+  "redis_port": 6379,
+  "redis_password": "CAMBIAR_CLAVE",
+  "redis_db": 1,
+  "relay_count": 3,
+  "autoconnect": true
+}

@@ -1,0 +1,197 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="d-flex flex-start content-min-h flex-column gap-10">
+    <div id="clock" class="fs-2 fw-bold text-center"></div>
+    <div class="card">
+        <div class="card-header">
+            <h2>Datos del Cliente Frecuente</h2>
+        </div>
+        <form method="POST" action="{% url 'client.edit' id=client.id %}">
+            {% csrf_token %}
+        <div class="card-body">
+            {% if success %}
+            <div class="alert alert-success">Datos actualizados correctamente.</div>
+            {% endif %}
+            {% if client %}
+            <p class="text-muted fs-9 mb-0">
+                {% if client.alta_texto %}{{ client.alta_texto }}{% else %}Alta sin registrar (cliente cargado antes del registro de altas){% endif %}
+            </p>
+            {% if client.autorizado_sin_fecha %}
+            <div class="alert alert-warning mt-2 mb-0 py-2 fs-9">Autorizado <strong>sin fecha límite</strong>: sigue abriendo. Para guardar cambios hay que cargarle una fecha límite.</div>
+            {% elif client.autorizado_vencido %}
+            <div class="alert alert-danger mt-2 mb-0 py-2 fs-9">Autorización <strong>vencida</strong>: la barrera no le abre.</div>
+            {% endif %}
+            <div class="mt-4">
+                <div class="row">
+                    <!-- Todos los campos ahora son editables -->
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="profile-type">Perfil</label>
+                        <select class="form-select" id="profile-type" name="profile_type" required>
+                            {% for value, label in profile_choices %}
+                                <option value="{{ value }}" {% if value == client.profile_type %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="full-name">Nombre Completo</label>
+                        <input type="text" class="form-control" id="full-name" name="full_name" value="{{ client.full_name }}" required>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="email">Correo Electrónico</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ client.email|default_if_none:'' }}">
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="phone-number">Teléfono</label>
+                        <input type="text" class="form-control" id="phone-number" name="phone_number" value="{{ client.phone_number|default_if_none:'' }}">
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="license-plate">N° de Patente</label>
+                        <input type="text" class="form-control" id="license-plate" name="license_plate" value="{{ client.license_plate }}" required>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="vehicle-type">Tipo de Vehículo</label>
+                        <select class="form-select" id="vehicle-type" name="vehicle_type" required>
+                            {% for vtype in vehicle_types %}
+                                <option value="{{ vtype.id }}" {% if client.vehicle_type.id == vtype.id %}selected{% endif %}>{{ vtype.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="subscription-end">Fecha de Vencimiento <span class="text-danger js-fecha-obligatoria d-none">*</span></label>
+                        <input type="date" class="form-control" id="subscription-end" name="subscription_end" value="{% if client.subscription_end %}{{ client.subscription_end|date:'Y-m-d' }}{% endif %}">
+                        <small class="text-muted js-fecha-obligatoria d-none">Obligatoria para autorizados: después de esa fecha la barrera no abre.</small>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="cochera">Cochera N°</label>
+                        <input type="number" min="1" step="1" class="form-control"
+                               id="cochera" name="cochera"
+                               value="{{ client.cochera|default_if_none:'' }}"
+                               placeholder="Ej: 12">
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="rfid-uid">UID Tarjeta RFID</label>
+                        <input type="text" class="form-control"
+                               id="rfid-uid" name="rfid_uid"
+                               value="{{ client.rfid_uid|default_if_none:'' }}"
+                               placeholder="Ej: A1B2C3D4">
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="is-active">Suscripción Activa</label>
+                        <select class="form-select" id="is-active" name="is_active">
+                            <option value="1" {% if client.is_active %}selected{% endif %}>Sí</option>
+                            <option value="0" {% if not client.is_active %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+                <h6 class="text-muted text-uppercase mb-3" style="font-size:.75rem;letter-spacing:.05em;">
+                    <i class="fas fa-file-invoice me-1"></i>Datos Fiscales (Facturación)
+                </h6>
+                <div class="row">
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="cuit">CUIT / CUIL</label>
+                        <input type="text" class="form-control" id="cuit" name="cuit"
+                               value="{{ client.cuit|default_if_none:'' }}"
+                               placeholder="Ej: 20-12345678-9" maxlength="13" autocomplete="off">
+                        <small class="text-muted">Con o sin guiones. Se usa para Factura A.</small>
+                    </div>
+                    <div class="col-12 col-sm-6 mb-5">
+                        <label for="razon-social">Razón Social</label>
+                        <input type="text" class="form-control" id="razon-social" name="razon_social"
+                               value="{{ client.razon_social|default_if_none:'' }}"
+                               placeholder="Nombre o razón social fiscal" maxlength="200">
+                        <small class="text-muted">Puede cambiar sin afectar comprobantes anteriores.</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{% if client.profile_type == 'PROPIETARIO' %}{% url 'client.owner' %}{% elif client.profile_type == 'AUTORIZADO' %}{% url 'client.authorized' %}{% else %}{% url 'client.frequent' %}{% endif %}" class="btn btn-secondary fs-8">Volver</a>
+            <button type="button" class="btn btn-primary fs-8" data-bs-toggle="modal" data-bs-target="#renewSubscriptionModal" {% if not has_open_shift %}disabled title="Debes abrir un turno primero"{% endif %}>
+                {% if client.subscription_end %}Renovar{% else %}Cobrar 1er mes{% endif %}
+            </button>
+            <button type="submit" class="btn btn-orange fs-8">Actualizar</button>
+        </div>
+        </form>
+    </div>
+</div>
+<!-- Modal para renovar suscripción -->
+<div class="modal fade" id="renewSubscriptionModal" tabindex="-1" aria-labelledby="renewSubscriptionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="renewSubscriptionModalLabel">{% if client.subscription_end %}Renovar Suscripción{% else %}Cobrar Primer Mes{% endif %}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="renew-subscription-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="renewal-date" class="form-label">Nueva Fecha de Vencimiento</label>
+                        <input type="date" class="form-control" id="renewal-date" name="subscription_end" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="renewal-amount" class="form-label">Monto a Cobrar ($)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="renewal-amount" name="amount" placeholder="Ej: 5000.00" required value="{% if client.monthly_amount %}{{ client.monthly_amount }}{% endif %}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="renewal-payment-method" class="form-label">Método de Pago</label>
+                        <select class="form-select" id="renewal-payment-method" name="payment_method" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="CASH">Efectivo</option>
+                            <option value="DEBIT_CARD">Tarjeta de Débito</option>
+                            <option value="CREDIT_CARD">Tarjeta de Crédito</option>
+                            <option value="MERCADOPAGO">Mercadopago</option>
+                            {% if not hide_gratification %}<option value="GRATIFICATION">Gratificación</option>{% endif %}
+                            <option value="CORTESIA">Cortesía</option>
+                            <option value="OTHER">Otros</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 d-none" id="renewalGratificationHint">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>Sin comprobante fiscal — Gratificación cobra el monto; Cortesía es sin cobro ($0).
+                        </small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">{% if client.subscription_end %}Renovar Suscripción{% else %}Cobrar Primer Mes{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('clock').textContent = timeString;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // El autorizado necesita fecha límite (#7): obligatoria según el perfil.
+        const perfil = document.getElementById('profile-type');
+        const fecha = document.getElementById('subscription-end');
+        function actualizarFechaObligatoria() {
+            const obligatoria = perfil && perfil.value === 'AUTORIZADO';
+            if (fecha) fecha.required = obligatoria;
+            document.querySelectorAll('.js-fecha-obligatoria').forEach(function (el) {
+                el.classList.toggle('d-none', !obligatoria);
+            });
+        }
+        if (perfil) perfil.addEventListener('change', actualizarFechaObligatoria);
+        actualizarFechaObligatoria();
+    });
+</script>
+{% endblock %}
+{% block js %}
+<script src="{% static 'build/js/views/ticket/client/renew.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,702 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{# Manifiesto propio: instalado como app abre directo en el autopago, a pantalla completa #}
+{% block manifest %}<link rel="manifest" href="{% static 'autocobro/kiosk-manifest.json' %}" crossorigin="use-credentials">
+<meta name="theme-color" content="#ff6b00">{% endblock %}
+
+{% block css %}
+<style>
+    :root {
+        --checkout-primary: #ff6b00;
+        --checkout-primary-hover: #e66000;
+    }
+
+    body {
+        background-color: var(--phoenix-body-bg);
+        color: var(--phoenix-body-color);
+        overflow-x: hidden;
+    }
+
+    .checkout-container {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 80px; /* Space for fixed header */
+    }
+
+    .checkout-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        background-color: var(--phoenix-navbar-top-bg);
+        border-bottom: 1px solid var(--phoenix-border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        z-index: 1030;
+        box-shadow: var(--phoenix-box-shadow);
+    }
+
+    .text-orange { color: var(--checkout-primary) !important; }
+    .btn-orange { 
+        background-color: var(--checkout-primary); 
+        color: white; 
+        border: none;
+    }
+    .btn-orange:hover { 
+        background-color: var(--checkout-primary-hover); 
+        color: white; 
+    }
+    
+    .card-checkout {
+        background-color: var(--phoenix-card-bg);
+        border: 1px solid var(--phoenix-border-color);
+        border-radius: 1rem;
+        box-shadow: var(--phoenix-box-shadow-sm);
+    }
+
+    #ticket-scanner {
+        font-size: 2rem;
+        text-align: center;
+        border: 2px solid var(--phoenix-border-color);
+        background-color: var(--phoenix-input-bg);
+        color: var(--phoenix-input-color);
+        border-radius: 0.5rem;
+    }
+
+
+    #ticket-scanner:focus {
+        border-color: var(--checkout-primary);
+        box-shadow: 0 0 0 0.25rem rgba(255, 107, 0, 0.25);
+    }
+
+
+    [data-bs-theme="dark"] .card-checkout {
+        background-color: var(--phoenix-gray-1100);
+    }
+    
+    .qr-bg-white {
+        background-color: white !important;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .kiosk-steps { text-align: left; font-size: 1.05rem; padding-left: 1.4rem; margin-bottom: 0; }
+    .kiosk-steps li { margin-bottom: .35rem; }
+
+    #confirm-photos img {
+        max-height: 170px;
+        width: 100%;
+        object-fit: cover;
+        cursor: zoom-in;
+    }
+    /* Fotos dentro de la tarjeta de pago: chicas, para que todo entre sin bajar */
+    #vehicle-photos img {
+        height: 150px;
+        width: 100%;
+        object-fit: cover;
+        cursor: zoom-in;
+    }
+    #payment-section .payment-col { padding: 1.75rem; }
+    #payment-section .kiosk-steps { font-size: .95rem; }
+
+    /* Escribir la patente: el teclado de Android tapa media pantalla, así que
+       mientras se escribe solo queda arriba el campo con sus botones. */
+    .kiosk-typing #scanner-section .scanner-hide-typing { display: none !important; }
+    .kiosk-typing #scanner-section .card-body { padding: 1.5rem !important; }
+    .kiosk-typing #scanner-section .card-checkout { margin-bottom: 0 !important; }
+    #typing-actions { display: none; }
+    .kiosk-typing #typing-actions { display: flex; }
+    .kiosk-typing #btn-type-plate { display: none; }
+    #typing-actions > .btn + .btn { margin-left: 1rem; } /* sin "gap" en flex: no existe en Chrome 83 */
+    .kiosk-typing #typing-hint { display: block !important; }
+
+    /* "¿Sigue ahí?" sobre la pantalla de pago */
+    .still-there-overlay {
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1900;
+        background: rgba(0,0,0,.6);
+        display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .still-there-overlay .card-checkout { max-width: 560px; width: 100%; }
+    .photo-zoom-overlay {
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; /* sin "inset": no existe en Chrome 83 (navegador del kiosco) */
+        background: rgba(0,0,0,.85);
+        display: flex; align-items: center; justify-content: center;
+        padding: 2rem; cursor: zoom-out;
+    }
+    .photo-zoom-overlay img { max-width: 95%; max-height: 95%; border-radius: .5rem; }
+
+    /* Avisos del kiosco. No se usa SweetAlert2 acá: su CSS usa :where(), que el
+       navegador del kiosco (Android WebView, Chrome 83) no soporta y lo muestra sin estilo. */
+    #kioskAlert .modal-content {
+        border-radius: 1.25rem;
+        border: 0;
+        text-align: center;
+        padding: 2rem 1.5rem 1.5rem;
+    }
+    #kioskAlert .kiosk-alert-icon { font-size: 4.5rem; line-height: 1; margin-bottom: 1rem; }
+    #kioskAlert .kiosk-alert-title { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+    #kioskAlert .kiosk-alert-text { font-size: 1.35rem; margin-bottom: 1.5rem; }
+    #kioskAlert .kiosk-alert-btn { font-size: 1.4rem; padding: .75rem 3.5rem; border-radius: .75rem; }
+    #kioskAlert.kiosk-success .kiosk-alert-icon { color: #25b003; }
+    #kioskAlert.kiosk-info .kiosk-alert-icon { color: #3874ff; }
+    #kioskAlert.kiosk-warning .kiosk-alert-icon { color: #ff6b00; }
+    #kioskAlert.kiosk-error .kiosk-alert-icon { color: #ed2000; }
+</style>
+<style>
+    /* ===== Diseño del kiosco: capa visual (Chrome 83: sin inset, gap en flex, :is(), aspect-ratio ni @property) ===== */
+    :root {
+        --v2-orange: #ff6b00;
+        --v2-orange-2: #ff9a3c;
+        --v2-ink: #1f2a44;
+        --v2-muted: #6b7690;
+        --v2-surface: #ffffff;
+        --v2-bg-1: #fff7f0;
+        --v2-bg-2: #f3f5fb;
+        --v2-line: rgba(31, 42, 68, .08);
+        --v2-shadow: 0 1px 2px rgba(31,42,68,.04), 0 8px 24px rgba(31,42,68,.08), 0 24px 48px -12px rgba(255,107,0,.12);
+        --v2-radius: 1.5rem;
+        --v2-ease: cubic-bezier(.2, .8, .2, 1);
+    }
+    [data-bs-theme="dark"] {
+        --v2-ink: #e8ecf5;
+        --v2-muted: #9aa5be;
+        --v2-surface: #161c2b;
+        --v2-bg-1: #0f1320;
+        --v2-bg-2: #141a2a;
+        --v2-line: rgba(255,255,255,.08);
+        --v2-shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+    }
+
+    /* ── Fondo: degradé suave con dos manchas de luz. Quieto y sin filtros de
+       desenfoque: en una tablet económica un fondo animado con blur traba la
+       pantalla y hasta hace perder caracteres del lector. ── */
+    body {
+        background:
+            radial-gradient(circle at 92% 6%, rgba(255,154,60,.28) 0, rgba(255,154,60,0) 38%),
+            radial-gradient(circle at 4% 96%, rgba(255,210,168,.45) 0, rgba(255,210,168,0) 40%),
+            linear-gradient(160deg, var(--v2-bg-1) 0%, var(--v2-bg-2) 60%);
+        color: var(--v2-ink);
+    }
+    [data-bs-theme="dark"] body {
+        background:
+            radial-gradient(circle at 92% 6%, rgba(255,154,60,.10) 0, rgba(255,154,60,0) 38%),
+            linear-gradient(160deg, var(--v2-bg-1) 0%, var(--v2-bg-2) 60%);
+    }
+
+    /* ── Encabezado ──
+       Sin animaciones continuas, backdrop-filter ni fondo fijo en toda la página: en la
+       tablet del kiosco (Chrome 83) dejaban cuadraditos de colores en la pantalla. */
+    .checkout-header {
+        background: rgba(255,255,255,.95);
+        border-bottom: 1px solid var(--v2-line);
+        box-shadow: none;
+    }
+    [data-bs-theme="dark"] .checkout-header { background: rgba(15,19,32,.72); }
+
+    /* ── Tarjetas ── */
+    .card-checkout {
+        background: var(--v2-surface);
+        border: 1px solid var(--v2-line);
+        border-radius: var(--v2-radius);
+        box-shadow: var(--v2-shadow);
+    }
+    [data-bs-theme="dark"] .card-checkout { background: var(--v2-surface); }
+
+    /* ── Entrada de cada pantalla: aparece desde abajo, con los elementos escalonados ── */
+    #scanner-section:not(.d-none), #confirm-section:not(.d-none),
+    #payment-section:not(.d-none), #success-section:not(.d-none) {
+        animation: v2-enter .5s var(--v2-ease) both;
+    }
+    #scanner-section:not(.d-none) .card-body > *,
+    #confirm-section:not(.d-none) > .card-checkout > * {
+        animation: v2-enter .55s var(--v2-ease) both;
+    }
+    #scanner-section .card-body > *:nth-child(2), #confirm-section > .card-checkout > *:nth-child(2) { animation-delay: .05s; }
+    #scanner-section .card-body > *:nth-child(3), #confirm-section > .card-checkout > *:nth-child(3) { animation-delay: .10s; }
+    #scanner-section .card-body > *:nth-child(4), #confirm-section > .card-checkout > *:nth-child(4) { animation-delay: .15s; }
+    #scanner-section .card-body > *:nth-child(5), #confirm-section > .card-checkout > *:nth-child(5) { animation-delay: .20s; }
+    #scanner-section .card-body > *:nth-child(6), #confirm-section > .card-checkout > *:nth-child(6) { animation-delay: .25s; }
+    #scanner-section .card-body > *:nth-child(7), #confirm-section > .card-checkout > *:nth-child(7) { animation-delay: .30s; }
+    @keyframes v2-enter {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* ── Botones: redondeados, con degradé y efecto al tocar ── */
+    .btn { border-radius: 999px; font-weight: 700; letter-spacing: .01em;
+           transition: transform .12s var(--v2-ease), box-shadow .2s var(--v2-ease), background-color .2s; }
+    .btn-orange, #btn-confirm-yes, #btn-still-here {
+        background: linear-gradient(135deg, var(--v2-orange-2) 0%, var(--v2-orange) 100%);
+        border: 0; color: #fff;
+        box-shadow: 0 8px 20px -6px rgba(255,107,0,.55);
+    }
+    .btn-orange:hover, #btn-confirm-yes:hover, #btn-still-here:hover { color: #fff; box-shadow: 0 10px 24px -6px rgba(255,107,0,.65); }
+    #btn-confirm-no, #btn-typing-cancel, #btn-type-plate, #btn-still-cancel {
+        background: var(--v2-surface); color: var(--v2-ink);
+        border: 1.5px solid var(--v2-line);
+    }
+    #btn-type-plate { padding: .85rem 2.25rem; font-size: 1.15rem; }
+    #btn-type-plate svg { color: var(--v2-orange); }
+    #btn-restart { border-width: 1.5px; }
+    #btn-finish { background: linear-gradient(135deg, #3ccf4e 0%, #1fa83a 100%); border: 0;
+                  box-shadow: 0 8px 20px -6px rgba(31,168,58,.55); }
+
+    /* ── Inicio ── */
+    #scanner-section h1 { letter-spacing: -.02em; }
+    /* Todo el inicio tiene que entrar en la pantalla del kiosco (752 px de alto a
+       pantalla completa) sin desplazarse: si no, el título queda bajo el encabezado. */
+    #scanner-section .card-body { padding: 1.5rem 2.5rem !important; }
+    #scanner-section h1 { margin-bottom: .75rem !important; }
+    #scanner-section .v2-scan .fa-5x { font-size: 4em; }
+    #scanner-section p.fs-2 { letter-spacing: -.01em; }
+
+    /* Ícono QR dentro de un "visor" (sin animación: ver el encabezado) */
+    .v2-scan {
+        position: relative; display: inline-block;
+        padding: .8rem; border-radius: 1.5rem;
+        background: linear-gradient(135deg, rgba(255,154,60,.14), rgba(255,107,0,.08));
+        overflow: hidden;
+    }
+    .v2-scan::before { /* esquinas del visor */
+        content: ""; position: absolute; top: 6px; right: 6px; bottom: 6px; left: 6px; pointer-events: none;
+        background:
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top left / 22px 3px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top left / 3px 22px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top right / 22px 3px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top right / 3px 22px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom left / 22px 3px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom left / 3px 22px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom right / 22px 3px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom right / 3px 22px no-repeat;
+        border-radius: 1rem;
+    }
+
+    /* Campo del lector: brillo que "respira" mientras espera */
+    #ticket-scanner {
+        border-radius: 1rem; border: 2px solid var(--v2-line);
+        background: var(--v2-surface); color: var(--v2-ink);
+        transition: border-color .2s, box-shadow .2s;
+    }
+    #ticket-scanner:focus { border-color: var(--v2-orange); box-shadow: 0 0 0 4px rgba(255,107,0,.15); }
+
+    /* ── ¿Es su vehículo? ── */
+    #confirm-section > .card-checkout { padding: 2rem 2.5rem !important; }
+    /* Patente estilo Mercosur argentina: chapa blanca, borde negro y franja azul
+       con "REPÚBLICA ARGENTINA". Queda blanca también en modo oscuro, como la real. */
+    #confirm-plate, #display-plate {
+        display: inline-block; position: relative; overflow: hidden; vertical-align: middle;
+        padding: .62em .45em .12em; border-radius: .32em;
+        background: #fff; color: #111; border: .07em solid #111;
+        box-shadow: inset 0 0 0 .05em #fff, inset 0 0 0 .09em #111, 0 4px 12px rgba(31,42,68,.18);
+        font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+        font-weight: 800; line-height: 1; letter-spacing: .1em; white-space: nowrap;
+    }
+    #confirm-plate::before, #display-plate::before {
+        content: "REPÚBLICA ARGENTINA";
+        position: absolute; top: 0; left: 0; right: 0;
+        padding: .3em 0 .25em; background: #1d4596; color: #fff;
+        font-size: .19em; font-weight: 700; letter-spacing: .14em; line-height: 1; text-align: center;
+    }
+    #confirm-plate { font-size: 2.1rem; margin-left: .35rem; }
+    #confirm-photos .card-checkout, #vehicle-photos .card-checkout { border-radius: 1rem; box-shadow: 0 6px 18px rgba(31,42,68,.10); }
+    #confirm-photos .card-header, #vehicle-photos .card-header { background: transparent; border-bottom: 1px solid var(--v2-line); }
+    #confirm-photos img, #vehicle-photos img { transition: transform .4s var(--v2-ease); }
+
+    /* ── Pago ── */
+    #payment-section .card-checkout { border-radius: var(--v2-radius); }
+    #payment-section .bg-body-highlight { background: linear-gradient(180deg, rgba(255,154,60,.06), transparent 60%) !important; }
+    #display-total {
+        background: linear-gradient(135deg, var(--v2-orange-2), var(--v2-orange));
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        letter-spacing: -.02em;
+    }
+    #payment-section .badge { border-radius: 999px; }
+
+    /* QR de Mercado Pago con marco */
+    #mp-qr-container { position: relative; border-radius: 1.25rem !important; box-shadow: 0 12px 32px -8px rgba(31,42,68,.25) !important; }
+    #mp-qr-container::after {
+        content: ""; position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; pointer-events: none;
+        background:
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top left / 34px 4px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top left / 4px 34px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top right / 34px 4px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) top right / 4px 34px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom left / 34px 4px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom left / 4px 34px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom right / 34px 4px no-repeat,
+            linear-gradient(var(--v2-orange), var(--v2-orange)) bottom right / 4px 34px no-repeat;
+    }
+    #qr-canvas:not(.d-none) { animation: v2-pop .45s var(--v2-ease) both; }
+    @keyframes v2-pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+    #qr-placeholder { border-radius: .75rem; }
+
+    /* Pasos numerados en círculos */
+    .kiosk-steps { list-style: none; padding-left: 0; counter-reset: v2step; }
+    .kiosk-steps li { counter-increment: v2step; position: relative; padding-left: 2.4rem; margin-bottom: .55rem; color: var(--v2-ink); }
+    .kiosk-steps li::before {
+        content: counter(v2step); position: absolute; left: 0; top: -.05rem;
+        width: 1.7rem; height: 1.7rem; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800; color: #fff;
+        background: linear-gradient(135deg, var(--v2-orange-2), var(--v2-orange));
+    }
+
+    /* ── ¿Sigue ahí? con anillo de cuenta regresiva ── */
+    .still-there-overlay {
+        background: rgba(15,19,32,.6);
+    }
+    .still-there-overlay:not(.d-none) { animation: v2-fade .25s ease both; }
+    .still-there-overlay:not(.d-none) .card-checkout { animation: v2-pop .4s var(--v2-ease) both; }
+    @keyframes v2-fade { from { opacity: 0; } to { opacity: 1; } }
+    .v2-ring { position: relative; width: 112px; height: 112px; margin: 0 auto 1rem; }
+    .v2-ring .v2-ring-svg { width: 112px; height: 112px; transform: rotate(-90deg); }
+    .v2-ring .track { fill: none; stroke: var(--v2-line); stroke-width: 8; }
+    .v2-ring .bar { fill: none; stroke: var(--v2-orange); stroke-width: 8; stroke-linecap: round;
+                    stroke-dasharray: 302; stroke-dashoffset: 0; }
+    .still-there-overlay:not(.d-none) .v2-ring .bar { animation: v2-countdown 30s linear both; }
+    @keyframes v2-countdown { to { stroke-dashoffset: 302; } }
+    .v2-ring .v2-ring-icon { position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+                             display: flex; align-items: center; justify-content: center; color: var(--v2-orange); font-size: 2.2rem; }
+    /* El reloj de arena original se oculta; queda el del centro del anillo */
+    .still-there-overlay .card-checkout > .fas,
+    .still-there-overlay .card-checkout > .svg-inline--fa { display: none; }
+    .v2-ring-icon .svg-inline--fa { width: 2.2rem; height: 2.2rem; }
+
+    /* ── Pago exitoso: tilde que se dibuja ── */
+    #success-section .card-checkout {
+        background: linear-gradient(160deg, #f0fff2 0%, var(--v2-surface) 55%) !important;
+        border: 1px solid rgba(31,168,58,.25) !important;
+    }
+    [data-bs-theme="dark"] #success-section .card-checkout { background: linear-gradient(160deg, #10261a 0%, var(--v2-surface) 55%) !important; }
+    #success-section .col-md-6 > .fas,
+    #success-section .col-md-6 > .svg-inline--fa { display: none; }
+    .v2-check { width: 104px; height: 104px; margin: 0 auto 1rem; display: block; }
+    .v2-check circle { fill: #1fa83a; transform-origin: 50% 50%; }
+    .v2-check path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+                     stroke-dasharray: 60; stroke-dashoffset: 60; }
+    .v2-check .halo { fill: none; stroke: #1fa83a; stroke-width: 3; opacity: 0; transform-origin: 50% 50%; }
+    #success-section:not(.d-none) .v2-check circle.dot { animation: v2-pop .45s var(--v2-ease) both; }
+    #success-section:not(.d-none) .v2-check path { animation: v2-draw .45s .35s var(--v2-ease) forwards; }
+    #success-section:not(.d-none) .v2-check .halo { animation: v2-halo 1.1s .3s ease-out both; }
+    @keyframes v2-draw { to { stroke-dashoffset: 0; } }
+    @keyframes v2-halo { from { opacity: .6; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
+    /* Columna izquierda más liviana: menos texto grande y mejor repartida */
+    #success-section .row > .col-md-6:first-child { padding: 1.75rem 2rem !important; }
+    #success-section .v2-check { width: 84px; height: 84px; margin-bottom: .75rem; }
+    #success-section h2 { font-size: 2rem; margin-bottom: .5rem !important; }
+    #success-section p.fs-4 { font-size: 1.25rem !important; line-height: 1.4; max-width: 21rem;
+                              margin: 0 auto 1.25rem !important; color: var(--v2-muted) !important; }
+    #receipt-print-status { font-size: .9rem !important; color: var(--v2-ink); }
+    #receipt-print { margin-bottom: 1.25rem !important; }
+    #success-countdown { margin-bottom: 1rem !important; }
+    #receipt { border-radius: 1.1rem !important; border-style: dashed !important; }
+    #success-section .progress { border-radius: 999px; background: rgba(31,168,58,.12); }
+    #success-progress { border-radius: 999px; background: linear-gradient(90deg, #3ccf4e, #1fa83a) !important; transition: width .1s linear; }
+
+    /* Avisos */
+    #kioskAlert .modal-content { border-radius: 1.5rem; box-shadow: var(--v2-shadow); }
+    #kioskAlert.show .modal-content { animation: v2-pop .35s var(--v2-ease) both; }
+    #kioskAlert .kiosk-alert-btn { border-radius: 999px; }
+
+    /* Sin ninguna animación ni transición (tampoco las de Bootstrap): en la tablet del
+       kiosco (Chrome 83) cada cambio de pantalla animado dejaba cuadraditos de colores.
+       Las pantallas aparecen de golpe y el tilde y el anillo quedan dibujados quietos. */
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .v2-check path { stroke-dashoffset: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header Minimalista -->
+<header class="checkout-header">
+    <div class="d-flex align-items-center">
+        <img src="{% static 'assets/img/icons/rottec.png' %}" alt="Logo" height="60">
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <!-- Para el personal: solo aparece si la impresora USB no está conectada/autorizada -->
+        <button id="btn-connect-printer" type="button" class="btn btn-warning btn-sm me-2 d-none">
+            <span class="fas fa-plug me-2"></span>Conectar impresora
+        </button>
+
+        <!-- Selector de Tema -->
+        <div class="theme-control-toggle fa-icon-wait">
+            <input class="form-check-input ms-0 theme-control-toggle-input" type="checkbox" data-theme-control="phoenixTheme" value="dark" id="themeControlToggle" />
+            <label class="mb-0 theme-control-toggle-label theme-control-toggle-light" for="themeControlToggle" style="height:32px;width:32px;"><span class="icon" data-feather="moon"></span></label>
+            <label class="mb-0 theme-control-toggle-label theme-control-toggle-dark" for="themeControlToggle" style="height:32px;width:32px;"><span class="icon" data-feather="sun"></span></label>
+        </div>
+    </div>
+</header>
+
+<div class="checkout-container container">
+    <div class="row justify-content-center w-100">
+        <!-- Sección de Escaneo -->
+        <div id="scanner-section" class="col-12 col-md-10 col-lg-8 text-center">
+            <h1 class="display-5 mb-3 fw-bolder scanner-hide-typing">Autopago</h1>
+            <div class="card card-checkout mb-3">
+                <div class="card-body p-4">
+                    <div class="mb-3 scanner-hide-typing">
+                        <i class="fas fa-qrcode fa-5x text-orange"></i>
+                    </div>
+                    <p class="fs-2 fw-bold mb-2 scanner-hide-typing">Escanee el código QR de su ticket</p>
+                    <p class="fs-6 text-body-secondary mb-4 scanner-hide-typing">Si no puede escanearlo, toque "Escribir patente" o el recuadro de abajo.</p>
+                    <p id="typing-hint" class="fs-4 fw-bold mb-3 d-none">Escriba la patente o el número de ticket</p>
+                    {# inputmode="none": el lector escribe igual, pero Android no abre el teclado en pantalla #}
+                    <input type="text" id="ticket-scanner" class="form-control" placeholder="Esperando..." inputmode="none" autofocus autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <button id="btn-type-plate" type="button" class="btn btn-outline-secondary btn-lg mt-3">
+                        <i class="fas fa-keyboard me-2"></i>Escribir patente
+                    </button>
+                    <div id="typing-actions" class="mt-3">
+                        <button id="btn-typing-search" type="button" class="btn btn-orange btn-lg flex-fill py-3">
+                            <i class="fas fa-search me-2"></i>Buscar
+                        </button>
+                        <button id="btn-typing-cancel" type="button" class="btn btn-outline-secondary btn-lg flex-fill py-3">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+            <p class="text-body-tertiary fs-6 mb-0 scanner-hide-typing">Pague con Mercado Pago</p>
+        </div>
+
+        <!-- Sin ticket: reconocer el vehículo con las fotos antes de pagar -->
+        <div id="confirm-section" class="col-12 col-lg-10 text-center d-none">
+            <div class="card card-checkout p-5 mb-3">
+                <h2 class="display-6 fw-bold mb-3">¿Es su vehículo?</h2>
+                <p id="confirm-similar-note" class="fs-6 mb-2 d-none">
+                    No encontramos la patente <span id="confirm-searched" class="fw-bold"></span>, pero encontramos una muy parecida.
+                </p>
+                <p class="fs-4 mb-1">Patente: <span id="confirm-plate" class="fw-bold">---</span></p>
+                <p class="fs-6 text-body-secondary mb-4">Ingresó <span id="confirm-entry" class="fw-bold">--:--</span>. Mire las fotos antes de confirmar.</p>
+                <div id="confirm-photos" class="row justify-content-center mb-4">
+                    <div class="col-6 col-md-4 mb-3 d-none" id="confirm-photo-entry-col">
+                        <div class="card card-checkout h-100 overflow-hidden">
+                            <div class="card-header py-2 px-3 fs-9 fw-bold text-body-secondary"><i class="fas fa-camera me-1 text-orange"></i>Patente</div>
+                            <img id="confirm-photo-entry" src="" alt="Foto de la patente">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 mb-3 d-none" id="confirm-photo-category-col">
+                        <div class="card card-checkout h-100 overflow-hidden">
+                            <div class="card-header py-2 px-3 fs-9 fw-bold text-body-secondary"><i class="fas fa-camera me-1 text-orange"></i>Vehículo</div>
+                            <img id="confirm-photo-category" src="" alt="Foto del vehículo">
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-12 col-md-6">
+                        <button id="btn-confirm-yes" type="button" class="btn btn-primary btn-lg w-100 py-3">
+                            <i class="fas fa-check me-2"></i>Sí, es mi vehículo
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <button id="btn-confirm-no" type="button" class="btn btn-outline-secondary btn-lg w-100 py-3">No es mi vehículo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Pago: todo en una vista (pantalla de 10", sin bajar) -->
+        <div id="payment-section" class="col-12 col-lg-10 d-none">
+            <div class="card card-checkout shadow-lg overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-6 bg-body-highlight payment-col border-end border-translucent d-flex flex-column">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                            <h2 class="display-6 fw-bold mb-0" id="display-plate">---</h2>
+                            <span class="badge badge-phoenix badge-phoenix-primary fs-9">Ticket en curso</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-body-secondary fs-7">Ingreso:</span>
+                            <span id="display-entry" class="fw-bold">--:--</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-body-secondary fs-7">Permanencia:</span>
+                            <span id="display-time" class="fw-bold">--:--</span>
+                        </div>
+                        <!-- Descuento pre-marcado (ej. convenio): ya está incluido en el total -->
+                        <div id="display-discount-row" class="d-flex justify-content-between mb-2 d-none">
+                            <span id="display-discount-label" class="text-body-secondary fs-7">Descuento:</span>
+                            <span id="display-discount" class="fw-bold text-success">--</span>
+                        </div>
+                        <hr class="border-translucent my-2">
+                        <div class="d-flex justify-content-between align-items-baseline mb-3">
+                            <span class="fs-6 fw-bold">Total a pagar:</span>
+                            <span id="display-total" class="display-5 fw-bolder text-orange">$ 0</span>
+                        </div>
+
+                        <!-- Fotos de verificación del vehículo -->
+                        <div id="vehicle-photos" class="row g-2 mb-3 d-none">
+                            <div class="col-6 d-none" id="photo-entry-col">
+                                <div class="card card-checkout h-100 overflow-hidden">
+                                    <div class="card-header py-1 px-2 fs-10 fw-bold text-body-secondary">
+                                        <i class="fas fa-camera me-1 text-orange"></i>Patente
+                                    </div>
+                                    <img id="photo-entry" src="" alt="Foto de la patente">
+                                </div>
+                            </div>
+                            <div class="col-6 d-none" id="photo-category-col">
+                                <div class="card card-checkout h-100 overflow-hidden">
+                                    <div class="card-header py-1 px-2 fs-10 fw-bold text-body-secondary">
+                                        <i class="fas fa-camera me-1 text-orange"></i>Vehículo
+                                    </div>
+                                    <img id="photo-category" src="" alt="Foto del vehículo">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="btn-restart" type="button" class="btn btn-outline-danger btn-lg w-100 mt-auto">
+                            <i class="fas fa-times me-2"></i>Cancelar y volver
+                        </button>
+                    </div>
+
+                    <div class="col-md-6 payment-col text-center d-flex flex-column align-items-center justify-content-center">
+                        <h3 class="mb-3 fw-bold">Escanee para pagar</h3>
+                        <div id="mp-qr-container" class="qr-bg-white mb-3 shadow-sm">
+                            <div id="qr-placeholder" style="width: 230px; height: 230px;" class="d-flex align-items-center justify-content-center bg-light rounded">
+                                <div class="spinner-border text-orange" role="status"></div>
+                            </div>
+                            <canvas id="qr-canvas" class="d-none"></canvas>
+                        </div>
+                        <ol class="kiosk-steps">
+                            <li>Abra la app de Mercado Pago o la cámara de su celular.</li>
+                            <li>Escanee este código.</li>
+                            <li>Pague con dinero en cuenta o con tarjeta. No se acepta Mercado Crédito.</li>
+                            <li>Espere la confirmación en esta pantalla. Su ticket y su factura se imprimen solos.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Éxito: en dos columnas para que entre en la pantalla de 10" -->
+        <div id="success-section" class="col-12 col-lg-10 d-none">
+            <div class="card card-checkout bg-success-subtle border-success overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-6 p-4 text-center d-flex flex-column justify-content-center">
+                        <i class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                        <h2 class="display-6 fw-bold text-success mb-3">¡Pago Exitoso!</h2>
+                        <p class="fs-4 text-body-highlight mb-3">Tiene 10 minutos para salir. En la salida, escanee su ticket.</p>
+
+                        <div id="receipt-print" class="mb-3">
+                            <p id="receipt-print-status" class="fs-7 fw-bold mb-2"></p>
+                            <button id="btn-print-again" type="button" class="btn btn-phoenix-secondary">
+                                <i class="fas fa-print me-2"></i>Imprimir de nuevo
+                            </button>
+                        </div>
+
+                        <div class="progress mb-2" style="height: 10px;">
+                            <div id="success-progress" class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                        </div>
+                        <p class="text-body-tertiary fs-9 mb-3" id="success-countdown">Volviendo al inicio en 30 segundos...</p>
+                        <button id="btn-finish" type="button" class="btn btn-success btn-lg px-5 align-self-center">Finalizar</button>
+                    </div>
+
+                    <div class="col-md-6 p-4 d-flex align-items-center">
+                        <!-- Comprobante del pago -->
+                        <div id="receipt" class="w-100 bg-body rounded-3 border border-translucent p-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-body-secondary">Ticket</span>
+                                <span id="receipt-ticket" class="fw-bold">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-body-secondary">Importe pagado</span>
+                                <span id="receipt-amount" class="fw-bold">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-body-secondary">Operación Mercado Pago</span>
+                                <span id="receipt-mp" class="fw-bold">-</span>
+                            </div>
+                            <div id="receipt-invoice" class="d-none">
+                                <hr class="border-translucent">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-body-secondary" id="receipt-invoice-label">Factura</span>
+                                    <span id="receipt-invoice-number" class="fw-bold">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2" id="receipt-cae-row">
+                                    <span class="text-body-secondary">CAE</span>
+                                    <span id="receipt-cae" class="fw-bold">-</span>
+                                </div>
+                                <div id="receipt-invoice-qr" class="text-center d-none">
+                                    <div class="qr-bg-white d-inline-block mt-2"><canvas id="invoice-qr-canvas"></canvas></div>
+                                    <p class="text-body-tertiary fs-9 mt-2 mb-0">Escanee para ver su factura en ARCA</p>
+                                </div>
+                                <p id="receipt-invoice-pending" class="text-body-tertiary fs-9 mb-0 d-none">
+                                    La factura se está procesando. Si la necesita, solicítela en la caja.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pantalla de pago: pasado el minuto se pregunta si el cliente sigue ahí -->
+<div id="still-there" class="still-there-overlay d-none">
+    <div class="card card-checkout text-center p-5">
+        <i class="fas fa-hourglass-half fa-4x text-orange mb-3"></i>
+        <h2 class="fw-bold mb-2">¿Sigue ahí?</h2>
+        <p class="fs-5 mb-4">Si no responde, volvemos al inicio en <span id="still-there-seconds" class="fw-bold">30</span> segundos.</p>
+        <button id="btn-still-here" type="button" class="btn btn-orange btn-lg w-100 py-3 mb-3">Sí, sigo acá</button>
+        <button id="btn-still-cancel" type="button" class="btn btn-outline-secondary btn-lg w-100">Cancelar y volver</button>
+    </div>
+</div>
+
+<!-- Aviso del kiosco (reemplaza a SweetAlert en esta pantalla) -->
+<div class="modal fade" id="kioskAlert" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="kiosk-alert-icon"><i id="kiosk-alert-icon" class="fas fa-info-circle"></i></div>
+            <div id="kiosk-alert-title" class="kiosk-alert-title"></div>
+            <div id="kiosk-alert-text" class="kiosk-alert-text"></div>
+            <div>
+                <button type="button" class="btn btn-orange kiosk-alert-btn" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{# ?v=: los estáticos se cachean como "immutable"; cambiar la versión fuerza a los kioscos a bajar el JS nuevo #}
+<script src="{% static 'vendors/qrcode/qrcode.min.js' %}?v=1"></script>
+{% if simulated_printer %}<script>window.KIOSK_SIMULATED_PRINTER = true;</script>{% endif %}
+<script src="{% static 'build/js/views/ticket/ticket/self_checkout.js' %}?v=autocobro-24"></script>
+<script>
+// Solo decoración (no toca la lógica del autopago): recuadro del QR, anillo del "¿Sigue ahí?" y tilde animado.
+document.addEventListener('DOMContentLoaded', () => {
+    const qrIconBox = document.querySelector('#scanner-section .fa-qrcode');
+    if (qrIconBox) {
+        const box = qrIconBox.parentElement;
+        const scan = document.createElement('span');
+        scan.className = 'v2-scan';
+        box.insertBefore(scan, qrIconBox);
+        scan.appendChild(qrIconBox);
+    }
+
+    const stillCard = document.querySelector('#still-there .card-checkout');
+    if (stillCard) {
+        const ring = document.createElement('div');
+        ring.className = 'v2-ring';
+        ring.innerHTML = '<svg class="v2-ring-svg" viewBox="0 0 112 112"><circle class="track" cx="56" cy="56" r="48"/><circle class="bar" cx="56" cy="56" r="48"/></svg>'
+            + '<div class="v2-ring-icon"><i class="fas fa-hourglass-half"></i></div>';
+        stillCard.insertBefore(ring, stillCard.firstChild);
+    }
+
+    const successBody = document.querySelector('#success-section .col-md-6');
+    if (successBody) {
+        const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        check.setAttribute('viewBox', '0 0 104 104');
+        check.setAttribute('class', 'v2-check');
+        check.innerHTML = '<circle class="halo" cx="52" cy="52" r="46"/><circle class="dot" cx="52" cy="52" r="46"/><path d="M32 54 L46 67 L73 39"/>';
+        successBody.insertBefore(check, successBody.firstChild);
+    }
+});
+</script>
+{% endblock %}

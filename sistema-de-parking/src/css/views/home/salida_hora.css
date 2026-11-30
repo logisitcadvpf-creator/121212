@@ -1,0 +1,269 @@
+/* Pedestal de salida (kiosk fullscreen). Movido desde el <style> inline del
+ * template home/salida_hora.html. */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Nunito Sans', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    transition: background 0.7s ease;
+}
+
+/* ── fondos por estado ── */
+body.state-idle {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(236, 140, 80, 0.28), transparent 38%),
+        radial-gradient(circle at 80% 75%, rgba(64, 201, 255, 0.22), transparent 40%),
+        linear-gradient(140deg, #f7f8fa 0%, #ffffff 45%, #f2f4f8 100%);
+}
+body.state-processing {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(245, 158, 11, 0.28), transparent 40%),
+        radial-gradient(circle at 75% 70%, rgba(217, 119, 6, 0.18), transparent 38%),
+        linear-gradient(140deg, #fffbeb 0%, #ffffff 45%, #fef3c7 100%);
+}
+body.state-success {
+    background:
+        radial-gradient(circle at 50% 40%, rgba(16, 185, 129, 0.38), transparent 52%),
+        linear-gradient(140deg, #f0fdf4 0%, #ffffff 50%, #ecfdf5 100%);
+}
+body.state-error {
+    background:
+        radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.28), transparent 50%),
+        linear-gradient(140deg, #fff1f2 0%, #ffffff 50%, #ffe4e6 100%);
+}
+
+/* ── layout principal ── */
+.screen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 40px 30px;
+    text-align: center;
+    gap: 0;
+}
+
+/* ── navbar superior ── */
+.top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0 14px;
+    flex-shrink: 0;
+}
+.brand { width: min(55vw, 280px); }
+
+/* ── panel / card ── */
+.panel {
+    width: min(96vw, 1440px);
+    flex: 1 1 0;
+    min-height: 0;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 2px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.11);
+    padding: 36px 60px 30px;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.4s, box-shadow 0.4s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ── badge de estado ── */
+.state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(18px, 1.8vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 24px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.state-badge.visible { opacity: 1; }
+.state-badge.processing  { background:#fef3c7; color:#78350f; border:2px solid #fcd34d; }
+.state-badge.success     { background:#d1fae5; color:#065f46; border:2px solid #6ee7b7; }
+.state-badge.success-ocr { background:#d1fae5; color:#065f46; border:2px solid #6ee7b7; }
+.state-badge.error-badge { background:#fee2e2; color:#7f1d1d; border:2px solid #fca5a5; }
+
+/* ── mensaje principal (idle: H1 enorme) ── */
+#status-message {
+    margin: 0 0 6px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+    transition: color 0.3s, font-size 0.3s;
+}
+#status-message.waiting    { font-size: clamp(72px, 9vw, 160px); color: #374151; }
+#status-message.processing { font-size: clamp(60px, 7vw, 120px); color: #92400e; }
+#status-message.success    { font-size: clamp(60px, 7vw, 130px); color: #065f46; }
+#status-message.error-msg  { font-size: clamp(56px, 6.5vw, 120px); color: #991b1b; }
+
+/* ── patente grande ── */
+#plate-value {
+    margin: 14px 0 8px;
+    font-size: clamp(80px, 11vw, 210px);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: #0f172a;
+    text-transform: uppercase;
+    text-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    transition: color 0.3s;
+}
+#plate-value.success-color { color: #065f46; }
+
+/* ── etiqueta OCR ── */
+#ocr-label {
+    display: none;
+    font-size: clamp(18px, 1.8vw, 32px);
+    font-weight: 700;
+    color: #6b7280;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+#ocr-label.visible { display: block; }
+
+/* ── icono dinámico ── */
+#state-icon {
+    font-size: clamp(80px, 9vw, 160px);
+    display: none;
+    margin: 8px 0;
+    transition: color 0.3s;
+}
+#state-icon.visible { display: block; }
+
+/* ── spinner ── */
+.spinner-ring {
+    display: none;
+    width: 130px;
+    height: 130px;
+    border: 12px solid rgba(236, 140, 80, 0.3);
+    border-top-color: #ec8c50;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 10px auto;
+}
+.spinner-ring.visible { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── subtítulo ── */
+#status-subtitle {
+    margin: 6px 0 0;
+    font-size: clamp(28px, 3vw, 56px);
+    font-weight: 700;
+    color: #6b7280;
+}
+
+/* ── ticker inferior (dentro del panel) ── */
+.ticker {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.04);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    padding: 10px 0;
+    margin-top: 20px;
+    flex-shrink: 0;
+}
+.ticker-track {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker-scroll 22s linear infinite;
+}
+.ticker-item {
+    display: inline-block;
+    padding: 0 32px;
+    font-size: clamp(18px, 1.6vw, 28px);
+    font-weight: 700;
+    color: #374151;
+    letter-spacing: 0.04em;
+}
+.ticker-sep { color: #ec8c50; padding: 0 4px; }
+@keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+/* ── flecha idle — FUERA del panel, entre card y reloj ── */
+#idle-arrow {
+    flex-shrink: 0;
+    align-self: center;
+    /* Corrimiento horizontal para que la flecha coincida con el lector QR
+       físico (queda ~65% del ancho, algo a la derecha del centro).
+       Ajustar este valor si hace falta afinar la posición. */
+    --arrow-x: 30vw;
+    font-size: min(20vh, 300px);
+    color: #EC8C50;
+    line-height: 1;
+    display: none;
+    padding: 4px 0 0;
+    transform: translateX(var(--arrow-x));
+    animation: bounce-arrow 1.4s ease-in-out infinite;
+}
+#idle-arrow.visible { display: block; }
+@keyframes bounce-arrow {
+    0%, 100% { transform: translate(var(--arrow-x), 0); }
+    50%       { transform: translate(var(--arrow-x), 20px); }
+}
+
+/* ── footer reloj ── */
+.footer {
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    color: #1f2937;
+    padding-top: 6px;
+}
+.footer i { font-size: 46px; color: #ec8c50; }
+#clock {
+    margin: 0;
+    font-size: clamp(52px, 5.5vw, 96px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+/* ── animaciones globales ── */
+@keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+}
+.fade-in-scale { animation: fadeInScale 0.45s ease-out both; }
+
+@keyframes pulse-icon {
+    0%, 100% { transform: scale(1);    filter: brightness(1); }
+    50%       { transform: scale(1.08); filter: brightness(1.15); }
+}
+.pulse { animation: pulse-icon 1.4s ease-in-out infinite; }
+
+/* ── ring burst (éxito / error) ── */
+@keyframes expand-ring {
+    0%   { transform: translate(-50%,-50%) scale(0.5); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; }
+}
+.ring-burst {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 3px solid;
+    pointer-events: none;
+    animation: expand-ring 1.4s ease-out forwards;
+}
+.ring-burst.green { border-color: rgba(16, 185, 129, 0.5); }
+.ring-burst.red   { border-color: rgba(239, 68, 68, 0.4); }
+.icon-wrap { position: relative; display: inline-block; }

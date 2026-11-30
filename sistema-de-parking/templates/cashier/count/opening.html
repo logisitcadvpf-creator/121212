@@ -1,0 +1,163 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12 col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <span class="fas fa-calculator me-2"></span>
+                    Arqueo de Apertura
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <span class="fas fa-exclamation-circle me-2"></span>
+                    <strong>Error:</strong> {{ error }}
+                </div>
+                <div class="text-center">
+                    <a href="{% url 'cashier:dashboard' %}" class="btn btn-primary">
+                        <span class="fas fa-arrow-left me-2"></span>
+                        Volver al Dashboard
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-4">
+                    <span class="fas fa-info-circle me-2"></span>
+                    <strong>Instrucciones:</strong> Ingresa la cantidad de billetes y monedas con los que inicias tu turno.
+                    El sistema calculará automáticamente el total.
+                </div>
+
+                <form id="openingCountForm">
+                    {% csrf_token %}
+
+                    <!-- Billetes -->
+                    <h5 class="mb-3">
+                        <span class="fas fa-money-bill-wave me-2"></span>
+                        Billetes
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $1000</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_1000"
+                                       data-value="1000" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $500</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_500"
+                                       data-value="500" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $200</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_200"
+                                       data-value="200" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $100</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_100"
+                                       data-value="100" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $50</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_50"
+                                       data-value="50" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $20</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_20"
+                                       data-value="20" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $10</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_10"
+                                       data-value="10" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monedas -->
+                    <h5 class="mb-3">
+                        <span class="fas fa-coins me-2"></span>
+                        Monedas
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Total en Monedas</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="coins" name="coins"
+                                       step="0.01" min="0" value="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 class="mb-0">Total Contado</h5>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <h3 class="text-success mb-0" id="totalCounted">$0.00</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notas -->
+                    <div class="mb-4">
+                        <label class="form-label">Notas/Observaciones (Opcional)</label>
+                        <textarea class="form-control" name="notes" rows="3"
+                                  placeholder="Ingresa cualquier observación relevante sobre el arqueo..."></textarea>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'cashier:dashboard' %}" class="btn btn-outline-secondary">
+                            <span class="fas fa-times me-2"></span>
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="fas fa-save me-2"></span>
+                            Guardar Arqueo
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    window.CURRENT_SHIFT_ID = "{{ current_shift.id }}";
+    window.CASHIER_DASHBOARD_URL = "{% url 'cashier:dashboard' %}";
+</script>
+<script src="{% static 'build/js/views/cashier/count/opening.js' %}"></script>
+{% endblock %}

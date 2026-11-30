@@ -1,0 +1,110 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="d-flex flex-start content-min-h flex-column gap-10">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
+            <h3>Crear Ticket</h3>
+            <!-- Estado del turno -->
+            {% if has_open_shift %}
+            <div class="d-flex align-items-center" role="alert">
+                <div>
+                    <strong>Turno Abierto</strong>{% if current_shift %} {{ current_shift.opening_time|date:"d/m/Y H:i" }} {% endif %}
+                </div>
+                <i class="fas fa-check-circle ms-2 fs-5 text-success"></i>
+            </div>
+            {% else %}
+            <div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle me-2 fs-5"></i>
+                    <div>
+                        <strong>Sin Turno Abierto</strong> - Tenes que abrir un turno para crear tickets.
+                    </div>
+                </div>
+                <a href="{% url 'cashier:open_shift' %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-cash-register me-1"></i> Abrir Turno
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <!-- Vista previa OCR en vivo -->
+            <div class="row mb-4" id="ocr-preview-section">
+                <div class="col-8">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-camera"></i> Vista previa OCR
+                                <span class="badge" id="ocr-status-badge">
+                                    <span class="spinner-border spinner-border-sm"></span> Verificando...
+                                </span>
+                            </h5>
+                            <div id="ocr-frame-container"
+                                style="min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                                <div class="text-muted">
+                                    <i class="fas fa-video fa-3x mb-3"></i>
+                                    <p>Cargando imagen del OCR...</p>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-center align-items-center gap-2 mt-3">
+                                <label for="camera-select" class="mb-0">Cámara:</label>
+                                <select class="form-select form-select-sm" id="camera-select" style="width: auto;">
+                                    <option value="ocr 1" selected>Pedestal ingreso</option>
+                                    <option value="Entrada abonado">Entrada abonado</option>
+                                    <option value="Salida abonado">Salida abonado</option>
+                                </select>
+                                <button type="button" class="btn btn-sm btn-primary" id="refresh-ocr-btn">
+                                    <i class="fas fa-sync-alt"></i> Actualizar imagen
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 h-100">
+                    <form method="POST" action="{% url 'ticket.create' %}" id="create-ticket-form">
+                        <div class="d-flex flex-column justify-content-between gap-10 h-100">
+                            {% csrf_token %}
+                            <div class="">
+                                <div class="mb-5">
+                                    <label for="license-plate">Nº de Patente <span
+                                            class="text-muted">(Opcional)</span></label>
+                                    <input type="text" class="form-control" id="license-plate" name="license_plate"
+                                        placeholder="Dejar vacío si no tiene patente" maxlength="20" {% if not has_open_shift %}disabled{% endif %}>
+                                    <small class="text-muted">Si no se ingresa, se generará un identificador temporal
+                                        que podrá editarse después</small>
+                                </div>
+                                <div class="mb-5">
+                                    <label for="vehicle-type">Tipo de Vehículo</label>
+                                    <select class="form-select" id="vehicle-type" name="vehicle_type" required {% if not has_open_shift %}disabled{% endif %}>
+                                        <option value="">Seleccione un tipo</option>
+                                        {% for vehicle_type in vehicle_types %}
+                                        <option value="{{ vehicle_type.id }}" data-code="{{ vehicle_type.code }}">{{ vehicle_type.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-check mb-5">
+                                <input class="form-check-input" type="checkbox" id="ticket-reentrante">
+                                <label class="form-check-label" for="ticket-reentrante">Ticket re-entrante (pagado por adelantado)</label>
+                            </div>
+                            <div class="d-flex flex-column justify-content-center gap-4">
+                                <a href="{% url 'ticket.view_all' %}" class="btn btn-secondary fs-8">Cancelar</a>
+                                <button type="submit" class="btn btn-orange fs-8" {% if not has_open_shift %}disabled{% endif %}>
+                                    <i class="fas fa-ticket-alt me-1"></i> Crear Ticket
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'build/js/views/ticket/ticket/create.js' %}"></script>
+{% endblock %}

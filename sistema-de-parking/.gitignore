@@ -1,0 +1,69 @@
+# Archivos de caché de Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Instalador generado (deploy/build_exe.ps1)
+deploy/bootstrap.exe
+
+# Archivos de entorno virtual (si usas uno)
+venv/
+env/
+.venv/
+
+# Base de datos SQLite (si la usas)
+db.sqlite3
+*.sqlite3
+*.sql
+
+# Configuración de entorno (si usas dotenv)
+.env
+.env.local
+# Dependencias de Node.js
+node_modules/
+package-lock.json
+yarn.lock  # No lo usas, pero lo incluyo por si acaso
+
+# Archivos generados por Webpack
+dist/
+build/
+static/js/
+static/css/
+# Visual Studio Code
+.vscode/
+.claude/
+
+# PyCharm
+.idea/
+
+# Archivos de MacOS
+.DS_Store
+# Phoenix
+phoenix/
+staticfiles/
+
+# Archivos media subidos por usuarios (imágenes, documentos, etc.)
+media/
+# Archivos de logs y compilaciones
+*.log
+*.bak
+nul
+# AFIP
+*.xml
+afip/certs/
+*.cfg
+*.cms
+docs/
+test/
+logs/
+.gstack/
+
+# Datos y configuración propios de cada instalación (nunca al repo)
+printer_config.json
+printer_config_pedestal.json
+captures/
+backups/
+reportes_excel/
+scripts/perfiles_clientes.json
+*.backup
+*.dump

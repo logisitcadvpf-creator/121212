@@ -1,0 +1,434 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+<style>
+  tr.panel-row-client-inside  { background-color: rgba(13, 110, 253, .08); }
+  tr.panel-row-client-outside { background-color: rgba(108, 117, 125, .04); }
+  tr.panel-row-ticket-open td {
+    color: #0d6efd !important;
+  }
+  [data-bs-theme="dark"] tr.panel-row-ticket-open td {
+    color: #20c997 !important;
+  }
+  /* Ticket anulado (#5): gris, distinto de un cerrado */
+  tr.panel-row-ticket-voided td { color: #6c757d !important; }
+  tr.panel-row-ticket-voided { background-color: rgba(33, 37, 41, .06); }
+  /* El dropdown (última celda) se mantiene al 100% */
+  .dropdown-menu { z-index: 1060 !important; }
+
+  /* Eventos de abonados */
+  tr.panel-row-subscriber-entry {
+    background-color: rgba(25, 135, 84, .12);
+    border-left: 3px solid #198754;
+  }
+  tr.panel-row-subscriber-exit {
+    background-color: rgba(13, 202, 240, .12);
+    border-left: 3px solid #0dcaf0;
+  }
+  tr.panel-row-subscriber-denied {
+    background-color: rgba(220, 53, 69, .12);
+    border-left: 3px solid #dc3545;
+  }
+  tr.panel-row-subscriber-manual {
+    background-color: rgba(255, 193, 7, .12);
+    border-left: 3px solid #ffc107;
+  }
+
+  /* Contenedor flotante de imagen */
+  #panelImageContainer {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    width: 550px;
+    background: white;
+    border: 2px solid #0d6efd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 15px;
+    z-index: 1000;
+    display: none;
+  }
+
+  #panelImageContainer.show {
+    display: block;
+  }
+
+  #panelImageContainer .image-header {
+    font-weight: bold;
+    color: #0d6efd;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #panelImageContainer .close-btn {
+    cursor: pointer;
+    color: #6c757d;
+    font-size: 1.2rem;
+  }
+
+  #panelImageContainer .close-btn:hover {
+    color: #dc3545;
+  }
+
+  #panelImagesWrapper {
+    display: flex;
+    gap: 8px;
+  }
+  #panelImagesWrapper img {
+    flex: 1;
+    min-width: 0;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+  }
+  #panelImageCaption {
+    font-size: .75rem;
+    color: #6c757d;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  /* Highlight de nuevo ticket: pulsa en ámbar hasta que el operador interactúe o pasen 30 min */
+  @keyframes panelNewTicket {
+    0%   { background-color: rgba(255, 193, 7, .40); }
+    50%  { background-color: rgba(255, 193, 7, .10); }
+    100% { background-color: rgba(255, 193, 7, .40); }
+  }
+  tr.panel-row-ticket-new {
+    animation: panelNewTicket 2s ease-in-out infinite;
+    border-left: 3px solid #ffc107 !important;
+  }
+</style>
+{% endblock %}
+
+<!-- Contenedor flotante para mostrar imagen -->
+<div id="panelImageContainer">
+  <div class="image-header">
+    <span id="selectedPanelTitle">Imagen</span>
+    <span class="close-btn" id="closePanelImageContainer">&times;</span>
+  </div>
+  <div id="panelImagesWrapper">
+    <img id="selectedPanelImage" src="" alt="Imagen primaria">
+    <img id="selectedPanelImageSecondary" src="" alt="Imagen secundaria" style="display:none;">
+  </div>
+  <div id="panelImageCaption"></div>
+</div>
+
+<!-- Pagos de MP sobre tickets anulados o ya cobrados, sin resolver (#17). Lo llena el JS. -->
+<div id="avisosPagoMP" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+    <a href="{% url 'ticket.create' %}" class="btn btn-info btn-sm">Crear Ticket</a>
+    <button id="btnOpenSearchModal" class="btn btn-primary btn-sm"
+      title="Buscar ticket (Ctrl+Q)" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="fas fa-search"></i> Buscar Ticket
+    </button>
+
+    <!-- Barreras — un botón por pedestal configurado (Entrada 1, Entrada 2, Salida) -->
+    {% for b in barrier_pedestals %}
+    <button type="button" class="btn btn-success btn-sm panel-barrier-btn"
+      data-pedestal="{{ b.slug }}" data-direction="{{ b.direction }}"
+      title="Abrir barrera {{ b.label }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="fas fa-door-open me-1"></i> {{ b.label }}
+    </button>
+    {% endfor %}
+
+    <!-- Abono cliente -->
+    <button id="btnOpenFrequentClientModal" class="btn btn-secondary btn-sm"
+      title="Buscar cliente frecuente y abonar mes (Ctrl+F)" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="fas fa-user-check me-1"></i> Abono del Cliente
+    </button>
+
+    {% if can_control %}
+    <!-- Control general (#6): tildar los presentes y anular el resto -->
+    <a href="{% url 'ticket.control' %}" class="btn btn-outline-danger btn-sm"
+      title="Recorrer la playa: tildar los presentes y anular el resto" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="fas fa-clipboard-check me-1"></i> Control general
+    </a>
+    {% endif %}
+
+    <!-- Refresh manual -->
+    <button id="btnRefreshPanel" class="btn btn-outline-secondary btn-sm"
+      title="Actualizar tabla" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="fas fa-sync-alt"></i>
+    </button>
+
+    <!-- Indicador OCR en tiempo real -->
+    <div id="ocrDetectionBadge" class="ms-auto d-none align-items-center gap-2 px-3 py-1 rounded"
+         style="background:rgba(13,110,253,.08); border:1px solid rgba(13,110,253,.25); font-size:.82rem; min-width:0;">
+      <i class="fas fa-camera text-primary"></i>
+      <span id="ocrPlateValue" class="fw-bold text-primary">—</span>
+      <span class="text-muted">|</span>
+      <span id="ocrVehicleTypeValue" class="text-secondary">—</span>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <table id="panelTable" class="table table-sm fs-9 mb-0">
+      <thead>
+        <tr>
+          <th style="width:30px;"></th>
+          <th>Nombre / N°</th>
+          <th>Patente</th>
+          <th>Vehículo</th>
+          <th>Entrada</th>
+          <th>Estado</th>
+          <th>Observación</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="datatable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODALES
+     ============================================================ -->
+
+<!-- Modal búsqueda de patente -->
+<div class="modal fade" id="searchLicensePlateModal" tabindex="-1"
+  aria-labelledby="searchLicensePlateModalLabel" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="searchLicensePlateModalLabel">
+          <span class="fas fa-search me-2"></span>Buscar Vehículo
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="searchLicensePlateForm">
+          <div class="mb-3">
+            <label for="licensePlateInput" class="form-label">Patente o N° de Ticket</label>
+            <input type="text" class="form-control form-control-lg text-uppercase" id="licensePlateInput"
+              placeholder="Ej: ABC123 o 000123" autocomplete="off" required>
+            <small class="form-text text-muted">
+              Ingrese la patente, N° de ticket o escanee el código QR
+              <span class="badge bg-secondary ms-2">Ctrl+Q</span>
+            </small>
+          </div>
+          <div class="alert alert-success d-flex align-items-center" role="alert">
+            <span class="fas fa-qrcode me-2 fs-4"></span>
+            <div><strong>Escaneo QR:</strong> El código QR del ticket contiene el número de ticket.</div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <span class="fas fa-search me-2"></span>Buscar Ticket
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal búsqueda de cliente frecuente -->
+<div class="modal fade" id="searchFrequentClientModal" tabindex="-1"
+  aria-labelledby="searchFrequentClientModalLabel" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="searchFrequentClientModalLabel">
+          <i class="fas fa-user-check me-2"></i>Buscar Cliente Frecuente
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <input type="text" class="form-control form-control-lg" id="frequentClientSearchInput"
+            placeholder="Nombre o patente..." autocomplete="off">
+          <small class="form-text text-muted">Escribí al menos 2 caracteres
+            <span class="badge bg-secondary ms-2">Ctrl+F</span>
+          </small>
+        </div>
+        <div id="frequentClientList" style="max-height:350px;overflow-y:auto;" class="list-group list-group-flush">
+          <div class="text-center text-muted py-3" id="frequentClientListPlaceholder">
+            <i class="fas fa-search me-2"></i> Empezá a escribir para buscar clientes
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ticket re-entrante -->
+<div class="modal fade" id="reentryModal" tabindex="-1" aria-labelledby="reentryModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="reentryModalLabel">Ticket re-entrante</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Se paga ahora y puede entrar y salir hasta el vencimiento, contado desde la entrada del ticket.</p>
+        <label class="form-label fw-semibold" for="reentryDaysInput">Estadías completas (24 h cada una)</label>
+        <div class="d-flex align-items-center flex-wrap gap-3 mb-2">
+          <div class="input-group flex-nowrap" style="width:12rem">
+            <button type="button" class="btn btn-outline-secondary px-3" id="reentryDaysMinus" aria-label="Una estadía menos">&minus;</button>
+            <input type="number" id="reentryDaysInput" class="form-control text-center fw-bold fs-7 px-1" style="min-width:4rem" min="0" max="365" value="1">
+            <button type="button" class="btn btn-outline-secondary px-3" id="reentryDaysPlus" aria-label="Una estadía más">+</button>
+          </div>
+          <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="reentryHalf">
+            <label class="form-check-label" for="reentryHalf">+ media estadía (12 h)</label>
+          </div>
+        </div>
+        <p class="mb-2 small text-muted d-none" id="reentryHalfNote">La tarifa de este vehículo no tiene media estadía cargada.</p>
+        <p class="mb-3 fw-semibold" id="reentrySummary"></p>
+        <label class="form-label fw-semibold" for="reentryMethod">Método de pago</label>
+        <select id="reentryMethod" class="form-select mb-3"></select>
+        <p class="mb-1 fs-5 fw-bold" id="reentryPrice"></p>
+        <p class="mb-1 text-danger" id="reentryError"></p>
+        <p class="mb-0 text-muted" id="reentryUntil"></p>
+        <p class="mt-2 mb-0 text-warning d-none" id="reentryNoPlate">Este ticket no tiene patente: solo va a poder usar el QR. Cargala en el panel antes de cobrar si querés que entre y salga por patente.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmReentry">Cobrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal selección de mes para abonar -->
+<div class="modal fade" id="renewMonthModal" tabindex="-1"
+  aria-labelledby="renewMonthModalLabel" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="renewMonthModalLabel">
+          <i class="fas fa-calendar-alt me-2"></i>Abonar Mes
+        </h5>
+        <button type="button" class="btn-close" id="btnCloseRenewModal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1"><strong>Cliente:</strong> <span id="renewClientName"></span></p>
+        <p class="mb-2"><small class="text-muted">Patente: <span id="renewClientPlate"></span> &mdash; Vence: <span id="renewClientEnd"></span></small></p>
+        <p class="mb-3">
+          <span id="renewClientCochera" class="badge rounded-pill fs-6 px-3 py-2"
+            style="background-color:#e8f0fe;color:#1a56db;font-weight:600;letter-spacing:.02em;"></span>
+        </p>
+        <p class="mb-1 d-flex align-items-center flex-wrap gap-2">
+          <span class="fw-semibold">Importe mensual:</span>
+          <span id="renewClientAmount" class="fs-5 fw-bold">—</span>
+          <button type="button" class="btn btn-warning btn-sm" id="btnEditAmount">
+            <i class="fas fa-pencil-alt me-1"></i> Editar
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="btnProportional">
+            <i class="fas fa-calendar-day me-1"></i> Cobrar proporcional
+          </button>
+        </p>
+        <p class="mb-3 d-none" id="renewProportionalNote">
+          <span class="badge bg-info-subtle text-info-emphasis">
+            <i class="fas fa-info-circle me-1"></i>Cobro proporcional: <span id="renewProportionalDetail"></span>
+          </span>
+        </p>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="renewMonthSelect">Seleccionar mes a abonar:</label>
+          <select class="form-select form-select-lg" id="renewMonthSelect">
+            <option value="1">—</option>
+            <option value="2">—</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="renewPaymentMethod">Método de pago del cobro:</label>
+          <select class="form-select form-select-lg" id="renewPaymentMethod">
+            <option value="CASH" selected>Efectivo</option>
+            <option value="CREDIT_CARD">Tarjeta de Crédito</option>
+            <option value="DEBIT_CARD">Tarjeta de Débito</option>
+            <option value="MERCADOPAGO">Mercadopago</option>
+            {% if not hide_gratification %}<option value="GRATIFICATION">Gratificación</option>{% endif %}
+            <option value="CORTESIA">Cortesía</option>
+          </select>
+        </div>
+        <div class="mb-3 d-none" id="renewGratificationHint">
+          <small class="text-muted">
+            <i class="fas fa-info-circle me-1"></i>Sin comprobante fiscal — Gratificación cobra el monto del mes; Cortesía es sin cobro ($0).
+          </small>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="chkRenewEmitirComprobante">
+          <label class="form-check-label fw-semibold" for="chkRenewEmitirComprobante">
+            <i class="fas fa-file-invoice-dollar me-1 text-primary"></i>Emitir comprobante fiscal
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnBackToSearch">
+          <i class="fas fa-arrow-left me-1"></i> Volver
+        </button>
+        <button type="button" class="btn btn-primary" id="btnConfirmRenew">
+          <i class="fas fa-check me-1"></i> Confirmar Abono
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal edición importe mensual -->
+<div class="modal fade" id="editAmountModal" tabindex="-1"
+  aria-labelledby="editAmountModalLabel" aria-hidden="true"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editAmountModalLabel">
+          <i class="fas fa-dollar-sign me-2"></i> Editar Importe
+        </h5>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2 text-muted small">Cliente: <strong id="editAmountClientName"></strong></p>
+        <label class="form-label fw-semibold" for="newAmountInput">Nuevo importe mensual:</label>
+        <div class="input-group input-group-lg">
+          <span class="input-group-text">$</span>
+          <input type="text" inputmode="decimal" class="form-control" id="newAmountInput" placeholder="0,00" autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelEditAmount">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmAmount">
+          <i class="fas fa-check me-1"></i> Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block js %}
+<script>
+  const PANEL_DATA_URL          = "{% url 'ticket.panel_data' %}"
+  const TICKET_EDIT_URL         = "{% url 'ticket.edit' id=0 %}"
+  const TICKET_FINISH_URL       = "{% url 'ticket.finish' id=0 %}"
+  const TICKET_DETAIL_URL       = "{% url 'ticket.view' id=0 %}"
+  const TICKET_REPRINT_URL      = "{% url 'ticket.reprint' id=0 %}"
+  const SEARCH_TICKET_BY_PLATE_URL = "{% url 'ticket.search_by_plate' %}"
+  const CREATE_TICKET_URL       = "{% url 'ticket.create' %}"
+  const IS_CASHIER              = {{ is_cashier|yesno:"true,false" }}
+  const FORCE_OPEN_BARRIER_URL  = "/api/ticket/force-open-barrier/"
+  const OPEN_EXIT_BARRIER_URL   = "/api/ticket/open-exit-barrier/"
+  const GET_CLIENTS_URL         = "{% url 'client.get_all' %}"
+  const CLIENT_QUICK_RENEW_URL  = "{% url 'client.quick_renew' id=0 %}"
+  const CLIENT_UPDATE_AMOUNT_URL        = "{% url 'client.update_amount' id=0 %}"
+  const CLIENT_UPDATE_FISCAL_URL        = "{% url 'client.update_fiscal' id=0 %}"
+  const CLIENT_DETAIL_URL               = "{% url 'client.edit' id=0 %}"
+  const DELETE_PEDESTAL_EVENT_URL       = "{% url 'ticket.delete_pedestal_event' id=0 %}"
+  const TICKET_REENTRY_URL              = "{% url 'ticket.reentry' id=0 %}"
+  const AVISO_PAGO_RESOLVER_URL         = "{% url 'ticket.aviso_pago_resolver' id=0 %}"
+  const TICKET_VOID_URL                 = "{% url 'ticket-void' pk=0 %}"
+  const CAN_VOID                        = {{ can_void|yesno:"true,false" }}
+  const CAN_CONTROL                     = {{ can_control|yesno:"true,false" }}
+</script>
+{{ void_reasons|json_script:"void-reasons" }}
+<script src="{% static 'build/js/views/ticket/panel/index.js' %}"></script>
+{% endblock %}

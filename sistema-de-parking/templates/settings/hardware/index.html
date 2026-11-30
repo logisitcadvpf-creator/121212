@@ -1,0 +1,256 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">Hardware y Periféricos</h2>
+                            <h5 class="text-body-tertiary fw-semibold">Monitorea todos los dispositivos conectados</h5>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="addDeviceBtn">
+                            <span class="fas fa-plus me-2"></span>Agregar Dispositivo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-success-subtle me-3">
+                                        <span class="fas fa-check-circle text-success fs-4"></span>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-body-secondary mb-1">En línea</h6>
+                                        <h3 class="mb-0" id="stats-online">-</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-danger-subtle me-3">
+                                        <span class="fas fa-times-circle text-danger fs-4"></span>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-body-secondary mb-1">Fuera de línea</h6>
+                                        <h3 class="mb-0" id="stats-offline">-</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-warning-subtle me-3">
+                                        <span class="fas fa-exclamation-triangle text-warning fs-4"></span>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-body-secondary mb-1">Con error</h6>
+                                        <h3 class="mb-0" id="stats-error">-</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-info-subtle me-3">
+                                        <span class="fas fa-microchip text-info fs-4"></span>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-body-secondary mb-1">Total</h6>
+                                        <h3 class="mb-0" id="stats-total">-</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <table id="hardwareTable" class="table table-sm fs-9 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                    <th>IP</th>
+                                    <th>Ubicación</th>
+                                    <th>Estado</th>
+                                    <th>Última verificación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="datatable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar/editar dispositivo -->
+<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deviceModalLabel">Agregar Dispositivo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="deviceForm">
+                <div class="modal-body">
+                    <input type="hidden" id="deviceId" name="device_id_hidden">
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="deviceIdInput" class="form-label">ID del Dispositivo *</label>
+                            <input type="text" class="form-control" id="deviceIdInput" name="device_id" required
+                                   placeholder="ej: ocr_entrada_01">
+                            <div class="form-text">Identificador único para comunicación</div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceName" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="deviceName" name="name" required
+                                   placeholder="ej: OCR Entrada Principal">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceType" class="form-label">Tipo de Dispositivo *</label>
+                            <select class="form-select" id="deviceType" name="device_type" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="SENSOR">Sensor</option>
+                                <option value="CAMERA">Cámara IP</option>
+                                <option value="OCR">OCR/ANPR</option>
+                                <option value="QR_READER">Lector QR</option>
+                                <option value="PRINTER">Impresora</option>
+                                <option value="BARRIER">Barrera</option>
+                                <option value="DISPLAY">Display</option>
+                                <option value="PEDESTAL">Pedestal/Kiosco</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceStatus" class="form-label">Estado</label>
+                            <select class="form-select" id="deviceStatus" name="status">
+                                <option value="OFFLINE">Fuera de línea</option>
+                                <option value="ONLINE">En línea</option>
+                                <option value="ERROR">Con error</option>
+                                <option value="MAINTENANCE">En mantenimiento</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceIp" class="form-label">Dirección IP</label>
+                            <input type="text" class="form-control" id="deviceIp" name="ip_address"
+                                   placeholder="ej: 192.168.1.100">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="devicePort" class="form-label">Puerto</label>
+                            <input type="number" class="form-control" id="devicePort" name="port"
+                                   placeholder="ej: 8080">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceSerial" class="form-label">Número de Serie</label>
+                            <input type="text" class="form-control" id="deviceSerial" name="serial_number"
+                                   placeholder="ej: SN123456789">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceManufacturer" class="form-label">Fabricante</label>
+                            <input type="text" class="form-control" id="deviceManufacturer" name="manufacturer"
+                                   placeholder="ej: Hikvision">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceModel" class="form-label">Modelo</label>
+                            <input type="text" class="form-control" id="deviceModel" name="model"
+                                   placeholder="ej: DS-2CD2043G2">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="deviceLocation" class="form-label">Ubicación</label>
+                            <input type="text" class="form-control" id="deviceLocation" name="location"
+                                   placeholder="ej: Entrada Principal">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="deviceDescription" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="deviceDescription" name="description" rows="3"
+                                      placeholder="Información adicional sobre el dispositivo..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="deviceActive" name="is_active" checked>
+                                <label class="form-check-label" for="deviceActive">Dispositivo activo</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="saveDeviceBtn">
+                        <span class="fas fa-save me-2"></span>Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalles -->
+<div class="modal fade" id="deviceDetailsModal" tabindex="-1" aria-labelledby="deviceDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deviceDetailsModalLabel">Detalles del Dispositivo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deviceDetailsContent">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+  const HARDWARE_DATATABLE_URL = "{% url 'settings_hardware_datatable' %}"
+  const HARDWARE_STATS_URL = "{% url 'settings_hardware_stats' %}"
+  const HARDWARE_CREATE_URL = "{% url 'api_hardware_create' %}"
+  const HARDWARE_DETAIL_URL = "/settings/api/hardware/"
+  const HARDWARE_UPDATE_URL = "/settings/api/hardware/"
+  const HARDWARE_DELETE_URL = "/settings/api/hardware/"
+  const HARDWARE_TEST_URL = "/settings/api/hardware/"
+</script>
+<script src="{% static 'build/js/views/settings/hardware/index.js' %}"></script>
+{% endblock %}

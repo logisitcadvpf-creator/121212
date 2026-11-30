@@ -1,0 +1,500 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-primary text-white">
+                    <h1 class="mb-2"><i class="uil uil-calculator-alt"></i> ¿Cómo se Calcula el Precio del Estacionamiento?</h1>
+                    <p class="mb-0 fs-5">Guía simple para entender nuestro sistema de tarifas</p>
+                </div>
+            </div>
+
+            <!-- Introducción -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="text-primary mb-3"><i class="uil uil-lightbulb-alt"></i> Lo Básico</h3>
+                    <p class="fs-5 mb-3">
+                        El precio que cobra el estacionamiento depende de <strong>dos cosas muy simples</strong>:
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="uil uil-car display-4 text-primary"></i>
+                                    <h5 class="mt-3">1. Tipo de Vehículo</h5>
+                                    <p class="mb-0">Auto, moto, camioneta, etc.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="uil uil-clock display-4 text-success"></i>
+                                    <h5 class="mt-3">2. Tiempo que Estuvo</h5>
+                                    <p class="mb-0">Cuánto tiempo permaneció estacionado</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarifas Actuales -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-tag-alt"></i> Tarifas por Tipo de Vehículo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tipo de Vehículo</th>
+                                    <th class="text-center">Primera Hora</th>
+                                    <th class="text-center">Cada 5 Minutos<br><small class="text-muted">(después de la 1ra hora)</small></th>
+                                    <th class="text-center">Estadía Completa<br><small class="text-muted">(5 a 24 horas)</small></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tariff in tariffs %}
+                                <tr>
+                                    <td class="fw-bold">
+                                        <i class="uil uil-car"></i> {{ tariff.vehicle_type.label }}
+                                    </td>
+                                    <td class="text-center fs-5 text-primary">${{ tariff.first_hour_rate|floatformat:0 }}</td>
+                                    <td class="text-center fs-5 text-success">${{ tariff.fraction_5min_rate|floatformat:0 }}</td>
+                                    <td class="text-center fs-5 text-warning">${{ tariff.daily_rate|floatformat:0 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reglas de Cálculo -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-book-open"></i> Reglas Simples de Cálculo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Regla 1 -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-primary h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="uil uil-stopwatch"></i> Menos de 1 Hora</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="fs-5"><strong>Se cobra la primera hora completa</strong></p>
+                                    <p>No importa si estuvo 10 minutos o 60 minutos, se cobra lo mismo.</p>
+                                    <div class="alert alert-success">
+                                        <strong>Cortesía:</strong> si estuvo <strong>menos de 5 minutos</strong>, no se cobra nada ($0).
+                                    </div>
+                                    {% if tariff_auto %}
+                                    <div class="alert alert-info">
+                                        <strong>Ejemplo:</strong><br>
+                                        Si deja su auto 30 minutos → Paga ${{ tariff_auto.first_hour_rate|floatformat:0 }}<br>
+                                        Si deja su auto 60 minutos → Paga ${{ tariff_auto.first_hour_rate|floatformat:0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Regla 2 -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-success h-100">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="uil uil-clock-five"></i> Entre 1 y 5 Horas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="fs-5"><strong>Se cobra: Primera hora + cada 5 minutos extra</strong></p>
+                                    <p>Por cada 5 minutos que pase de la primera hora, se suma un cargo adicional.</p>
+                                    <div class="alert alert-warning">
+                                        <strong>Tope:</strong> este cálculo nunca supera la tarifa diaria. Si lo superara, se cobra directamente la diaria.
+                                    </div>
+                                    {% if tariff_auto %}
+                                    <div class="alert alert-info">
+                                        <strong>Ejemplo (Auto):</strong><br>
+                                        1 hora 30 minutos → ${{ tariff_auto.first_hour_rate|floatformat:0 }} + ({{ rule2_fractions }} × ${{ tariff_auto.fraction_5min_rate|floatformat:0 }}) = <strong>${{ rule2_example_total|floatformat:0 }}</strong><br>
+                                        <small class="text-muted">30 minutos = {{ rule2_fractions }} períodos de 5 minutos</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Regla 3 -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-warning h-100">
+                                <div class="card-header bg-warning text-white">
+                                    <h5 class="mb-0"><i class="uil uil-sun"></i> Entre 5 y 24 Horas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="fs-5"><strong>Se cobra la tarifa diaria fija</strong></p>
+                                    <p>No importa si estuvo 6, 12 o 23 horas, el precio es el mismo.</p>
+                                    {% if tariff_auto %}
+                                    <div class="alert alert-info">
+                                        <strong>Ejemplo (Auto):</strong><br>
+                                        6 horas → ${{ tariff_auto.daily_rate|floatformat:0 }}<br>
+                                        12 horas → ${{ tariff_auto.daily_rate|floatformat:0 }}<br>
+                                        23 horas → ${{ tariff_auto.daily_rate|floatformat:0 }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Regla 4 -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-danger h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <h5 class="mb-0"><i class="uil uil-calendar-alt"></i> Más de 24 Horas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="fs-5"><strong>Se cobra por cada día completo + el resto</strong></p>
+                                    <p>Se cuentan los días completos y luego se aplican las reglas al tiempo restante.</p>
+                                    {% if tariff_auto %}
+                                    <div class="alert alert-info">
+                                        <strong>Ejemplo (Auto):</strong><br>
+                                        30 horas (1 día + 6 horas) →<br>
+                                        ${{ tariff_auto.daily_rate|floatformat:0 }} (día) + ${{ tariff_auto.daily_rate|floatformat:0 }} (6h) = <strong>${{ tariff_auto.daily_rate|add:tariff_auto.daily_rate|floatformat:0 }}</strong>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejemplos Prácticos -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-file-check-alt"></i> Ejemplos Prácticos del Día a Día</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Situaciones Comunes:</h5>
+
+                    <div class="accordion" id="accordionExamples">
+                        <!-- Ejemplo 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#example1">
+                                    <i class="uil uil-shopping-cart me-2"></i> <strong>Ir al Supermercado (1 hora)</strong>
+                                </button>
+                            </h2>
+                            <div id="example1" class="accordion-collapse collapse show" data-bs-parent="#accordionExamples">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Situación:</h6>
+                                            <ul>
+                                                <li>Vehículo: Auto</li>
+                                                <li>Entrada: 10:00 AM</li>
+                                                <li>Salida: 11:00 AM</li>
+                                                <li>Tiempo: 1 hora exacta</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Cálculo:</h6>
+                                            {% if tariff_auto %}
+                                            <div class="alert alert-success mb-0">
+                                                <p class="mb-2">Como es menos de 1 hora, se cobra la primera hora:</p>
+                                                <h4 class="mb-0">Total a pagar: <strong>${{ tariff_auto.first_hour_rate|floatformat:0 }}</strong></h4>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejemplo 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#example2">
+                                    <i class="uil uil-film me-2"></i> <strong>Ir al Cine (2 horas 45 minutos)</strong>
+                                </button>
+                            </h2>
+                            <div id="example2" class="accordion-collapse collapse" data-bs-parent="#accordionExamples">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Situación:</h6>
+                                            <ul>
+                                                <li>Vehículo: Auto</li>
+                                                <li>Entrada: 7:00 PM</li>
+                                                <li>Salida: 9:45 PM</li>
+                                                <li>Tiempo: 2 horas 45 minutos (165 min)</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Cálculo:</h6>
+                                            {% if tariff_auto %}
+                                            <div class="alert alert-success">
+                                                <p class="mb-1">Primera hora: ${{ tariff_auto.first_hour_rate|floatformat:0 }}</p>
+                                                <p class="mb-1">Tiempo extra: 105 minutos</p>
+                                                <p class="mb-2">105 ÷ 5 = {{ example2_fractions }} períodos × ${{ tariff_auto.fraction_5min_rate|floatformat:0 }} = ${{ example2_extra_cost|floatformat:0 }}</p>
+                                                <hr>
+                                                <h4 class="mb-0">Total: <strong>${{ example2_total|floatformat:0 }}</strong></h4>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejemplo 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#example3">
+                                    <i class="uil uil-briefcase me-2"></i> <strong>Jornada Laboral (8 horas)</strong>
+                                </button>
+                            </h2>
+                            <div id="example3" class="accordion-collapse collapse" data-bs-parent="#accordionExamples">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Situación:</h6>
+                                            <ul>
+                                                <li>Vehículo: Auto</li>
+                                                <li>Entrada: 9:00 AM</li>
+                                                <li>Salida: 5:00 PM</li>
+                                                <li>Tiempo: 8 horas</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Cálculo:</h6>
+                                            {% if tariff_auto %}
+                                            <div class="alert alert-success mb-0">
+                                                <p class="mb-2">Como pasó las 5 horas, se aplica tarifa diaria:</p>
+                                                <h4 class="mb-0">Total a pagar: <strong>${{ tariff_auto.daily_rate|floatformat:0 }}</strong></h4>
+                                                <small class="text-muted">¡El mismo precio si hubiera estado 6, 12 o 20 horas!</small>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ejemplo 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#example4">
+                                    <i class="uil uil-plane-departure me-2"></i> <strong>Viaje de Fin de Semana (2 días)</strong>
+                                </button>
+                            </h2>
+                            <div id="example4" class="accordion-collapse collapse" data-bs-parent="#accordionExamples">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Situación:</h6>
+                                            <ul>
+                                                <li>Vehículo: Camioneta</li>
+                                                <li>Entrada: Viernes 6:00 PM</li>
+                                                <li>Salida: Domingo 10:00 AM</li>
+                                                <li>Tiempo: 40 horas (1 día + 16 horas)</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Cálculo:</h6>
+                                            {% if tariff_camioneta %}
+                                            <div class="alert alert-success">
+                                                <p class="mb-1">1 día completo: ${{ tariff_camioneta.daily_rate|floatformat:0 }}</p>
+                                                <p class="mb-2">16 horas restantes (≥5h): ${{ tariff_camioneta.daily_rate|floatformat:0 }}</p>
+                                                <hr>
+                                                <h4 class="mb-0">Total: <strong>${{ example4_total|floatformat:0 }}</strong></h4>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Casos Especiales -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="uil uil-star"></i> Casos Especiales</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-users-alt text-primary"></i> Clientes Frecuentes</h5>
+                                    <p>Si tiene una <strong>suscripción activa</strong> (cliente frecuente), no paga nada por estacionar.</p>
+                                    <div class="alert alert-success">
+                                        <strong>Beneficio:</strong> Estacionamiento ilimitado sin cargo mientras la suscripción esté activa.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-clock-eight text-warning"></i> Redondeo de Tiempo</h5>
+                                    <p>Los minutos después de la primera hora se redondean hacia arriba cada 5 minutos.</p>
+                                    <div class="alert alert-info">
+                                        <strong>Ejemplo:</strong><br>
+                                        Si estuvo 1h y 3 minutos → Se cobra como 1h y 5 minutos<br>
+                                        Si estuvo 1h y 6 minutos → Se cobra como 1h y 10 minutos
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consejos -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-lightbulb"></i> Consejos para Ahorrar</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-clock display-4 text-success"></i>
+                                <h5 class="mt-3">Planifique su Tiempo</h5>
+                                <p>Si va a estar menos de 5 horas, trate de salir antes de completarlas para no pagar la tarifa diaria.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-calendar-alt display-4 text-primary"></i>
+                                <h5 class="mt-3">Estadías Largas</h5>
+                                <p>Si va a estar más de 5 horas, puede quedarse hasta 24 horas por el mismo precio de la tarifa diaria.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-ticket display-4 text-warning"></i>
+                                <h5 class="mt-3">Suscripción</h5>
+                                <p>Si viene frecuentemente, una suscripción mensual puede ser más económica que pagar diariamente.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-question-circle"></i> Preguntas Frecuentes</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="accordionFAQ">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Por qué se cobra por hora completa si solo estuve minutos?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Es la política estándar de estacionamientos. La primera hora se cobra completa sin importar el tiempo exacto. Esto simplifica el cálculo y es una práctica común en la industria.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Qué pasa si me paso por pocos minutos de las 5 horas?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Si se pasa de 5 horas, aunque sea por 1 minuto, se aplicará la tarifa diaria completa. Por eso recomendamos planificar bien el tiempo si quiere evitar este cargo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Puedo ver cuánto voy a pagar antes de salir?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Sí, el sistema calcula automáticamente el monto cuando presenta su ticket en la caja. El cajero le informará el total a pagar basándose en su hora de entrada y la hora actual.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Las tarifas pueden cambiar?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Sí, las tarifas pueden actualizarse periódicamente. Las tarifas que se aplican son las que estaban vigentes al momento de su entrada al estacionamiento. Siempre puede consultar las tarifas actuales en la entrada o preguntando al personal.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces Relacionados -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="uil uil-link"></i> Documentación Relacionada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'ticket.documentation' %}" class="text-decoration-none">
+                                <div class="card border-info hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-ticket text-info fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tickets</h5>
+                                        <p class="text-muted mb-0">Cómo crear, cerrar y gestionar tickets</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'cashier:documentation' %}" class="text-decoration-none">
+                                <div class="card border-success hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-money-bill text-success fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Gestión de Caja</h5>
+                                        <p class="text-muted mb-0">Aprende sobre Jornadas, Turnos y Arqueos</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a href="{% url 'tariff.index' %}" class="btn btn-lg btn-secondary">
+                    <i class="uil uil-arrow-left"></i> Volver al Listado de Tarifas
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

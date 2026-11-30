@@ -1,0 +1,250 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <h2 class="mb-2">Registro de Actividad</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Historial completo de cambios en el sistema</h5>
+                </div>
+
+                <!-- Cards de estadísticas -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-primary-subtle me-3">
+                                        <span class="fas fa-list text-primary"></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-body-secondary fs-10 mb-0">Total de Registros</p>
+                                        <h4 class="mb-0">{{ total_logs|default:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-success-subtle me-3">
+                                        <span class="fas fa-calendar-day text-success"></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-body-secondary fs-10 mb-0">Hoy</p>
+                                        <h4 class="mb-0">{{ logs_today|default:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-info-subtle me-3">
+                                        <span class="fas fa-calendar-week text-info"></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-body-secondary fs-10 mb-0">Esta Semana</p>
+                                        <h4 class="mb-0">{{ logs_week|default:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-circle bg-warning-subtle me-3">
+                                        <span class="fas fa-users text-warning"></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-body-secondary fs-10 mb-0">Usuarios Activos</p>
+                                        <h4 class="mb-0">{{ total_users_active|default:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="filterAction" class="form-label">Acción</label>
+                                <select class="form-select" id="filterAction">
+                                    <option value="">Todas</option>
+                                    <option value="CREATE">Creado</option>
+                                    <option value="UPDATE">Modificado</option>
+                                    <option value="DELETE">Eliminado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filterType" class="form-label">Tipo de Objeto</label>
+                                <select class="form-select" id="filterType">
+                                    <option value="">Todos</option>
+                                    <option value="ticket">Tickets</option>
+                                    <option value="frequentclient">Clientes</option>
+                                    <option value="tariff">Tarifas</option>
+                                    <option value="user">Usuarios</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filterDateFrom" class="form-label">Desde</label>
+                                <input type="date" class="form-control" id="filterDateFrom">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filterDateTo" class="form-label">Hasta</label>
+                                <input type="date" class="form-control" id="filterDateTo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de logs -->
+                <div class="card">
+                    <div class="card-body">
+                        <table id="auditLogsTable" class="table table-sm fs-9 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Usuario</th>
+                                    <th>Acción</th>
+                                    <th>Tipo</th>
+                                    <th>Objeto</th>
+                                    <th>Motivo</th>
+                                    <th>IP</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="datatable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalles completos -->
+<div class="modal fade" id="viewLogModal" tabindex="-1" aria-labelledby="viewLogModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewLogModalLabel">Detalles del Registro</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <h6 class="mb-3">Información General</h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Fecha y Hora:</label>
+                        <p class="mb-0" id="detail_timestamp">-</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Acción:</label>
+                        <p class="mb-0"><span id="detail_action" class="badge">-</span></p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Usuario:</label>
+                        <p class="mb-0" id="detail_user">-</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Email:</label>
+                        <p class="mb-0" id="detail_email">-</p>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <h6 class="mb-3">Objeto Modificado</h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Tipo:</label>
+                        <p class="mb-0" id="detail_object_type">-</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">ID:</label>
+                        <p class="mb-0" id="detail_object_id">-</p>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Descripción:</label>
+                        <p class="mb-0" id="detail_object_repr">-</p>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <h6 class="mb-3">Cambios Realizados</h6>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="detail_changes" class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Campo</th>
+                                        <th>Valor Anterior</th>
+                                        <th>Valor Nuevo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail_changes_body">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">No hay cambios registrados</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <label class="form-label fw-bold">Motivo:</label>
+                        <p class="mb-0" id="detail_reason">-</p>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <h6 class="mb-3">Información Técnica</h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Dirección IP:</label>
+                        <p class="mb-0" id="detail_ip">-</p>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">User Agent:</label>
+                        <p class="mb-0 small text-muted" id="detail_user_agent">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+  const AUDIT_LOGS_DATATABLE_URL = "{% url 'audit_logs_datatable' %}";
+  const AUDIT_LOG_DETAIL_URL_BASE = "{% url 'audit_log_detail' 0 %}".replace('/0/', '/');
+</script>
+<script src="{% static 'build/js/views/audit/index.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,132 @@
+========================================================================
+INSTRUCCIONES - EXA IO CONTROLLER EN PC REMOTA (192.168.1.101)
+========================================================================
+
+IMPORTANTE: Este archivo debe estar en la PC remota donde corre el
+controlador de barrera (no en el servidor Django).
+
+========================================================================
+INICIO RÁPIDO
+========================================================================
+
+1. Abrir CMD o PowerShell (NO requiere permisos de Administrador)
+
+2. Navegar al directorio IO:
+   cd C:\Users\rotte\printer\IO
+
+3. Iniciar el controlador en modo auto-reinicio:
+   start_exa_io_loop.bat
+
+   NOTA: El script activa automáticamente el entorno virtual (.venv)
+
+4. Dejar la ventana abierta (NO cerrarla)
+   - El programa se ejecutará en modo headless (sin interfaz gráfica)
+   - Se reiniciará automáticamente si se cierra o si recibe comando de reinicio
+   - Para detener: Presionar Ctrl+C dos veces
+
+========================================================================
+CONFIGURACIÓN INICIAL
+========================================================================
+
+Verificar que el archivo exa_io_config.json tenga estos valores:
+
+{
+  "device_id": "PEDESTAL_IO",
+  "serial_port": "COM6",
+  "serial_baudrate": 9600,
+  "redis_host": "192.168.1.100",
+  "redis_port": 6379,
+  "redis_password": "CAMBIAR_CLAVE",
+  "redis_db": 1,
+  "relay_count": 3,
+  "autoconnect": true
+}
+
+========================================================================
+INICIO AUTOMÁTICO AL ARRANCAR WINDOWS (OPCIONAL)
+========================================================================
+
+Para que el programa inicie automáticamente cuando enciendas la PC:
+
+1. Presionar Win+R
+2. Escribir: taskschd.msc
+3. Clic en "Crear tarea básica"
+4. Configurar:
+   Nombre: EXA IO Controller
+   Descripción: Controlador de barrera con auto-reinicio
+   Desencadenador: Al iniciar el sistema
+   Acción: Iniciar un programa
+   Programa/script: C:\Users\rotte\printer\IO\start_exa_io_loop.bat
+   Iniciar en: C:\Users\rotte\printer\IO
+
+5. En "Condiciones":
+   - Desmarcar "Iniciar solo si el equipo está conectado a CA"
+
+6. En "Configuración":
+   - Marcar "Permitir ejecutar la tarea a petición"
+   - Marcar "Ejecutar la tarea tan pronto como sea posible después..."
+
+========================================================================
+PRUEBAS
+========================================================================
+
+Probar reinicio local:
+   restart_exa_io.bat
+
+El programa debería:
+1. Enviar comando a Redis
+2. Cerrarse automáticamente
+3. Reiniciarse en 2 segundos
+
+Probar reinicio remoto desde Django:
+1. Ir a http://192.168.1.100:8000/ticket
+2. Buscar el botón "Reiniciar Barrera" o similar
+3. Hacer clic
+4. El programa debería reiniciarse automáticamente
+
+========================================================================
+LOGS Y DIAGNÓSTICO
+========================================================================
+
+Archivos de log:
+- exa_io_debug.log: Log completo del programa
+- Ventana CMD: Mensajes del loop de reinicio
+
+Verificar que está corriendo:
+   tasklist | findstr python
+
+Ver conexión a Redis:
+   python send_restart_command.py
+
+========================================================================
+TROUBLESHOOTING
+========================================================================
+
+Problema: "Error conectando a Redis"
+Solución: Verificar que 192.168.1.100 sea accesible:
+   ping 192.168.1.100
+
+Problema: "Puerto serial no encontrado"
+Solución: Verificar en Administrador de Dispositivos el puerto COM
+
+Problema: El programa no se reinicia automáticamente
+Solución: Asegurarse de que start_exa_io_loop.bat esté corriendo
+         (no cerrar esa ventana CMD)
+
+Problema: Django no puede reiniciar remotamente
+Solución:
+1. Verificar que el programa esté corriendo con start_exa_io_loop.bat
+2. Verificar conexión a Redis desde ambas PCs
+3. Ver logs en exa_io_debug.log
+
+========================================================================
+CONTACTO DE EMERGENCIA
+========================================================================
+
+Si hay problemas:
+1. Revisar exa_io_debug.log
+2. Reiniciar manualmente:
+   - Cerrar la ventana del loop (Ctrl+C dos veces)
+   - Ejecutar nuevamente: start_exa_io_loop.bat
+
+========================================================================

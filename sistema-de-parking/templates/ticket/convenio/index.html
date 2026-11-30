@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block css %}
+<style>
+  /* Página del convenio: pensada para celular. */
+  .convenio-wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 40px; }
+  .convenio-wrap .btn-lg { padding-top: 14px; padding-bottom: 14px; }
+  .convenio-num { font-size: 1.25rem; letter-spacing: 1px; text-transform: uppercase; }
+  #convenio-video { width: 100%; max-height: 60vh; background: #000; border-radius: 8px; }
+  .convenio-ticket-num { font-size: 1.4rem; font-weight: 700; word-break: break-all; }
+  .convenio-opcion { text-align: left; }
+  .convenio-marcado + .convenio-marcado { border-top: 1px solid var(--phoenix-border-color, #dee2e6); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="convenio-wrap">
+  {% csrf_token %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h4 class="mb-0">Convenio{% if discount %} {{ discount.label }}{% endif %}</h4>
+      <small class="text-body-tertiary">{{ request.user.get_full_name|default:request.user.username }}</small>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'logout' %}">Salir</a>
+  </div>
+
+  {% if error_descuento %}
+    <div class="alert alert-danger" role="alert" id="convenio-sin-descuento">{{ error_descuento }}</div>
+  {% else %}
+    <form id="convenio-form" class="mb-3" autocomplete="off" novalidate>
+      <label for="convenio-numero" class="form-label">Número de ticket</label>
+      <div class="input-group">
+        <input type="text" id="convenio-numero" class="form-control form-control-lg convenio-num"
+               placeholder="Ej: 42 o T2611110042" inputmode="text" autocapitalize="characters"
+               autocorrect="off" spellcheck="false" maxlength="40">
+        <button type="submit" class="btn btn-primary" id="convenio-buscar">Buscar</button>
+      </div>
+      <div class="form-text">Número completo (T…) o los últimos dígitos de un ticket de hoy.</div>
+    </form>
+
+    <button type="button" class="btn btn-outline-primary btn-lg w-100 mb-3" id="convenio-escanear">
+      Escanear QR
+    </button>
+    <input type="file" id="convenio-foto" accept="image/*" capture="environment" hidden>
+
+    <div id="convenio-camara" class="mb-3" hidden>
+      <video id="convenio-video" playsinline muted></video>
+      <button type="button" class="btn btn-secondary w-100 mt-2" id="convenio-cancelar-camara">Cancelar</button>
+    </div>
+    <canvas id="convenio-canvas" hidden></canvas>
+
+    <div id="convenio-mensaje" class="alert d-none" role="alert"></div>
+    <div id="convenio-opciones" class="list-group mb-3"></div>
+    <div id="convenio-resultado" class="mb-4"></div>
+
+    <h5 class="mt-4">Marcados hoy</h5>
+    <div id="convenio-marcados" class="card"><div class="card-body text-body-tertiary">Cargando…</div></div>
+  {% endif %}
+  <span class="yearContainer d-none"></span>
+</div>
+{% endblock %}
+{% block js %}
+{{ convenio_config|json_script:"convenio-config" }}
+{% if not error_descuento %}
+<script src="{% static 'vendors/jsqr/jsQR.js' %}"></script>
+<script src="{% static 'build/js/views/ticket/convenio/index.js' %}"></script>
+{% endif %}
+{% endblock %}

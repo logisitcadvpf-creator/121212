@@ -1,0 +1,858 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-primary text-white">
+                    <h1 class="mb-2"><i class="uil uil-ticket"></i> Sistema de Tickets de Estacionamiento</h1>
+                    <p class="mb-0 fs-5">Guía completa para Crear, Cerrar y Gestionar Tickets</p>
+                </div>
+            </div>
+
+            <!-- Introducción -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="text-primary mb-3"><i class="uil uil-lightbulb-alt"></i> ¿Qué es un Ticket?</h3>
+                    <p class="fs-5 mb-3">
+                        Un ticket es el <strong>registro del estacionamiento de un vehículo</strong> en el parking.
+                        Representa el período desde que el vehículo ingresa hasta que sale y paga.
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-car text-primary"></i> Información que contiene:</h5>
+                                    <ul>
+                                        <li><strong>Patente del vehículo</strong> (opcional)</li>
+                                        <li><strong>Tipo de vehículo</strong> (Auto, Moto, etc.)</li>
+                                        <li><strong>Hora de entrada</strong></li>
+                                        <li><strong>Hora de salida</strong> (al cerrar)</li>
+                                        <li><strong>Monto a pagar</strong> (calculado automáticamente)</li>
+                                        <li><strong>Turno del cajero</strong> que lo atendió</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-file-alt text-success"></i> Número de Ticket:</h5>
+                                    <p>Cada ticket tiene un número único generado automáticamente:</p>
+                                    <div class="alert alert-info mb-0">
+                                        <strong>Formato:</strong> T{AAMMDD}{NNNN}<br>
+                                        <strong>Ejemplo:</strong> T2601300042<br>
+                                        <small class="text-muted">T + fecha (año/mes/día) + secuencia del día. La numeración reinicia cada día.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estados del Ticket -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-exchange"></i> Estados del Ticket</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-success h-100">
+                                <div class="card-header bg-success text-white">
+                                    <strong><i class="uil uil-unlock"></i> ABIERTO (OPEN)</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Significa:</strong> El vehículo está estacionado en este momento</p>
+                                    <h6>Características:</h6>
+                                    <ul>
+                                        <li>Tiene hora de entrada</li>
+                                        <li><strong>NO</strong> tiene hora de salida</li>
+                                        <li><strong>NO</strong> tiene monto calculado</li>
+                                        <li>El vehículo está en el parking</li>
+                                    </ul>
+                                    <div class="alert alert-success mb-0">
+                                        <strong>Acción disponible:</strong> Cerrar/Cobrar el ticket
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-danger h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <strong><i class="uil uil-lock"></i> CERRADO (CLOSED)</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Significa:</strong> El vehículo ya se retiró y pagó</p>
+                                    <h6>Características:</h6>
+                                    <ul>
+                                        <li>Tiene hora de entrada</li>
+                                        <li>Tiene hora de salida</li>
+                                        <li>Tiene monto total pagado</li>
+                                        <li>Ya no se puede modificar</li>
+                                    </ul>
+                                    <div class="alert alert-danger mb-0">
+                                        <strong>Estado final:</strong> No se puede reabrir
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modalidades de creación -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-channel"></i> Dos formas de crear un ticket de entrada</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">Un ticket de entrada se puede generar de <strong>dos maneras</strong>, según cómo esté armado el parking:</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-primary h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <strong><i class="uil uil-user"></i> Manual (desde caja)</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-2">Lo crea el <strong>cajero</strong> desde el panel. Requiere un <strong>turno abierto</strong>.</p>
+                                    <ul class="mb-0">
+                                        <li>El cajero elige el tipo de vehículo</li>
+                                        <li>La patente es opcional (la ingresa o la captura el OCR)</li>
+                                        <li>El ticket queda asociado al turno del cajero</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-info h-100">
+                                <div class="card-header bg-info text-white">
+                                    <strong><i class="uil uil-robot"></i> Automática (desde el pedestal)</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-2">Lo genera el <strong>pedestal de entrada solo</strong>, sin cajero ni turno.</p>
+                                    <ul class="mb-0">
+                                        <li>El conductor toca el botón y el sistema crea el ticket</li>
+                                        <li>Imprime el ticket con QR y abre la barrera</li>
+                                        <li>El OCR detecta la patente en segundo plano</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        <strong>💡 ¿Cuál uso?</strong> Si el parking tiene pedestal de entrada, la entrada por hora
+                        es automática y el cajero solo cobra a la salida. La creación manual desde caja queda como
+                        respaldo o para parkings sin pedestal.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear Ticket (manual) -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-plus-circle"></i> Crear un ticket manual (desde caja)</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Proceso paso a paso:</h5>
+
+                    <div class="accordion" id="accordionCreateTicket">
+
+                        <!-- Paso 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#create1">
+                                    <strong>Paso 1: Verificar que tienes un turno abierto</strong>
+                                </button>
+                            </h2>
+                            <div id="create1" class="accordion-collapse collapse show" data-bs-parent="#accordionCreateTicket">
+                                <div class="accordion-body">
+                                    <p><strong>Importante:</strong> Solo podes crear tickets si tienes un turno abierto.</p>
+                                    <div class="alert alert-warning">
+                                        <strong>⚠️ Si no tienes turno abierto:</strong>
+                                        <ol class="mb-0">
+                                            <li>Ve al Dashboard de Caja</li>
+                                            <li>Click en "Abrir Turno"</li>
+                                            <li>Realiza el arqueo de apertura</li>
+                                        </ol>
+                                    </div>
+                                    <p class="mb-0">Una vez abierto el turno, todos los tickets que crees quedarán asociados a él.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#create2">
+                                    <strong>Paso 2: Ir a "Crear Ticket"</strong>
+                                </button>
+                            </h2>
+                            <div id="create2" class="accordion-collapse collapse" data-bs-parent="#accordionCreateTicket">
+                                <div class="accordion-body">
+                                    <p><strong>Dónde encontrarlo:</strong></p>
+                                    <ul>
+                                        <li>Menú lateral → Tickets → Crear</li>
+                                        <li>O directamente: <code>/ticket/create</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#create3">
+                                    <strong>Paso 3: Completar los datos del vehículo</strong>
+                                </button>
+                            </h2>
+                            <div id="create3" class="accordion-collapse collapse" data-bs-parent="#accordionCreateTicket">
+                                <div class="accordion-body">
+                                    <h6>Datos requeridos:</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>1. Tipo de Vehículo</strong> (Obligatorio)</p>
+                                            <ul>
+                                                <li>Auto</li>
+                                                <li>Moto</li>
+                                                <li>Camioneta</li>
+                                                <li>Etc.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>2. Patente</strong> (Opcional)</p>
+                                            <ul>
+                                                <li>Puede quedar vacía</li>
+                                                <li>Si está vacía, se genera automáticamente (ej: SIN000042)</li>
+                                                <li>Útil para clientes frecuentes</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info mt-3">
+                                        <strong>💡 Integración OCR:</strong> Si el sistema OCR está activo, podes capturar automáticamente
+                                        la foto del vehículo al ingresar. Esta imagen se asociará al ticket.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#create4">
+                                    <strong>Paso 4: Guardar y obtener el ticket impreso</strong>
+                                </button>
+                            </h2>
+                            <div id="create4" class="accordion-collapse collapse" data-bs-parent="#accordionCreateTicket">
+                                <div class="accordion-body">
+                                    <p><strong>Al hacer clic en "Crear Ticket":</strong></p>
+                                    <ol>
+                                        <li>El sistema registra la hora de entrada automáticamente</li>
+                                        <li>Genera un número de ticket único</li>
+                                        <li>Asocia el ticket a tu turno activo</li>
+                                        <li>Genera un PDF con código QR para imprimir</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        <strong>✅ Ticket creado con éxito!</strong><br>
+                                        Entrega el ticket impreso al cliente para que lo conserve.
+                                    </div>
+                                    <h6 class="mt-3">El ticket impreso incluye:</h6>
+                                    <ul>
+                                        <li>Número de ticket</li>
+                                        <li>Patente del vehículo</li>
+                                        <li>Fecha y hora de entrada</li>
+                                        <li>Tipo de vehículo</li>
+                                        <li>Código QR (para cobro rápido)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creación automática desde pedestales -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-robot"></i> Creación automática desde el pedestal de entrada</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">
+                        En los parkings con <strong>pedestal de entrada</strong>, el ticket por hora se genera
+                        <strong>solo</strong>: no hace falta cajero ni turno abierto. El cajero interviene recién
+                        a la salida, para cobrar.
+                    </p>
+
+                    <h6 class="mt-3">¿Qué pasa cuando un vehículo llega al pedestal?</h6>
+                    <ol>
+                        <li>El conductor toca el botón del pedestal.</li>
+                        <li>El sistema <strong>crea el ticket al instante</strong> (estado ABIERTO, sin turno).</li>
+                        <li><strong>Imprime el ticket</strong> con el código QR en la impresora del pedestal.</li>
+                        <li><strong>Abre la barrera</strong> para que el vehículo pase.</li>
+                        <li>En paralelo, el <strong>OCR detecta la patente</strong> y la asocia al ticket.</li>
+                    </ol>
+
+                    <div class="alert alert-info">
+                        <strong>💡 La patente no frena la entrada.</strong> El OCR corre en segundo plano: si llega
+                        a leer la patente, la guarda; si no, el ticket queda con un identificador automático
+                        (ej. <code>SIN000042</code>). Así la barrera nunca se traba esperando la lectura.
+                    </div>
+
+                    <h6 class="mt-3">Tipo de vehículo</h6>
+                    <p>
+                        Como en el pedestal nadie elige el tipo, el ticket se crea con el tipo
+                        <strong>genérico</strong> por defecto. El cálculo final se ajusta a la salida según las
+                        tarifas configuradas.
+                    </p>
+
+                    <h6 class="mt-3">Varios pedestales</h6>
+                    <p class="mb-0">
+                        Un parking puede tener <strong>más de un pedestal de entrada</strong>. Cada uno se
+                        configura desde el panel con su propia <strong>impresora</strong> y <strong>barrera</strong>,
+                        de modo que cada pedestal imprime en su impresora y abre su barrera de forma independiente.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Cerrar Ticket -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="uil uil-money-bill"></i> Cómo Cerrar/Cobrar un Ticket</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Proceso paso a paso:</h5>
+
+                    <div class="accordion" id="accordionCloseTicket">
+
+                        <!-- Paso 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#close1">
+                                    <strong>Paso 1: Acceder a "Cerrar Ticket"</strong>
+                                </button>
+                            </h2>
+                            <div id="close1" class="accordion-collapse collapse show" data-bs-parent="#accordionCloseTicket">
+                                <div class="accordion-body">
+                                    <p><strong>Dos formas de acceder:</strong></p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <h6>Opción A: Por Código QR</h6>
+                                                    <ul class="mb-0">
+                                                        <li>Escanea el código QR del ticket</li>
+                                                        <li>Te lleva directamente a la página de cobro</li>
+                                                        <li>Más rápido y práctico</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <h6>Opción B: Búsqueda manual</h6>
+                                                    <p class="mb-1">Menú → Tickets → Cerrar. Podés buscar por:</p>
+                                                    <ul class="mb-0">
+                                                        <li><strong>Número de ticket</strong> (ej. <code>T2601300042</code>): sirve esté abierto o cerrado</li>
+                                                        <li><strong>Número/ID</strong> impreso en el ticket</li>
+                                                        <li><strong>Patente</strong>: trae el ticket abierto más reciente de ese vehículo</li>
+                                                    </ul>
+                                                    <p class="mb-0 mt-2"><small class="text-muted">Útil si no hay QR disponible.</small></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#close2">
+                                    <strong>Paso 2: El sistema calcula automáticamente el monto</strong>
+                                </button>
+                            </h2>
+                            <div id="close2" class="accordion-collapse collapse" data-bs-parent="#accordionCloseTicket">
+                                <div class="accordion-body">
+                                    <p><strong>El sistema muestra:</strong></p>
+                                    <ul>
+                                        <li><strong>Hora de entrada:</strong> Cuándo ingresó</li>
+                                        <li><strong>Tiempo transcurrido:</strong> Cuánto tiempo estuvo</li>
+                                        <li><strong>Monto total:</strong> Calculado según tarifas</li>
+                                    </ul>
+                                    <div class="alert alert-info">
+                                        <strong>💡 Cálculo automático:</strong> El sistema usa las tarifas configuradas y
+                                        aplica las reglas de cobro (primera hora, fracciones de 5 min, tarifa diaria, etc.)
+                                    </div>
+                                    <div class="alert alert-success">
+                                        <strong>✨ Clientes Frecuentes:</strong> Si el vehículo tiene suscripción activa,
+                                        el monto será <strong>$0</strong> automáticamente.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#close3">
+                                    <strong>Paso 3: Seleccionar método de pago</strong>
+                                </button>
+                            </h2>
+                            <div id="close3" class="accordion-collapse collapse" data-bs-parent="#accordionCloseTicket">
+                                <div class="accordion-body">
+                                    <h6>Métodos de pago disponibles:</h6>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card border-success">
+                                                <div class="card-body text-center">
+                                                    <i class="uil uil-money-bill text-success fs-1"></i>
+                                                    <h6 class="mt-2">Efectivo</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card border-primary">
+                                                <div class="card-body text-center">
+                                                    <i class="uil uil-credit-card text-primary fs-1"></i>
+                                                    <h6 class="mt-2">Tarjeta de Crédito</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card border-info">
+                                                <div class="card-body text-center">
+                                                    <i class="uil uil-credit-card text-info fs-1"></i>
+                                                    <h6 class="mt-2">Tarjeta de Débito</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card border-warning">
+                                                <div class="card-body text-center">
+                                                    <i class="uil uil-mobile-android text-warning fs-1"></i>
+                                                    <h6 class="mt-2">Mercadopago</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <div class="card border-secondary">
+                                                <div class="card-body text-center">
+                                                    <i class="uil uil-ellipsis-h text-secondary fs-1"></i>
+                                                    <h6 class="mt-2">Otros</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#close4">
+                                    <strong>Paso 4: Confirmar y cerrar el ticket</strong>
+                                </button>
+                            </h2>
+                            <div id="close4" class="accordion-collapse collapse" data-bs-parent="#accordionCloseTicket">
+                                <div class="accordion-body">
+                                    <p><strong>Al confirmar el cierre:</strong></p>
+                                    <ol>
+                                        <li>Se registra la hora de salida</li>
+                                        <li>Se guarda el monto total y método de pago</li>
+                                        <li>El ticket cambia a estado <span class="badge bg-danger">CERRADO</span></li>
+                                        <li>Se asocia a tu turno para el arqueo</li>
+                                        <li>El cliente puede retirarse</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        <strong>✅ Ticket cerrado exitosamente!</strong><br>
+                                        El monto se suma automáticamente a tu turno.
+                                    </div>
+                                    <div class="alert alert-warning">
+                                        <strong>⚠️ Importante:</strong> Una vez cerrado, el ticket NO se puede modificar ni reabrir.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editar Ticket -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="uil uil-edit"></i> Cómo Editar un Ticket</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Importante:</strong> Solo se pueden editar tickets que estén <strong>ABIERTOS</strong>.
+                        Los tickets cerrados no se pueden modificar.
+                    </div>
+
+                    <h6>¿Qué podes editar?</h6>
+                    <ul>
+                        <li><strong>Patente del vehículo:</strong> Si se ingresó mal o se quiere agregar</li>
+                        <li><strong>Tipo de vehículo:</strong> Si se seleccionó el tipo incorrecto</li>
+                    </ul>
+
+                    <h6 class="mt-3">¿Qué NO se puede editar?</h6>
+                    <ul>
+                        <li><strong>Hora de entrada:</strong> Se registra automáticamente y no se puede cambiar</li>
+                        <li><strong>Número de ticket:</strong> Es único e inmutable</li>
+                        <li><strong>Turno asociado:</strong> El ticket queda siempre en el turno que lo creó</li>
+                    </ul>
+
+                    <h6 class="mt-3">Cómo editar:</h6>
+                    <ol>
+                        <li>Ve a la lista de tickets</li>
+                        <li>Busca el ticket que quieres editar</li>
+                        <li>Click en el botón "Editar" (solo disponible si está ABIERTO)</li>
+                        <li>Modifica los datos necesarios</li>
+                        <li>Guarda los cambios</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Clientes Frecuentes -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-users-alt"></i> Clientes Frecuentes y Suscripciones</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">Los <strong>clientes frecuentes</strong> son usuarios con suscripción mensual que no pagan por estacionar.</p>
+
+                    <h6 class="mt-3">¿Cómo funciona?</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h6><i class="uil uil-check-circle text-success"></i> Con suscripción activa:</h6>
+                                    <ul class="mb-0">
+                                        <li>Al crear el ticket, se reconoce automáticamente</li>
+                                        <li>Al cerrar el ticket, <strong>el monto es $0</strong></li>
+                                        <li>No se cobra nada</li>
+                                        <li>Se registra normalmente en el sistema</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h6><i class="uil uil-times-circle text-danger"></i> Con suscripción vencida:</h6>
+                                    <ul class="mb-0">
+                                        <li>El sistema lo detecta automáticamente</li>
+                                        <li>Se cobra como un cliente normal</li>
+                                        <li>Aplican las tarifas regulares</li>
+                                        <li>Aviso para renovar suscripción</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <strong>💡 Identificación automática:</strong> El sistema identifica automáticamente a los clientes frecuentes
+                        por su patente. No necesitas hacer nada especial.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejemplo Práctico -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-file-check-alt"></i> Ejemplo Práctico: Flujo Completo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="alert alert-primary">
+                            <strong>10:00 AM - Vehículo ingresa al parking</strong>
+                            <ul class="mb-0">
+                                <li>Patente: ABC123</li>
+                                <li>Tipo: Auto</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-success ms-4">
+                            <strong>10:01 AM - Cajero crea el ticket</strong>
+                            <ul>
+                                <li>Ingresa la patente: ABC123</li>
+                                <li>Selecciona tipo: Auto</li>
+                                <li>Click en "Crear Ticket"</li>
+                                <li><strong>Sistema genera:</strong> T2601300042</li>
+                                <li>Imprime ticket con QR</li>
+                                <li>Entrega ticket al cliente</li>
+                            </ul>
+                            <div class="badge bg-success">Estado: ABIERTO</div>
+                        </div>
+
+                        <div class="alert alert-info ms-5">
+                            <strong>10:00 AM - 13:45 PM - Vehículo estacionado</strong>
+                            <p class="mb-0">El ticket permanece abierto mientras el vehículo está en el parking...</p>
+                        </div>
+
+                        <div class="alert alert-warning ms-4">
+                            <strong>13:45 PM - Cliente vuelve a retirar su vehículo</strong>
+                            <ul class="mb-0">
+                                <li>Presenta el ticket con QR</li>
+                                <li>Cajero escanea el QR (o busca por patente)</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-danger ms-4">
+                            <strong>13:46 PM - Cajero cierra el ticket</strong>
+                            <ul>
+                                <li><strong>Hora entrada:</strong> 10:00 AM</li>
+                                <li><strong>Hora salida:</strong> 13:45 PM</li>
+                                <li><strong>Tiempo:</strong> 3 horas 45 minutos</li>
+                                <li><strong>Cálculo:</strong>
+                                    <ul>
+                                        <li>Primera hora: $3,500</li>
+                                        <li>2h 45min = 165 min = 33 períodos de 5 min</li>
+                                        <li>33 × $208 = $6,864</li>
+                                        <li><strong>TOTAL: $10,364</strong></li>
+                                    </ul>
+                                </li>
+                                <li>Cliente paga en efectivo</li>
+                                <li>Cajero confirma el cierre</li>
+                            </ul>
+                            <div class="badge bg-danger">Estado: CERRADO</div>
+                        </div>
+
+                        <div class="alert alert-success ms-4">
+                            <strong>✅ Proceso completado</strong>
+                            <ul class="mb-0">
+                                <li>Ticket cerrado y registrado</li>
+                                <li>Monto sumado al turno del cajero</li>
+                                <li>Cliente puede retirarse</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-question-circle"></i> Preguntas Frecuentes</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="accordionFAQ">
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Puedo crear un ticket sin patente?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Sí.</strong> La patente es opcional. Si no la ingresas, el sistema genera automáticamente
+                                    un identificador único (ej: SIN000042). Esto es útil cuando el cliente no quiere dar su patente
+                                    o cuando hay mucho movimiento.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Qué hago si el cliente perdió su ticket?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <p>podes buscar el ticket de dos formas:</p>
+                                    <ol>
+                                        <li><strong>Por patente:</strong> Ve a "Cerrar Ticket" y busca por la patente del vehículo</li>
+                                        <li><strong>Por listado:</strong> Ve a la lista de tickets abiertos y busca visualmente</li>
+                                    </ol>
+                                    <p class="mb-0">El sistema muestra todos los tickets abiertos y podes filtrar o buscar el correcto.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Puedo modificar un ticket después de cerrarlo?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>No.</strong> Una vez cerrado un ticket, no se puede modificar. Por eso es importante:
+                                    <ul>
+                                        <li>Verificar bien el monto antes de cerrar</li>
+                                        <li>Confirmar el método de pago correcto</li>
+                                        <li>Asegurarse de que el cliente esté de acuerdo</li>
+                                    </ul>
+                                    <p class="mb-0">Si hay un error, contacta al supervisor inmediatamente.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Cómo funciona el código QR del ticket?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    El código QR contiene un enlace directo a la página de cobro del ticket. Cuando lo escaneas:
+                                    <ol>
+                                        <li>Te lleva automáticamente al ticket correcto</li>
+                                        <li>Ya muestra toda la información calculada</li>
+                                        <li>Solo tienes que confirmar el método de pago</li>
+                                    </ol>
+                                    <p class="mb-0">Es la forma más rápida de cobrar un ticket.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    ¿Qué pasa si ingreso mal el tipo de vehículo?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <p>podes corregirlo <strong>antes de cerrar el ticket:</strong></p>
+                                    <ol>
+                                        <li>Ve a la lista de tickets</li>
+                                        <li>Busca el ticket (debe estar ABIERTO)</li>
+                                        <li>Click en "Editar"</li>
+                                        <li>Cambia el tipo de vehículo</li>
+                                        <li>Guarda</li>
+                                    </ol>
+                                    <p class="mb-0">El monto se calculará correctamente con el tipo de vehículo corregido al momento de cerrar.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                    ¿Los tickets de clientes frecuentes aparecen en mi turno?
+                                </button>
+                            </h2>
+                            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Sí.</strong> Los tickets de clientes frecuentes se registran normalmente en tu turno,
+                                    pero con monto $0. Esto permite:
+                                    <ul>
+                                        <li>Llevar control de cuántos clientes frecuentes atendiste</li>
+                                        <li>Tener un registro completo de todos los vehículos</li>
+                                        <li>Auditar el uso de las suscripciones</li>
+                                    </ul>
+                                    <p class="mb-0">No afecta tu recaudación porque el monto es cero.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consejos -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-lightbulb"></i> Consejos y Buenas Prácticas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-car display-4 text-primary"></i>
+                                <h5 class="mt-3">Al Crear Tickets</h5>
+                                <ul class="text-start">
+                                    <li>Verifica bien el tipo de vehículo</li>
+                                    <li>Si el cliente da su patente, ingrésala correctamente</li>
+                                    <li>Entrega el ticket impreso al cliente</li>
+                                    <li>Recuérdale que lo conserve</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-money-bill display-4 text-success"></i>
+                                <h5 class="mt-3">Al Cobrar Tickets</h5>
+                                <ul class="text-start">
+                                    <li>Verifica el monto antes de cobrar</li>
+                                    <li>Confirma el método de pago con el cliente</li>
+                                    <li>Si hay dudas sobre el cálculo, revisa las tarifas</li>
+                                    <li>Da el cambio correcto si es en efectivo</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-shield-check display-4 text-warning"></i>
+                                <h5 class="mt-3">Seguridad y Control</h5>
+                                <ul class="text-start">
+                                    <li>No cierres tickets sin haber cobrado</li>
+                                    <li>Verifica que el vehículo corresponda</li>
+                                    <li>Ten cuidado con tickets muy antiguos</li>
+                                    <li>Reporta cualquier irregularidad</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces Relacionados -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="uil uil-link"></i> Documentación Relacionada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'tariff.documentation' %}" class="text-decoration-none">
+                                <div class="card border-primary hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-calculator-alt text-primary fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tarifas</h5>
+                                        <p class="text-muted mb-0">Cómo se calculan los precios de estacionamiento</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'cashier:documentation' %}" class="text-decoration-none">
+                                <div class="card border-success hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-money-bill text-success fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Gestión de Caja</h5>
+                                        <p class="text-muted mb-0">Jornadas, Turnos y Arqueos</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a href="{% url 'ticket.view_all' %}" class="btn btn-lg btn-secondary">
+                    <i class="uil uil-arrow-left"></i> Volver al Listado de Tickets
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

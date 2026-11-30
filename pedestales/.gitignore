@@ -1,0 +1,17 @@
+# Entorno virtual (lo crea install.ps1 en cada PC)
+.venv/
+env/
+
+# Cache de Python
+__pycache__/
+*.pyc
+
+# Config generada por install.ps1 — propia de CADA pedestal (IP, COM, impresora).
+# Se versionan solo las plantillas *.example.json.
+exa_io_config.json
+printer_config.json
+focus_browser.vbs
+
+# Logs
+logs/
+*.log

@@ -1,0 +1,393 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-AR" dir="ltr" data-navigation-type="default" data-navbar-horizontal-shape="default">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Parking | Entrada por hora</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/img/favicons/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/img/favicons/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/img/favicons/favicon-16x16.png' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'assets/img/favicons/favicon.ico' %}">
+    <link rel="manifest" href="{% static 'assets/img/favicons/manifest.json' %}">
+    <meta name="msapplication-TileImage" content="{% static 'assets/img/favicons/mstile-150x150.png' %}">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="{% static 'vendors/simplebar/simplebar.min.js' %}"></script>
+    <script src="{% static 'assets/js/config.js' %}"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800;900&amp;display=swap"
+        rel="stylesheet">
+
+    <link href="{% static 'vendors/simplebar/simplebar.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.8/css/line.css">
+    <link href="{% static 'assets/css/theme-rtl.css' %}" type="text/css" rel="stylesheet" id="style-rtl">
+    <link href="{% static 'assets/css/theme.min.css' %}" type="text/css" rel="stylesheet" id="style-default">
+    <link href="{% static 'assets/css/user-rtl.min.css' %}" type="text/css" rel="stylesheet" id="user-style-rtl">
+    <link href="{% static 'assets/css/user.min.css' %}" type="text/css" rel="stylesheet" id="user-style-default">
+
+    <link href="{% static 'assets/css/ticket.css' %}" rel="stylesheet">
+    <link href="{% static 'build/css/home/entrada_hora.min.css' %}" rel="stylesheet">
+    <link href="{% static 'build/css/views/home/entrada_hora_button.min.css' %}" rel="stylesheet">
+
+
+</head>
+
+<body class="kiosk">
+    {% csrf_token %}
+    <!-- Campo oculto para capturar lectura del lector RFID (keyboard wedge) -->
+    <input type="text" id="rfid-input" autocomplete="off"
+           style="position:absolute;left:-9999px;opacity:0;" tabindex="-1" />
+
+    <main class="main" id="top">
+        <div class="dropdown-indicator-icon-wrapper">
+            <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+        </div>
+
+        <nav class="navbar navbar-top fixed-top navbar-expand" id="navbarDefault">
+            <div class="collapse navbar-collapse justify-content-between">
+                <div class="navbar-logo">
+                    <div class="d-flex align-items-center">
+                        <img src="{% static 'assets/img/icons/rottec.png' %}" alt="Rottec" width="150" />
+                    </div>
+                </div>
+                <ul class="navbar-nav navbar-nav-icons flex-row">
+                    <li class="nav-item">
+                        <div class="theme-control-toggle fa-icon-wait px-2">
+                            <input class="form-check-input ms-0 theme-control-toggle-input" type="checkbox"
+                                data-theme-control="phoenixTheme" value="dark" id="themeControlToggle" />
+                            <label class="mb-0 theme-control-toggle-label theme-control-toggle-light"
+                                for="themeControlToggle" data-bs-toggle="tooltip" data-bs-placement="left"
+                                data-bs-title="Switch theme" style="height:32px;width:32px;">
+                                <span class="icon" data-feather="moon"></span>
+                            </label>
+                            <label class="mb-0 theme-control-toggle-label theme-control-toggle-dark"
+                                for="themeControlToggle" data-bs-toggle="tooltip" data-bs-placement="left"
+                                data-bs-title="Switch theme" style="height:32px;width:32px;">
+                                <span class="icon" data-feather="sun"></span>
+                            </label>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="pedestal-wrap">
+            <!-- Reloj -->
+            <div id="ticket-info" class="text-center">
+                <h2 class="text-center mb-1">PARKING</h2>
+                <div id="clock"></div>
+            </div>
+
+            <!-- ===== WELCOME VIEW (IDLE “VIVO”) ===== -->
+            <div id="welcome-view" class="view-container">
+                <div class="welcome-layout">
+
+                    <div class="welcome-hero">
+                        <!-- <div class="gate-wrap" aria-hidden="true">
+                            <div class="gate-base">
+                                <div class="gate-post"></div>
+
+                                <div class="gate-arm" id="gateArm">
+                                    <div class="gate-arm-stripes"></div>
+                                </div>
+
+                                <div class="gate-light" id="gateLight"></div>
+                            </div>
+                        </div> -->
+
+                        <div id="welcome-slide" class="welcome-slide slide-in">
+                            <div id="slideKicker" class="welcome-kicker">¡Bienvenido a Empresa Demo!</div>
+                            <div id="slideTitle" class="welcome-title">Presioná el botón</div>
+                            <div id="slideSubtitle" class="welcome-subtitle">Retirá el ticket y avanzá lentamente</div>
+
+                            <div class="welcome-steps">
+                                <div class="step">
+                                    <div class="step-badge">1</div>
+                                    <div class="step-text">Presioná</div>
+                                </div>
+                                <div class="step">
+                                    <div class="step-badge">2</div>
+                                    <div class="step-text">Retirá</div>
+                                </div>
+                                <div class="step">
+                                    <div class="step-badge">3</div>
+                                    <div class="step-text">Avanzá</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="welcome-cta text-center d-flex flex-column align-items-center">
+                        <div class="cta-hint">
+                            <span class="cta-pulse-dot"></span>
+                            <span id="ctaText">Toque para emitir ticket</span>
+                        </div>
+
+                        <button class="button" id="print-ticket-btn" aria-label="Imprimir ticket">
+                            <div class="d-flex flex-column">
+                                <span>PRESIONAR </span>
+                                <div>ACÁ</div>
+                            </div>
+                            
+                            <!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 43">
+                                <polygon points="39.58,4.46 44.11,0 66,21.5 44.11,43 39.58,38.54 56.94,21.5"></polygon>
+                                <polygon points="19.79,4.46 24.32,0 46.21,21.5 24.32,43 19.79,38.54 37.15,21.5"></polygon>
+                                <polygon points="0,4.46 4.53,0 26.42,21.5 4.53,43 0,38.54 17.36,21.5"></polygon>
+                            </svg> -->
+                        </button>
+
+                    </div>
+
+                    <div class="ticker" aria-label="Información en movimiento">
+                        <div class="ticker-track" id="tickerTrack">
+                            <!-- JS llena esto duplicado para loop -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== PROCESANDO ===== -->
+            <div id="processing-view" class="view-container" style="display: none;">
+                <div class="welcome-layout">
+                    <!-- Card principal con animación -->
+                    <div class="welcome-slide slide-in" style="width: 100%;">
+                        <div class="welcome-kicker" style="color: #EC8C50;">
+                            <span class="cta-pulse-dot" style="display: inline-block; margin-right: 8px;"></span>
+                            Imprimiendo tu ticket
+                        </div>
+                        <h2 class="welcome-title mb-3">Retirá el ticket</h2>
+                        <div class="welcome-subtitle mb-4"
+                             style="font-size: 1.4rem; font-weight: 700; color: #EC8C50; letter-spacing: 0.03em;">
+                            RETIRÁ EL TICKET ANTES DE AVANZAR
+                        </div>
+
+                        <!-- Indicadores de proceso -->
+                        <div class="welcome-steps">
+                            <div class="step" style="opacity: 1; animation: fadeIn 0.4s ease-in;">
+                                <div class="step-badge">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                <div class="step-text">Imprimiendo</div>
+                            </div>
+                            <div class="step" style="background: rgba(236,140,80,0.18); border-color: rgba(236,140,80,0.4); animation: fadeIn 0.6s ease-in 0.3s forwards; opacity: 0;">
+                                <div class="step-badge" style="background: rgba(236,140,80,0.3); border-color: rgba(236,140,80,0.5);">
+                                    <i class="fas fa-hand-paper"></i>
+                                </div>
+                                <div class="step-text" style="font-weight: 700; color: #EC8C50;">Retirá el ticket</div>
+                            </div>
+                            <div class="step" style="opacity: 0; animation: fadeIn 0.6s ease-in 0.6s forwards;">
+                                <div class="step-badge">
+                                    <i class="fas fa-road"></i>
+                                </div>
+                                <div class="step-text">Avanzá</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Animación del auto -->
+                    <div class="road" style="width: 100%; max-width: 900px;">
+                        <div class="carWrap">
+                            <svg class="car" viewBox="0 -39.69 122.88 122.88" aria-label="Car">
+                                <g>
+                                    <path class="st0"
+                                        d="M103.94,23.97c5.39,0,9.76,4.37,9.76,9.76c0,5.39-4.37,9.76-9.76,9.76c-5.39,0-9.76-4.37-9.76-9.76 C94.18,28.34,98.55,23.97,103.94,23.97L103.94,23.97z M23,29.07v3.51h3.51C26.09,30.86,24.73,29.49,23,29.07L23,29.07z M26.52,34.87H23v3.51C24.73,37.97,26.09,36.6,26.52,34.87L26.52,34.87z M20.71,38.39v-3.51H17.2 C17.62,36.6,18.99,37.96,20.71,38.39L20.71,38.39z M17.2,32.59h3.51v-3.51C18.99,29.49,17.62,30.86,17.2,32.59L17.2,32.59z M105.09,29.07v3.51h3.51C108.18,30.86,106.82,29.49,105.09,29.07L105.09,29.07z M108.6,34.87h-3.51v3.51 C106.82,37.97,108.18,36.6,108.6,34.87L108.6,34.87z M102.8,38.39v-3.51h-3.51C99.71,36.6,101.07,37.96,102.8,38.39L102.8,38.39z M99.28,32.59h3.51v-3.51C101.07,29.49,99.71,30.86,99.28,32.59L99.28,32.59z M49.29,12.79c-1.54-0.35-3.07-0.35-4.61-0.28 C56.73,6.18,61.46,2.07,75.57,2.9l-1.94,12.87L50.4,16.65c0.21-0.61,0.33-0.94,0.37-1.55C50.88,13.36,50.86,13.15,49.29,12.79 L49.29,12.79z M79.12,3.13L76.6,15.6l24.13-0.98c2.48-0.1,2.91-1.19,1.41-3.28c-0.68-0.95-1.44-1.89-2.31-2.82 C93.59,1.86,87.38,3.24,79.12,3.13L79.12,3.13z M0.46,27.28H1.2c0.46-2.04,1.37-3.88,2.71-5.53c2.94-3.66,4.28-3.2,8.65-3.99 l24.46-4.61c5.43-3.86,11.98-7.3,19.97-10.2C64.4,0.25,69.63-0.01,77.56,0c4.54,0.01,9.14,0.28,13.81,0.84 c2.37,0.15,4.69,0.47,6.97,0.93c2.73,0.55,5.41,1.31,8.04,2.21l9.8,5.66c2.89,1.67,3.51,3.62,3.88,6.81l1.38,11.78h1.43v6.51 c-0.2,2.19-1.06,2.52-2.88,2.52h-2.37c0.92-20.59-28.05-24.11-27.42,1.63H34.76c3.73-17.75-14.17-23.91-22.96-13.76 c-2.67,3.09-3.6,7.31-3.36,12.3H2.03c-0.51-0.24-0.91-0.57-1.21-0.98c-1.05-1.43-0.82-5.74-0.74-8.23 C0.09,27.55-0.12,27.28,0.46,27.28L0.46,27.28z M21.86,23.97c5.39,0,9.76,4.37,9.76,9.76c0,5.39-4.37,9.76-9.76,9.76 c-5.39,0-9.76-4.37-9.76-9.76C12.1,28.34,16.47,23.97,21.86,23.97L21.86,23.97z" />
+                                </g>
+                                <g class="wheel wheel--left" style="transform-origin: 21.86px 33.73px;">
+                                    <circle cx="21.86" cy="33.73" r="9.2" class="tire" />
+                                    <circle cx="21.86" cy="33.73" r="5.2" class="rim" />
+                                    <g class="spokes">
+                                        <line x1="21.86" y1="24.8" x2="21.86" y2="42.66" />
+                                        <line x1="12.93" y1="33.73" x2="30.79" y2="33.73" />
+                                        <line x1="15.55" y1="27.42" x2="28.17" y2="40.04" />
+                                        <line x1="28.17" y1="27.42" x2="15.55" y2="40.04" />
+                                    </g>
+                                </g>
+                                <g class="wheel wheel--right" style="transform-origin: 103.94px 33.73px;">
+                                    <circle cx="103.94" cy="33.73" r="9.2" class="tire" />
+                                    <circle cx="103.94" cy="33.73" r="5.2" class="rim" />
+                                    <g class="spokes">
+                                        <line x1="103.94" y1="24.8" x2="103.94" y2="42.66" />
+                                        <line x1="95.01" y1="33.73" x2="112.87" y2="33.73" />
+                                        <line x1="97.63" y1="27.42" x2="110.25" y2="40.04" />
+                                        <line x1="110.25" y1="27.42" x2="97.63" y2="40.04" />
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Mensaje ticker -->
+                    <div class="ticker" style="width: 100%; background: rgba(236,140,80,0.08); border-color: rgba(236,140,80,0.25);">
+                        <div class="ticker-track">
+                            <span class="ticker-item" style="color: #EC8C50; font-weight: 700;">⚠ Retirá el ticket antes de avanzar</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">El ticket está saliendo por la ranura</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item" style="color: #EC8C50; font-weight: 700;">⚠ Retirá el ticket antes de avanzar</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">La barrera se abrirá en instantes</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item" style="color: #EC8C50; font-weight: 700;">⚠ Retirá el ticket antes de avanzar</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">El ticket está saliendo por la ranura</span><span class="ticker-sep">•</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ÉXITO ===== -->
+            <div id="thanks-view" class="view-container" style="display: none;">
+                <div class="welcome-layout">
+                    <!-- Card de éxito con animación -->
+                    <div class="welcome-hero" style="width: 100%;">
+                        <div class="welcome-slide slide-in">
+                            <!-- Ícono grande animado -->
+                            <div style="position: relative; display: inline-block; margin-bottom: 20px;">
+                                <i class="fas fa-check-circle mb-3"
+                                   style="font-size: 10rem; color: #28a745; animation: pulse-icon 1.2s ease-in-out 3;"></i>
+                                <!-- Círculos de celebración -->
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                                            width: 200px; height: 200px; border-radius: 50%;
+                                            border: 3px solid rgba(40, 167, 69, 0.3);
+                                            animation: expandCircle 1.5s ease-out forwards;"></div>
+                            </div>
+
+                            <div class="welcome-kicker" style="color: #28a745;">¡Perfecto!</div>
+                            <h2 class="welcome-title" style="color: #28a745;">Ticket emitido con éxito</h2>
+                            <div class="welcome-subtitle mb-4">Avanzá lentamente hacia la barrera</div>
+
+                            <div class="welcome-steps">
+                                <div class="step" style="background: rgba(40, 167, 69, 0.14); border-color: rgba(40, 167, 69, 0.26); animation: fadeIn 0.4s ease-in;">
+                                    <div class="step-badge" style="background: rgba(40, 167, 69, 0.28); border-color: rgba(40, 167, 69, 0.32);">1</div>
+                                    <div class="step-text">Retire el ticket</div>
+                                </div>
+                                <div class="step" style="background: rgba(40, 167, 69, 0.14); border-color: rgba(40, 167, 69, 0.26); animation: fadeIn 0.4s ease-in 0.2s; opacity: 0; animation-fill-mode: forwards;">
+                                    <div class="step-badge" style="background: rgba(40, 167, 69, 0.28); border-color: rgba(40, 167, 69, 0.32);">2</div>
+                                    <div class="step-text">Guarde el ticket</div>
+                                </div>
+                                <div class="step" style="background: rgba(40, 167, 69, 0.14); border-color: rgba(40, 167, 69, 0.26); animation: fadeIn 0.4s ease-in 0.4s; opacity: 0; animation-fill-mode: forwards;">
+                                    <div class="step-badge" style="background: rgba(40, 167, 69, 0.28); border-color: rgba(40, 167, 69, 0.32);">3</div>
+                                    <div class="step-text">Avance lentamente</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ticker de éxito -->
+                    <div class="ticker" style="width: 100%; background: rgba(40, 167, 69, 0.08); border-color: rgba(40, 167, 69, 0.2);">
+                        <div class="ticker-track">
+                            <span class="ticker-item">✓ Ticket generado correctamente</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Retire su ticket</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">¡Buen viaje!</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">✓ Ticket generado correctamente</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Retire su ticket</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">¡Buen viaje!</span><span class="ticker-sep">•</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ERROR ===== -->
+            <div id="error-view" class="view-container" style="display: none;">
+                <div class="welcome-layout">
+                    <!-- Card de error con animación -->
+                    <div class="welcome-hero" style="width: 100%;">
+                        <div class="welcome-slide slide-in">
+                            <!-- Ícono grande animado -->
+                            <div style="position: relative; display: inline-block; margin-bottom: 20px;">
+                                <i class="fas fa-exclamation-triangle mb-3"
+                                   style="font-size: 10rem; color: #dc3545; animation: pulse-icon 1s ease-in-out infinite;"></i>
+                                <!-- Círculos de alerta -->
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                                            width: 200px; height: 200px; border-radius: 50%;
+                                            border: 3px solid rgba(220, 53, 69, 0.3);
+                                            animation: expandCircle 1.5s ease-out infinite;"></div>
+                            </div>
+
+                            <div class="welcome-kicker" style="color: #dc3545;">¡Atención!</div>
+                            <h2 class="welcome-title" style="color: #dc3545;" id="error-title">No se pudo procesar el ticket</h2>
+                            <div class="welcome-subtitle mb-4" id="error-subtitle">Por favor, solicite asistencia al personal</div>
+
+                            <div class="welcome-steps">
+                                <div class="step" style="background: rgba(220, 53, 69, 0.14); border-color: rgba(220, 53, 69, 0.26); animation: fadeIn 0.4s ease-in;">
+                                    <div class="step-badge" style="background: rgba(220, 53, 69, 0.28); border-color: rgba(220, 53, 69, 0.32);">
+                                        <i class="fas fa-phone-alt"></i>
+                                    </div>
+                                    <div class="step-text">Llame a la cabina</div>
+                                </div>
+                                <div class="step" style="background: rgba(220, 53, 69, 0.14); border-color: rgba(220, 53, 69, 0.26); animation: fadeIn 0.4s ease-in 0.2s; opacity: 0; animation-fill-mode: forwards;">
+                                    <div class="step-badge" style="background: rgba(220, 53, 69, 0.28); border-color: rgba(220, 53, 69, 0.32);">
+                                        <i class="fas fa-user-headset"></i>
+                                    </div>
+                                    <div class="step-text">Espere asistencia</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ticker de error -->
+                    <div class="ticker" style="width: 100%; background: rgba(220, 53, 69, 0.08); border-color: rgba(220, 53, 69, 0.2);">
+                        <div class="ticker-track">
+                            <span class="ticker-item">⚠ Error en el sistema</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Solicite asistencia</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Disculpe las molestias</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">⚠ Error en el sistema</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Solicite asistencia</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Disculpe las molestias</span><span class="ticker-sep">•</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TARJETA MAESTRA ===== -->
+            <div id="master-card-view" class="view-container" style="display: none;">
+                <div class="welcome-layout">
+                    <div class="welcome-hero" style="width: 100%;">
+                        <div class="welcome-slide slide-in">
+                            <div style="position: relative; display: inline-block; margin-bottom: 20px;">
+                                <i class="fas fa-key mb-3"
+                                   style="font-size: 10rem; color: #ec8c50; animation: pulse-icon 1.2s ease-in-out 3;"></i>
+                            </div>
+                            <div class="welcome-kicker" style="color: #ec8c50;">Acceso de Operador</div>
+                            <h2 class="welcome-title" style="color: #ec8c50;">¡Barrera abierta!</h2>
+                            <div class="welcome-subtitle mb-4">Tarjeta maestra reconocida</div>
+                        </div>
+                    </div>
+                    <div class="ticker" style="width: 100%; background: rgba(236,140,80,0.08); border-color: rgba(236,140,80,0.25);">
+                        <div class="ticker-track">
+                            <span class="ticker-item" style="color:#ec8c50; font-weight:700;">✓ Acceso de operador autorizado</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Barrera abierta</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item" style="color:#ec8c50; font-weight:700;">✓ Acceso de operador autorizado</span><span class="ticker-sep">•</span>
+                            <span class="ticker-item">Barrera abierta</span><span class="ticker-sep">•</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{% static 'vendors/popper/popper.min.js' %}"></script>
+    <script src="{% static 'vendors/bootstrap/bootstrap.min.js' %}"></script>
+    <script src="{% static 'vendors/anchorjs/anchor.min.js' %}"></script>
+    <script src="{% static 'vendors/fontawesome/all.min.js' %}"></script>
+    <script src="{% static 'vendors/lodash/lodash.min.js' %}"></script>
+    <script src="{% static 'vendors/is/is.min.js' %}"></script>
+    <script src="{% static 'vendors/feather-icons/feather.min.js' %}"></script>
+
+    <script src="{% static 'assets/js/phoenix.js' %}"></script>
+    <script src="{% static 'assets/js/ecommerce-dashboard.js' %}"></script>
+
+    <script>
+        // Config inyectada por Django (único JS inline permitido): identidad y URLs.
+        const PEDESTAL_SLUG = "{{ pedestal_slug }}";
+        const PEDESTAL_CREATE_URL = "{% url 'pedestal-create-ticket' %}";
+        const PEDESTAL_RFID_VALIDATE_URL = "{% url 'rfid-validate' %}";
+    </script>
+    <script src="{% static 'build/js/views/home/entrada_hora.js' %}"></script>
+    <script src="{% static 'build/js/views/home/entrada_hora_rfid.js' %}"></script>
+</body>
+
+</html>

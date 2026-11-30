@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+logs/
+.venv/
+torch_cuda_wheels/
+*.whl
+
+# Config real de cada instalacion (cada cliente/PC tiene la suya).
+# Partir de camera_config.example.json y guardar como camera_config.json.
+camera_config.json

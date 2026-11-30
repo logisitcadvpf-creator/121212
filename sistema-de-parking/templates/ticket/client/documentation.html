@@ -1,0 +1,703 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-success text-white">
+                    <h1 class="mb-2"><i class="uil uil-users-alt"></i> Sistema de Clientes Frecuentes</h1>
+                    <p class="mb-0 fs-5">Guía completa sobre Suscripciones Mensuales</p>
+                </div>
+            </div>
+
+            <!-- Introducción -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="text-success mb-3"><i class="uil uil-lightbulb-alt"></i> ¿Qué es un Cliente Frecuente?</h3>
+                    <p class="fs-5 mb-3">
+                        Un cliente frecuente es un <strong>usuario con suscripción mensual</strong> que puede estacionar
+                        sin límite de tiempo y <strong>sin pagar</strong> durante el período de su suscripción activa.
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-star text-warning"></i> Beneficios para el Cliente:</h5>
+                                    <ul>
+                                        <li><strong>Acceso ilimitado</strong> al estacionamiento</li>
+                                        <li><strong>Sin límite de tiempo</strong> de estadía</li>
+                                        <li><strong>No paga</strong> por cada visita</li>
+                                        <li><strong>Identificación automática</strong> por patente</li>
+                                        <li>Comodidad y rapidez al entrar/salir</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-check-circle text-success"></i> Beneficios para el Parking:</h5>
+                                    <ul>
+                                        <li>Ingresos predecibles y estables</li>
+                                        <li>Fidelización de clientes</li>
+                                        <li>Menos transacciones en efectivo</li>
+                                        <li>Gestión más eficiente</li>
+                                        <li>Base de clientes recurrente</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Requerida -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-clipboard-notes"></i> Información del Cliente Frecuente</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-primary">Datos Obligatorios:</h5>
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <strong>Nombre Completo</strong>
+                                    <p class="mb-0 text-muted small">Nombre y apellido del titular</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Patente del Vehículo</strong>
+                                    <p class="mb-0 text-muted small">Se usa para identificación automática</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Tipo de Vehículo</strong>
+                                    <p class="mb-0 text-muted small">Auto, Moto, Camioneta, etc.</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Fecha de Vencimiento</strong>
+                                    <p class="mb-0 text-muted small">Hasta cuándo es válida la suscripción</p>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-secondary">Datos Opcionales:</h5>
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <strong>Email</strong>
+                                    <p class="mb-0 text-muted small">Para enviar notificaciones</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Teléfono</strong>
+                                    <p class="mb-0 text-muted small">Para contacto directo</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Cochera</strong>
+                                    <p class="mb-0 text-muted small">Número de cochera asignada, si corresponde</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Tarjeta RFID</strong>
+                                    <p class="mb-0 text-muted small">UID de la tarjeta para reconocimiento en el pedestal de abonados</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Monto mensual</strong>
+                                    <p class="mb-0 text-muted small">Valor de la cuota del abono</p>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Datos fiscales (CUIT / Razón social)</strong>
+                                    <p class="mb-0 text-muted small">Para emitir comprobante a nombre del abonado</p>
+                                </li>
+                            </ul>
+                            <div class="alert alert-info mt-3 mb-0">
+                                <strong>💡 Tip:</strong> Cargá el email para avisar vencimientos, y la tarjeta RFID
+                                si el parking reconoce a los abonados en el pedestal.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear Cliente -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-plus-circle"></i> Cómo Crear un Cliente Frecuente</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Proceso paso a paso:</h5>
+
+                    <div class="accordion" id="accordionCreateClient">
+
+                        <!-- Paso 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#createClient1">
+                                    <strong>Paso 1: Acceder a "Crear Cliente Frecuente"</strong>
+                                </button>
+                            </h2>
+                            <div id="createClient1" class="accordion-collapse collapse show" data-bs-parent="#accordionCreateClient">
+                                <div class="accordion-body">
+                                    <p><strong>Dónde encontrarlo:</strong></p>
+                                    <ul>
+                                        <li>Menú lateral → Clientes → Crear</li>
+                                        <li>O desde el listado de clientes → Botón "Nuevo Cliente"</li>
+                                        <li>URL directa: <code>/ticket/client/create/</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createClient2">
+                                    <strong>Paso 2: Completar los datos del cliente</strong>
+                                </button>
+                            </h2>
+                            <div id="createClient2" class="accordion-collapse collapse" data-bs-parent="#accordionCreateClient">
+                                <div class="accordion-body">
+                                    <h6>Formulario de registro:</h6>
+                                    <ol>
+                                        <li><strong>Nombre completo:</strong> Ej: "Juan Pérez"</li>
+                                        <li><strong>Patente:</strong> Ej: "ABC123" (debe ser única, no repetida)</li>
+                                        <li><strong>Tipo de vehículo:</strong> Selecciona de la lista</li>
+                                        <li><strong>Email:</strong> (Opcional) Ej: "juan@ejemplo.com"</li>
+                                        <li><strong>Teléfono:</strong> (Opcional) Ej: "+54 9 11 1234-5678"</li>
+                                        <li><strong>Fecha de vencimiento:</strong> Hasta cuándo es válida la suscripción</li>
+                                    </ol>
+                                    <div class="alert alert-warning">
+                                        <strong>⚠️ Importante:</strong> La patente debe ser única. Si intentas registrar
+                                        una patente que ya existe, el sistema te avisará.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createClient3">
+                                    <strong>Paso 3: Establecer la fecha de vencimiento</strong>
+                                </button>
+                            </h2>
+                            <div id="createClient3" class="accordion-collapse collapse" data-bs-parent="#accordionCreateClient">
+                                <div class="accordion-body">
+                                    <p><strong>La fecha de vencimiento determina hasta cuándo el cliente puede estacionar gratis.</strong></p>
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <h6>Ejemplo: Suscripción mensual</h6>
+                                            <ul>
+                                                <li>Hoy: 15 de Enero</li>
+                                                <li>Vencimiento: 15 de Febrero</li>
+                                                <li>Período: 1 mes</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-info mb-0">
+                                                <strong>💡 Sugerencia:</strong> Usa siempre la misma fecha de cobro
+                                                (ej: día 1 o 15 del mes) para facilitar la renovación y control.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createClient4">
+                                    <strong>Paso 4: Guardar el cliente</strong>
+                                </button>
+                            </h2>
+                            <div id="createClient4" class="accordion-collapse collapse" data-bs-parent="#accordionCreateClient">
+                                <div class="accordion-body">
+                                    <p><strong>Al hacer clic en "Guardar":</strong></p>
+                                    <ol>
+                                        <li>El sistema verifica que la patente no esté duplicada</li>
+                                        <li>Valida que la fecha de vencimiento sea futura</li>
+                                        <li>Crea el registro del cliente frecuente</li>
+                                        <li>La suscripción queda activa inmediatamente</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        <strong>✅ Cliente creado exitosamente!</strong><br>
+                                        Desde ahora, cuando este vehículo ingrese, será reconocido automáticamente
+                                        y no se cobrará estacionamiento.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estados de Suscripción -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-calendar-alt"></i> Estados de Suscripción</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-success h-100">
+                                <div class="card-header bg-success text-white">
+                                    <strong><i class="uil uil-check-circle"></i> ACTIVA</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Significa:</strong> La suscripción está vigente</p>
+                                    <h6>Características:</h6>
+                                    <ul>
+                                        <li>La fecha de vencimiento es <strong>futura</strong></li>
+                                        <li>El cliente <strong>NO paga</strong> al estacionar</li>
+                                        <li>Se identifica automáticamente por patente</li>
+                                        <li>Ticket se cierra con monto $0</li>
+                                    </ul>
+                                    <div class="alert alert-success mb-0">
+                                        <strong>Ejemplo:</strong><br>
+                                        Hoy: 15/01/2025<br>
+                                        Vence: 28/02/2025<br>
+                                        Estado: ✅ ACTIVA
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-danger h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <strong><i class="uil uil-times-circle"></i> VENCIDA</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Significa:</strong> La suscripción expiró</p>
+                                    <h6>Características:</h6>
+                                    <ul>
+                                        <li>La fecha de vencimiento ya <strong>pasó</strong></li>
+                                        <li>El cliente <strong>SÍ paga</strong> como cualquier usuario</li>
+                                        <li>Se aplican tarifas normales</li>
+                                        <li>Necesita renovar para volver a tener beneficio</li>
+                                    </ul>
+                                    <div class="alert alert-danger mb-0">
+                                        <strong>Ejemplo:</strong><br>
+                                        Hoy: 15/02/2025<br>
+                                        Vence: 31/01/2025<br>
+                                        Estado: ❌ VENCIDA
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Renovar Suscripción -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="uil uil-redo"></i> Cómo Renovar una Suscripción</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">Cuando una suscripción vence, puedes renovarla fácilmente:</p>
+
+                    <h5 class="mt-3">Pasos para renovar:</h5>
+                    <ol>
+                        <li>Ve al listado de clientes frecuentes</li>
+                        <li>Busca el cliente que deseas renovar</li>
+                        <li>Click en "Editar"</li>
+                        <li>Modifica la <strong>Fecha de Vencimiento</strong> a una nueva fecha futura</li>
+                        <li>Guarda los cambios</li>
+                    </ol>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Ejemplo de Renovación:</h6>
+                                    <p><strong>Estado actual:</strong></p>
+                                    <ul class="mb-2">
+                                        <li>Cliente: Juan Pérez</li>
+                                        <li>Vencía: 31/01/2025</li>
+                                        <li>Estado: ❌ VENCIDA</li>
+                                    </ul>
+                                    <p><strong>Después de renovar:</strong></p>
+                                    <ul class="mb-0">
+                                        <li>Nueva fecha: 28/02/2025</li>
+                                        <li>Estado: ✅ ACTIVA</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-warning">
+                                <strong>⚠️ Recordatorio importante:</strong>
+                                <p class="mb-0">
+                                    Es recomendable contactar al cliente unos días antes del vencimiento
+                                    para recordarle que debe renovar. Así evitas que pague tarifas normales
+                                    por olvido.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identificación Automática -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-process"></i> Cómo Funciona la Identificación Automática</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">El sistema identifica automáticamente a los clientes frecuentes por su <strong>patente</strong> (OCR) o por su <strong>tarjeta RFID</strong>.</p>
+
+                    <div class="alert alert-info">
+                        <strong>💡 Tres formas de reconocer al abonado:</strong>
+                        <ul class="mb-0">
+                            <li><strong>Pedestal de abonados:</strong> la cámara lee la patente (OCR) o el lector lee la tarjeta RFID, y la barrera abre sola sin generar cobro.</li>
+                            <li><strong>OCR en caja:</strong> al cobrar, el sistema reconoce la patente detectada.</li>
+                            <li><strong>Manual:</strong> el cajero tipea la patente y el sistema detecta que es abonado.</li>
+                        </ul>
+                    </div>
+
+                    <h5 class="mt-4">Flujo completo:</h5>
+                    <div class="timeline">
+                        <div class="alert alert-primary">
+                            <strong>1. El vehículo del abonado llega al parking</strong>
+                            <p class="mb-0">El pedestal de abonados lo reconoce por patente (OCR) o tarjeta RFID — o, en su defecto, el cajero ingresa la patente (ej: ABC123).</p>
+                        </div>
+
+                        <div class="alert alert-info ms-4">
+                            <strong>2. El sistema busca automáticamente</strong>
+                            <p class="mb-0">¿Existe un cliente frecuente con esa patente o tarjeta?</p>
+                        </div>
+
+                        <div class="alert alert-success ms-5">
+                            <strong>3. Si encuentra un cliente con suscripción ACTIVA:</strong>
+                            <ul class="mb-0">
+                                <li>El sistema lo marca como cliente frecuente</li>
+                                <li>Se crea el ticket normalmente</li>
+                                <li>El cliente puede estacionar sin límite de tiempo</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-warning ms-4">
+                            <strong>4. Al cerrar el ticket:</strong>
+                            <ul class="mb-0">
+                                <li>El sistema verifica nuevamente el estado</li>
+                                <li>Si la suscripción sigue activa: <strong>Monto = $0</strong></li>
+                                <li>Si venció entre tanto: Se cobra tarifa normal</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>5. Cliente se retira sin pagar</strong>
+                            <p class="mb-0">✅ Ticket cerrado con $0. Proceso completado.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <strong>💡 Importante:</strong> El cajero NO necesita hacer nada especial. El sistema
+                        detecta automáticamente si es un cliente frecuente simplemente al ingresar la patente.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejemplo Práctico -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-file-check-alt"></i> Ejemplo Práctico Completo</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Caso: Juan Pérez, Cliente Frecuente</h5>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Datos del Cliente:</h6>
+                                    <ul class="mb-0">
+                                        <li><strong>Nombre:</strong> Juan Pérez</li>
+                                        <li><strong>Patente:</strong> ABC123</li>
+                                        <li><strong>Vehículo:</strong> Auto</li>
+                                        <li><strong>Email:</strong> juan@ejemplo.com</li>
+                                        <li><strong>Vencimiento:</strong> 28/02/2025</li>
+                                        <li><strong>Estado:</strong> ✅ ACTIVA</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-success mb-0">
+                                <h6>Beneficio activo:</h6>
+                                <p>Juan puede estacionar sin pagar hasta el 28/02/2025</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6>Flujo de un día normal:</h6>
+                    <div class="timeline">
+                        <div class="alert alert-primary">
+                            <strong>09:00 AM - Juan llega al parking</strong>
+                            <ul class="mb-0">
+                                <li>Cajero crea ticket</li>
+                                <li>Ingresa patente: ABC123</li>
+                                <li>Sistema detecta: ✅ Cliente frecuente activo</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-info ms-4">
+                            <strong>Durante el día - Juan trabaja tranquilo</strong>
+                            <p class="mb-0">Su ticket está abierto, sin límite de tiempo</p>
+                        </div>
+
+                        <div class="alert alert-success ms-4">
+                            <strong>18:00 PM - Juan se retira</strong>
+                            <ul class="mb-0">
+                                <li>Cajero cierra el ticket</li>
+                                <li>Sistema verifica: ✅ Suscripción sigue activa</li>
+                                <li>Tiempo: 9 horas</li>
+                                <li><strong>Monto: $0</strong></li>
+                                <li>Juan se va sin pagar</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-3">
+                        <strong>📅 Recordatorio para el 20/02/2025:</strong><br>
+                        Contactar a Juan para recordarle que su suscripción vence el 28/02 y debe renovar.
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-question-circle"></i> Preguntas Frecuentes</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="accordionFAQ">
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Puede un cliente tener dos vehículos con la misma suscripción?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>No.</strong> Cada suscripción es por vehículo (patente). Si un cliente tiene
+                                    dos vehículos, necesita dos suscripciones separadas. Debes crear un registro de cliente
+                                    frecuente para cada patente.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Qué pasa si la suscripción vence mientras el vehículo está estacionado?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    El sistema verifica el estado de la suscripción al momento de <strong>cerrar el ticket</strong>.
+                                    Si la suscripción venció entre tanto:
+                                    <ul>
+                                        <li>Se calcula el monto usando las tarifas normales</li>
+                                        <li>El cliente deberá pagar</li>
+                                        <li>Es justo, porque ya no tiene suscripción activa</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Puedo modificar la patente de un cliente frecuente?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Sí.</strong> Puedes editar la patente si el cliente cambió de vehículo. Sin embargo:
+                                    <ul>
+                                        <li>La nueva patente debe ser única (no puede estar registrada en otro cliente)</li>
+                                        <li>Una vez modificada, el vehículo anterior ya no será reconocido</li>
+                                    </ul>
+                                    <p class="mb-0">
+                                        <strong>Alternativa:</strong> Si quiere mantener ambos vehículos, es mejor crear
+                                        un segundo registro de cliente frecuente.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Los tickets de clientes frecuentes aparecen en los reportes?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Sí.</strong> Todos los tickets se registran, incluyendo los de clientes frecuentes.
+                                    Esto permite:
+                                    <ul>
+                                        <li>Llevar control de cuántas veces usó el servicio</li>
+                                        <li>Tener registro completo de todos los vehículos</li>
+                                        <li>Generar reportes de uso</li>
+                                    </ul>
+                                    <p class="mb-0">La diferencia es que el monto es $0, así que no afecta la recaudación.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    ¿Puedo eliminar un cliente frecuente?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Depende de la configuración.</strong> Generalmente:
+                                    <ul>
+                                        <li>Si el cliente no tiene tickets asociados: Sí se puede eliminar</li>
+                                        <li>Si ya tiene tickets registrados: No se puede eliminar (para mantener integridad de datos)</li>
+                                    </ul>
+                                    <p class="mb-0">
+                                        <strong>Alternativa:</strong> En lugar de eliminar, simplemente no renueves la suscripción.
+                                        El cliente quedará como "vencido" y ya no tendrá beneficios.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                    ¿Cómo sé qué clientes están por vencer pronto?
+                                </button>
+                            </h2>
+                            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    En el listado de clientes frecuentes puedes:
+                                    <ul>
+                                        <li>Ordenar por fecha de vencimiento (columna "Vencimiento")</li>
+                                        <li>Ver el estado actual (Activa/Vencida)</li>
+                                        <li>Filtrar o buscar clientes específicos</li>
+                                    </ul>
+                                    <p class="mb-0">
+                                        <strong>Recomendación:</strong> Revisa semanalmente la lista y contacta a los clientes
+                                        que vencen en los próximos 7 días para recordarles que deben renovar.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consejos -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-lightbulb"></i> Consejos y Buenas Prácticas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-user-plus display-4 text-primary"></i>
+                                <h5 class="mt-3">Al Registrar Clientes</h5>
+                                <ul class="text-start">
+                                    <li>Verifica bien la patente (debe ser única)</li>
+                                    <li>Pide email y teléfono para contacto</li>
+                                    <li>Usa fechas de vencimiento consistentes</li>
+                                    <li>Confirma el tipo de vehículo correcto</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-calendar-alt display-4 text-warning"></i>
+                                <h5 class="mt-3">Gestión de Vencimientos</h5>
+                                <ul class="text-start">
+                                    <li>Revisa semanalmente los vencimientos</li>
+                                    <li>Contacta clientes 7 días antes</li>
+                                    <li>Ofrece renovación anticipada</li>
+                                    <li>Lleva un calendario de renovaciones</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-shield-check display-4 text-success"></i>
+                                <h5 class="mt-3">Control y Seguridad</h5>
+                                <ul class="text-start">
+                                    <li>Verifica identidad al renovar</li>
+                                    <li>Mantén actualizado email y teléfono</li>
+                                    <li>Revisa reportes de uso periódicamente</li>
+                                    <li>Detecta patrones inusuales</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces Relacionados -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="uil uil-link"></i> Documentación Relacionada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'ticket.documentation' %}" class="text-decoration-none">
+                                <div class="card border-info hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-ticket text-info fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tickets</h5>
+                                        <p class="text-muted mb-0">Cómo crear y gestionar tickets</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'tariff.documentation' %}" class="text-decoration-none">
+                                <div class="card border-primary hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-calculator-alt text-primary fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tarifas</h5>
+                                        <p class="text-muted mb-0">Cómo se calculan los precios</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'cashier:documentation' %}" class="text-decoration-none">
+                                <div class="card border-success hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-money-bill text-success fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Gestión de Caja</h5>
+                                        <p class="text-muted mb-0">Jornadas, Turnos y Arqueos</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a href="{% url 'client.index' %}" class="btn btn-lg btn-secondary">
+                    <i class="uil uil-arrow-left"></i> Volver al Listado de Clientes
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+                <h4 class="mb-0 text-white">
+                    <span class="fas fa-clock me-2"></span>
+                    Turnos / Cierres
+                </h4>
+            </div>
+            <div class="card-body">
+
+                <!-- Filtro por fecha de jornada -->
+                <form method="get" class="row g-2 align-items-end mb-4">
+                    <div class="col-auto">
+                        <label class="form-label mb-1">Desde</label>
+                        <input type="date" name="from" value="{{ date_from }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-auto">
+                        <label class="form-label mb-1">Hasta</label>
+                        <input type="date" name="to" value="{{ date_to }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <span class="fas fa-filter me-1"></span>Filtrar
+                        </button>
+                    </div>
+                    {% if date_from or date_to %}
+                    <div class="col-auto">
+                        <a href="{% url 'cashier:shift_history' %}" class="btn btn-sm btn-outline-secondary">
+                            <span class="fas fa-times me-1"></span>Limpiar
+                        </a>
+                    </div>
+                    {% endif %}
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Jornada</th>
+                                <th>Cajero</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Apertura</th>
+                                <th>Cierre</th>
+                                <th class="text-end">Total Recaudado</th>
+                                <th class="text-end">Efectivo Esperado</th>
+                                <th class="text-center">Tickets</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td>{{ row.shift.id }}</td>
+                                <td>{{ row.shift.workday.date|date:"d/m/Y" }}</td>
+                                <td>{{ row.shift.cashier.get_full_name|default:row.shift.cashier.username }}</td>
+                                <td>{{ row.shift.get_shift_type_display }}</td>
+                                <td>
+                                    {% if row.shift.status == 'OPEN' %}
+                                        <span class="badge bg-success">{{ row.shift.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ row.shift.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ row.shift.opened_at|date:"d/m H:i" }}</td>
+                                <td>{{ row.shift.closed_at|date:"d/m H:i"|default:"-" }}</td>
+                                <td class="text-end">${{ row.total_collected|floatformat:2 }}</td>
+                                <td class="text-end">${{ row.expected_cash|floatformat:2 }}</td>
+                                <td class="text-center">{{ row.total_tickets }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'cashier:shift_summary' row.shift.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <span class="fas fa-eye me-1"></span>Ver resumen
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">
+                                    No hay turnos para los filtros seleccionados.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="d-flex align-items-center justify-content-between mt-3">
+                    <small class="text-muted">
+                        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                        ({{ page_obj.paginator.count }} turnos)
+                    </small>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if date_from %}&from={{ date_from }}{% endif %}{% if date_to %}&to={{ date_to }}{% endif %}">
+                                <span class="fas fa-chevron-left"></span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link"><span class="fas fa-chevron-left"></span></span></li>
+                        {% endif %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if date_from %}&from={{ date_from }}{% endif %}{% if date_to %}&to={{ date_to }}{% endif %}">
+                                <span class="fas fa-chevron-right"></span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link"><span class="fas fa-chevron-right"></span></span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

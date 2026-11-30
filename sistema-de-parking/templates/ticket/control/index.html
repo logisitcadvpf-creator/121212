@@ -1,0 +1,100 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+{% block css %}
+<style>
+  .control-lista { list-style: none; padding: 0; margin: 0; }
+  .control-item { border-bottom: 1px solid var(--phoenix-border-color, #dee2e6); }
+  .control-item label {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .6rem .75rem; margin: 0; cursor: pointer; user-select: none;
+  }
+  .control-item input[type="checkbox"] { width: 1.6rem; height: 1.6rem; flex: 0 0 auto; margin: 0; }
+  .control-item.presente { background-color: rgba(25, 135, 84, .12); }
+  .control-thumb {
+    width: 96px; height: 64px; flex: 0 0 96px; object-fit: cover;
+    border-radius: 4px; border: 1px solid #dee2e6; background: #f1f3f5;
+  }
+  .control-thumb-vacia {
+    display: flex; align-items: center; justify-content: center;
+    color: #adb5bd; font-size: .7rem; text-align: center;
+  }
+  .control-datos { min-width: 0; flex: 1 1 auto; }
+  .control-patente { font-size: 1.15rem; font-weight: 700; letter-spacing: .03em; }
+  .control-numero, .control-ingreso { font-size: .8rem; color: #6c757d; }
+  .control-barra {
+    position: sticky; bottom: 0; z-index: 10;
+    background: var(--phoenix-body-bg, #fff);
+    border-top: 1px solid #dee2e6; padding: .75rem;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, .08);
+  }
+  .control-contador { font-size: 1rem; font-weight: 600; }
+</style>
+{% endblock %}
+
+<div class="mb-3">
+  <h2 class="mb-1">Control general</h2>
+  <p class="text-body-tertiary mb-0">
+    Recorré la playa y tildá cada vehículo que esté. Los tickets que queden sin tildar se anulan
+    con la razón "Anulado por control general".
+  </p>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+    <input type="search" id="controlBuscador" class="form-control form-control-sm" style="max-width: 280px;"
+      placeholder="Buscar por patente o número" autocomplete="off" aria-label="Buscar por patente o número">
+    <button type="button" id="controlTildarTodos" class="btn btn-outline-success btn-sm">
+      <i class="fas fa-check-double me-1"></i><span>Tildar todos</span>
+    </button>
+    <a href="{% url 'ticket.panel' %}" class="btn btn-outline-secondary btn-sm ms-auto">Volver al panel</a>
+  </div>
+
+  <div class="card-body p-0">
+    {% if tickets %}
+    <ul class="control-lista" id="controlLista">
+      {% for t in tickets %}
+      <li class="control-item" data-id="{{ t.id }}" data-numero="{{ t.ticket_number }}"
+          data-patente="{{ t.license_plate|default:'' }}">
+        <label for="control-{{ t.id }}">
+          <input type="checkbox" class="form-check-input control-check" id="control-{{ t.id }}" value="{{ t.id }}">
+          {% if t.entry_image %}
+          <img class="control-thumb" src="{{ t.entry_image.url }}" alt="Foto de entrada {{ t.license_plate }}" loading="lazy">
+          {% else %}
+          <span class="control-thumb control-thumb-vacia">Sin foto</span>
+          {% endif %}
+          <span class="control-datos">
+            <span class="control-patente d-block text-truncate">{{ t.license_plate|default:"Sin patente" }}</span>
+            <span class="control-numero d-block">{{ t.ticket_number }}{% if t.vehicle_type %} · {{ t.vehicle_type.label }}{% endif %}</span>
+            <span class="control-ingreso d-block">Ingreso: {{ t.entry_time|date:"d/m/Y H:i" }}</span>
+          </span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+    <p id="controlSinResultados" class="text-center text-body-tertiary py-4 mb-0 d-none">Ningún ticket coincide con la búsqueda.</p>
+    {% else %}
+    <p class="text-center text-body-tertiary py-4 mb-0">No hay tickets abiertos.</p>
+    {% endif %}
+  </div>
+
+  {% if tickets %}
+  <div class="control-barra d-flex flex-wrap gap-2 align-items-center">
+    <span class="control-contador" id="controlContador" aria-live="polite"></span>
+    <button type="button" id="controlAnular" class="btn btn-danger ms-auto">
+      Anular los no marcados (<span id="controlAnularCantidad">0</span>)
+    </button>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const CONTROL_URL         = "{% url 'ticket.control' %}"
+  const PANEL_URL           = "{% url 'ticket.panel' %}"
+  const TOLERANCIA_MINUTOS  = {{ tolerancia_minutos|default:15 }}
+</script>
+<script src="{% static 'build/js/views/ticket/control/index.js' %}"></script>
+{% endblock %}

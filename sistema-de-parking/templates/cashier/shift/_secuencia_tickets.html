@@ -1,0 +1,77 @@
+{% comment %}
+Secuencia completa de tickets del turno (#9). Solo visualización: el monto aparece en
+las filas que ya suman en los totales del turno. Parámetros: secuencia, total_tickets,
+table_id (opcional).
+{% endcomment %}
+<div class="card mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0 text-white">
+            <span class="fas fa-receipt me-2"></span>
+            Tickets del Turno ({{ total_tickets }} cobrado{{ total_tickets|pluralize }} en el turno)
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small mb-2">
+            Secuencia completa desde la apertura del turno: cobrados, abiertos, anulados y números eliminados.
+            El monto aparece solo en los tickets cobrados en este turno.
+        </p>
+        {% if secuencia %}
+        <div class="table-responsive">
+            <table {% if table_id %}id="{{ table_id }}"{% endif %} class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° Ticket</th>
+                        <th>Patente</th>
+                        <th>Vehículo</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                        <th>Método de Pago</th>
+                        <th>Estado</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in secuencia %}
+                    {% with ticket=fila.ticket %}
+                    <tr class="{% if fila.estado == 'INEXISTENTE' %}text-muted fst-italic{% elif fila.estado == 'ANULADO' or fila.estado == 'ANULADO_CONTROL' %}table-danger{% endif %}">
+                        <td>{{ fila.numero }}</td>
+                        {% if ticket %}
+                        <td>{{ ticket.license_plate|default:"-" }}</td>
+                        <td>{{ ticket.vehicle_type.label }}</td>
+                        <td>{{ ticket.entry_time|date:"d/m H:i" }}</td>
+                        <td>{% if ticket.status == 'CLOSED' %}{{ ticket.exit_time|date:"d/m H:i" }}{% else %}-{% endif %}</td>
+                        <td>
+                            {% if ticket.status == 'CLOSED' %}
+                            <span class="badge
+                                {% if ticket.payment_method == 'CASH' %}bg-success
+                                {% elif ticket.payment_method == 'CREDIT_CARD' %}bg-primary
+                                {% elif ticket.payment_method == 'DEBIT_CARD' %}bg-info
+                                {% elif ticket.payment_method == 'MERCADOPAGO' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ ticket.get_payment_method_display|default:"No especificado" }}
+                            </span>
+                            {% else %}-{% endif %}
+                        </td>
+                        {% else %}
+                        <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                        {% endif %}
+                        <td>
+                            <span class="badge
+                                {% if fila.estado == 'COBRADO' %}bg-success
+                                {% elif fila.estado == 'COBRADO_OTRO' %}bg-info
+                                {% elif fila.estado == 'ABIERTO' %}bg-warning text-dark
+                                {% elif fila.estado == 'INEXISTENTE' %}bg-dark
+                                {% else %}bg-danger{% endif %} text-wrap text-start">{{ fila.leyenda }}</span>
+                        </td>
+                        <td class="text-end">{% if fila.monto is not None %}${{ fila.monto|floatformat:2 }}{% else %}-{% endif %}</td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay tickets en este turno.</p>
+        {% endif %}
+    </div>
+</div>

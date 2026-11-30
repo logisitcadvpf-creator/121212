@@ -1,0 +1,95 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block main_content %}
+
+<div class="d-flex flex-start content-min-h flex-column gap-10">
+    <div class="card">
+        <div class="card-header bg-warning">
+            <h2 class="mb-0">
+                <i class="fas fa-edit me-2"></i>
+                Editar Ticket N°: {{ ticket.ticket_number }}
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Importante:</strong> Todo cambio en el ticket será registrado en el sistema de auditoría.
+                Debes proporcionar un motivo claro del cambio.
+            </div>
+
+            <form id="editTicketForm">
+                {% csrf_token %}
+                <input type="hidden" id="ticketId" value="{{ ticket.id }}">
+
+                <div class="row">
+                    <div class="col-12 col-md-6 mb-3">
+                        <label for="licensePlate" class="form-label">Patente <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control text-uppercase" id="licensePlate"
+                               name="license_plate" value="{{ ticket.license_plate }}" required maxlength="20">
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3">
+                        <label for="vehicleType" class="form-label">Tipo de Vehículo <span class="text-danger">*</span></label>
+                        <select class="form-select" id="vehicleType" name="vehicle_type" required>
+                            {% for vtype in vehicle_types %}
+                            <option value="{{ vtype.id }}" {% if ticket.vehicle_type.id == vtype.id %}selected{% endif %}>
+                                {{ vtype.label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3">
+                        <label for="entryTime" class="form-label">Fecha y Hora de Entrada <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="entryTime"
+                               name="entry_time" value="{{ ticket.entry_time|date:'Y-m-d\TH:i' }}" required>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3">
+                        <label for="status" class="form-label">Estado</label>
+                        <select class="form-select" id="status" name="status" disabled>
+                            <option value="OPEN" {% if ticket.status == 'OPEN' %}selected{% endif %}>Abierto</option>
+                            <option value="CLOSED" {% if ticket.status == 'CLOSED' %}selected{% endif %}>Cerrado</option>
+                            {# Anular solo se hace con la acción Anular (con razón), nunca editando. #}
+                            <option value="ANULADO" {% if ticket.status == 'ANULADO' %}selected{% else %}disabled{% endif %}>Anulado</option>
+                        </select>
+                        <small class="text-muted">El estado no se puede modificar aquí</small>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="mb-4">
+                    <label for="changeReason" class="form-label fw-bold">
+                        Motivo del Cambio <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control" id="changeReason" name="reason" rows="4"
+                              required placeholder="Explica por qué necesitas modificar este ticket (ej: error en la patente, tipo de vehículo incorrecto, etc.)"></textarea>
+                    <small class="text-muted">Este campo es obligatorio y será registrado en el historial de auditoría.</small>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between gap-3">
+                    <a href="{% if return_url %}{% url 'ticket.finish' id=ticket.id %}?return={{ return_url }}{% else %}{% url 'ticket.finish' id=ticket.id %}{% endif %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-warning" id="btnSaveChanges">
+                        <i class="fas fa-save me-2"></i>
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    window.TICKET_ID = {{ ticket.id|unlocalize }};
+    window.TICKET_FINISH_URL = "{% url 'ticket.finish' id=ticket.id %}{% if return_url %}?return={{ return_url }}{% endif %}";
+</script>
+<script src="{% static 'build/js/views/ticket/ticket/edit.js' %}"></script>
+{% endblock %}

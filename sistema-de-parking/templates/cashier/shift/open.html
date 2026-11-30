@@ -1,0 +1,113 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <span class="fas fa-door-closed me-2"></span>
+                    Abrir Nuevo Turno
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if has_open_shift %}
+                <div class="alert alert-danger" role="alert">
+                    <span class="fas fa-exclamation-circle me-2"></span>
+                    <strong>Ya tienes un turno abierto.</strong> Debes cerrar tu turno actual antes de abrir uno nuevo.
+                </div>
+                <div class="text-center">
+                    <a href="{% url 'cashier:dashboard' %}" class="btn btn-primary">
+                        <span class="fas fa-arrow-left me-2"></span>
+                        Volver al Dashboard
+                    </a>
+                </div>
+                {% else %}
+                <form id="openShiftForm">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <div class="alert alert-info">
+                            <span class="fas fa-info-circle me-2"></span>
+                            <strong>Jornada:</strong> {{ workday.date|date:"d/m/Y" }}
+                            {% if workday.status == 'OPEN' %}
+                                <span class="badge bg-success ms-2">Abierta</span>
+                            {% else %}
+                                <span class="badge bg-secondary ms-2">Cerrada</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="shift_type" class="form-label">Tipo de Turno <span class="text-danger">*</span></label>
+                        <select class="form-select" id="shift_type" name="shift_type" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="MORNING">Mañana</option>
+                            <option value="AFTERNOON">Tarde</option>
+                            <option value="NIGHT">Noche</option>
+                            <option value="FULL">Completo</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="initial_cash" class="form-label">Efectivo Inicial <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="initial_cash" name="initial_cash"
+                                   step="0.01" min="0" value="0.00" required>
+                        </div>
+                        <small class="form-text text-muted">Cantidad de efectivo con la que inicias el turno</small>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'cashier:dashboard' %}" class="btn btn-outline-secondary">
+                            <span class="fas fa-times me-2"></span>
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <span class="fas fa-door-closed me-2"></span>
+                            Abrir Turno
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Turno Abierto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <span class="fas fa-check-circle text-success" style="font-size: 4rem;"></span>
+                    <h4 class="mt-3">Turno abierto exitosamente</h4>
+                    <p class="text-muted">Puedes comenzar a trabajar</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="{% url 'cashier:dashboard' %}" class="btn btn-primary">
+                    Ir al Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    window.OPEN_SHIFT_API_URL = "{% url 'cashier:open_shift_api' %}";
+</script>
+<script src="{% static 'build/js/views/cashier/shift/open.js' %}"></script>
+{% endblock %}

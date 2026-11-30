@@ -1,0 +1,53 @@
+/* ================================================
+   Navigation Active State Styles
+   ================================================ */
+
+/* Link activo - Destacar con color y fondo */
+.navbar-vertical .nav-link.active {
+    background-color: var(--phoenix-primary-light, rgba(44, 123, 229, 0.1));
+    color: var(--phoenix-primary, #2c7be5) !important;
+    font-weight: 600;
+    position: relative;
+}
+
+/* Borde izquierdo para destacar el link activo */
+.navbar-vertical .nav-link.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: var(--phoenix-primary, #2c7be5);
+    border-radius: 0 2px 2px 0;
+}
+
+/* Hover sobre links (excepto activos) */
+.navbar-vertical .nav-link:not(.active):hover {
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+/* Dark mode support */
+[data-bs-theme="dark"] .navbar-vertical .nav-link.active {
+    background-color: rgba(44, 123, 229, 0.15);
+}
+
+[data-bs-theme="dark"] .navbar-vertical .nav-link:not(.active):hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Iconos del link activo también toman el color primary */
+.navbar-vertical .nav-link.active .nav-link-icon,
+.navbar-vertical .nav-link.active .nav-link-text {
+    color: var(--phoenix-primary, #2c7be5);
+}
+
+/* Suavizar transiciones */
+.navbar-vertical .nav-link {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Mejorar la legibilidad del link activo */
+.navbar-vertical .nav-link.active .nav-link-text {
+    letter-spacing: 0.3px;
+}

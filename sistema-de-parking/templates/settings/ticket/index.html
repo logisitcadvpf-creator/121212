@@ -1,0 +1,205 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <h2 class="mb-2">Configuración del Ticket</h2>
+                        <h5 class="text-body-tertiary fw-semibold">Qué se imprime en el ticket de estacionamiento</h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <input class="form-control form-control-sm" id="test_station_id" type="text"
+                               value="CAJA_01" style="max-width:140px" title="Estación / impresora destino" />
+                        <button class="btn btn-outline-primary" type="button" id="btnTestPrint"
+                                title="Imprimir un ticket de muestra con esta configuración">
+                            <span class="fas fa-print me-2"></span>Probar impresión
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Contenido del ticket</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="ticketSettingsForm">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="ticket_header">Encabezado</label>
+                                    <input class="form-control" id="ticket_header" name="ticket_header" type="text"
+                                           maxlength="60" value="{{ settings.ticket_header }}" />
+                                    <small class="form-text text-muted">Línea sobre el nombre (ej. "Bienvenidos a").</small>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="parking_name">Nombre del parking</label>
+                                    <input class="form-control" id="parking_name" name="parking_name" type="text"
+                                           value="{{ settings.parking_name }}" />
+                                    <small class="form-text text-muted">Se imprime destacado en el encabezado.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="parking_address">Dirección</label>
+                                    <textarea class="form-control" id="parking_address" name="parking_address"
+                                              rows="2">{{ settings.parking_address }}</textarea>
+                                    <small class="form-text text-muted">Vacío = no se imprime la línea de dirección.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="logo">Logo</label>
+                                    {% if settings.logo %}
+                                    <div class="mb-2">
+                                        <img src="{{ settings.logo.url }}" alt="Logo actual" class="img-thumbnail bg-body-tertiary" style="max-height: 110px;">
+                                        <div class="mt-2">
+                                            <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" id="remove_logo" name="remove_logo">
+                                                Quitar logo actual
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <input class="form-control" id="logo" name="logo" type="file" accept="image/*" />
+                                    <small class="form-text text-muted">Opcional. Se imprime arriba del encabezado (se reescala y pasa a B/N). Ideal: PNG con fondo claro.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-3" />
+                                    <h6 class="mb-2">Textos</h6>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="ticket_instructions">Instrucciones</label>
+                                    <textarea class="form-control" id="ticket_instructions" name="ticket_instructions"
+                                              rows="3">{{ settings.ticket_instructions }}</textarea>
+                                    <small class="form-text text-muted">Una línea por renglón.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="ticket_legal_text">Texto legal</label>
+                                    <textarea class="form-control" id="ticket_legal_text" name="ticket_legal_text"
+                                              rows="4">{{ settings.ticket_legal_text }}</textarea>
+                                    <small class="form-text text-muted">Una línea por renglón. Se imprime al pie, antes del código.</small>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="ticket_footer">Pie (web)</label>
+                                    <input class="form-control" id="ticket_footer" name="ticket_footer" type="text"
+                                           maxlength="60" value="{{ settings.ticket_footer }}" />
+                                    <small class="form-text text-muted">Última línea destacada. Vacío = no se imprime.</small>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="ticket_code_type">Código en el ticket</label>
+                                    <select class="form-select" id="ticket_code_type" name="ticket_code_type">
+                                        {% for value, label in code_choices %}
+                                        <option value="{{ value }}" {% if settings.ticket_code_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="form-text text-muted">Código para la salida automática.</small>
+                                </div>
+
+                                <div class="col-12">
+                                    <hr class="my-3" />
+                                </div>
+
+                                <div class="col-12">
+                                    <button class="btn btn-primary" type="submit">
+                                        <span class="fas fa-save me-2"></span>Guardar Cambios
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" type="button" onclick="location.reload()">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function () {
+    const UPDATE_URL = "{% url 'settings_ticket_update' %}";
+    const TEST_PRINT_URL = "{% url 'ticket.config_test_print' %}";
+
+    function csrfToken() {
+        return (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+    }
+
+    function toast(message, ok) {
+        if (window.Swal) {
+            Swal.fire({
+                icon: ok ? 'success' : 'error',
+                title: ok ? 'Listo' : 'Error',
+                text: message,
+                toast: true, position: 'top-end', timer: 3500,
+                timerProgressBar: true, showConfirmButton: false,
+            });
+        } else {
+            alert(message);
+        }
+    }
+
+    // Guardar configuración
+    const form = document.getElementById('ticketSettingsForm');
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+            const resp = await fetch(UPDATE_URL, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken() },
+                body: new FormData(form),
+            });
+            const data = await resp.json();
+            toast(data.message, resp.ok && data.success);
+        } catch (err) {
+            toast('Error de conexión: ' + err.message, false);
+        }
+    });
+
+    // Probar impresión: guarda primero (para reflejar lo recién editado) y luego imprime
+    const btnTest = document.getElementById('btnTestPrint');
+    btnTest.addEventListener('click', async function () {
+        const original = btnTest.innerHTML;
+        btnTest.disabled = true;
+        btnTest.innerHTML = '<span class="fas fa-spinner fa-spin me-2"></span>Imprimiendo...';
+        try {
+            // 1) Guardar la configuración actual del formulario
+            const saveResp = await fetch(UPDATE_URL, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken() },
+                body: new FormData(form),
+            });
+            const saveData = await saveResp.json();
+            if (!saveResp.ok || !saveData.success) {
+                toast(saveData.message || 'No se pudo guardar antes de imprimir', false);
+                return;
+            }
+            // 2) Imprimir muestra con la config ya guardada
+            const station = document.getElementById('test_station_id').value || 'CAJA_01';
+            const resp = await fetch(TEST_PRINT_URL, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ station_id: station }),
+            });
+            const data = await resp.json();
+            toast(data.message || data.error, resp.ok && data.success);
+        } catch (err) {
+            toast('Error de conexión: ' + err.message, false);
+        } finally {
+            btnTest.disabled = false;
+            btnTest.innerHTML = original;
+        }
+    });
+})();
+</script>
+{% endblock %}

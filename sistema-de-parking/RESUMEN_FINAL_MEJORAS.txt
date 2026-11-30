@@ -1,0 +1,53 @@
+
+================================================================================
+  RESUMEN FINAL - MEJORAS AL SISTEMA DE PEDESTAL DE ABONADOS
+================================================================================
+
+Fecha: 2026-03-19
+
+================================================================================
+SOLUCIONES IMPLEMENTADAS
+================================================================================
+
+1. COOLDOWN GLOBAL DE BARRERA (8 segundos)
+   - Evita comandos multiples al Arduino
+   - Reduce saturacion del controlador
+   
+2. CAPTURA AUTOMATICA DE IMAGENES
+   - Guarda imagen en cada match
+   - Directorio: captures/
+   - Formato: YYYYMMDD_HHMMSS_PATENTE_CAMARA.jpg
+   
+3. LIMPIEZA AUTOMATICA (Celery)
+   - Domingos 3:30 AM
+   - Elimina capturas > 30 dias
+   - Automatico, sin intervencion manual
+
+================================================================================
+ARCHIVOS MODIFICADOS
+================================================================================
+
+[M] pedestal_entrada_abonados.py (846 -> 985 lineas)
+[M] apps/ticket/tasks.py (nueva tarea)
+[M] core/settings.py (nuevo schedule)
+
+[+] captures/ (directorio)
+[+] MEJORAS_APLICADAS_RESUMEN.md
+[+] LIMPIEZA_AUTOMATICA_CAPTURAS.md
+
+================================================================================
+VERIFICACION
+================================================================================
+
+1. Ejecutar pedestal:
+   python pedestal_entrada_abonados.py
+
+2. Ver logs en vivo:
+   .\Logs.ps1 pedestal
+
+3. Verificar capturas:
+   ls -la captures/
+
+================================================================================
+TODO LISTO PARA PRODUCCION
+================================================================================

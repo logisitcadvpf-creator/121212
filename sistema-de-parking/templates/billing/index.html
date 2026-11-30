@@ -1,0 +1,140 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'assets/css/ticket.css' %}">
+{% endblock %}
+
+{% block main_content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="d-flex gap-2">
+      <button id="btnNuevaFactura" class="btn btn-success btn-sm">
+        <i class="fas fa-file-invoice-dollar me-1"></i> Emitir Comprobante
+      </button>
+      <button id="btnBuscarCliente" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-search me-1"></i> Facturar a Cliente
+      </button>
+    </div>
+    <div class="d-flex align-items-end gap-2 flex-wrap">
+      <div>
+        <label for="filtroFechaDesde" class="form-label fs-10 mb-1 text-muted">Desde</label>
+        <input type="date" id="filtroFechaDesde" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label for="filtroFechaHasta" class="form-label fs-10 mb-1 text-muted">Hasta</label>
+        <input type="date" id="filtroFechaHasta" class="form-control form-control-sm">
+      </div>
+      <button id="btnLimpiarFechas" class="btn btn-outline-secondary btn-sm" title="Limpiar fechas">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <table id="billingTable" class="table table-sm fs-9 mb-0">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Tipo</th>
+          <th>N° Comprobante</th>
+          <th>Ticket asociado</th>
+          <th>Receptor</th>
+          <th class="text-end">Total</th>
+          <th class="text-center">Método de pago</th>
+          <th>Cajero</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="datatable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ─── Modal buscar cliente ────────────────────────────────────────────────── -->
+<div class="modal fade" id="modalBuscarCliente" tabindex="-1" aria-labelledby="modalBuscarClienteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-md">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary bg-opacity-10 border-bottom">
+        <h5 class="modal-title text-primary" id="modalBuscarClienteLabel">
+          <i class="fas fa-user-circle me-2"></i>Facturar a Cliente
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Buscador -->
+        <div class="mb-3">
+          <label class="form-label fs-9 fw-semibold">Buscar por CUIT o Razón Social</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="inputBuscarCuit" class="form-control"
+                   placeholder="CUIT o razón social..." maxlength="80" autocomplete="off">
+            <button class="btn btn-outline-secondary" type="button" id="btnLimpiarBusquedaCliente">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <small class="text-muted">Si buscás por número de CUIT podes hacerlo con o sin guiones</small>
+        </div>
+
+        <!-- Resultados / recientes -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fs-9 fw-semibold text-uppercase" id="labelClientesLista">
+              <i class="fas fa-clock me-1"></i>Últimos clientes
+            </span>
+            <div id="clientesLoadingSpinner" class="d-none">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          </div>
+          <div id="clientesResultados" style="max-height:320px; overflow-y:auto;">
+            <!-- generado por JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal detalle comprobante ──────────────────────────────────────────── -->
+<div class="modal fade" id="modalDetalle" tabindex="-1" aria-labelledby="modalDetalleTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDetalleTitulo">Comprobante</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body" id="modalDetalleBody">
+        <!-- Contenido generado por JS -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="modalBtnReprint" disabled>
+          <i class="fas fa-print me-1"></i> Reimprimir
+        </button>
+        <button type="button" class="btn btn-outline-danger btn-sm" id="modalBtnPdf" disabled>
+          <i class="fas fa-file-pdf me-1"></i> Ver PDF
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  const BILLING_DATATABLES_URL = "{% url 'billing.datatables' %}";
+  const BILLING_PDF_URL        = "{% url 'billing.pdf' pk=0 %}";
+  const BILLING_REPRINT_URL    = "/api/billing/0/reprint/";
+</script>
+<script src="{% static 'build/js/views/billing/index.js' %}"></script>
+{% endblock %}

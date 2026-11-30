@@ -1,0 +1,377 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block css %}
+
+{% endblock %}
+{% block main_content %}
+
+<script>
+    const vehicules = {
+        MOTO: "{% static 'assets/img/ticket/motorcicle.png' %}",
+        PICKUP: "{% static 'assets/img/ticket/pickup.png' %}",
+        AUTO: "{% static 'assets/img/ticket/car.png' %}",
+        UTILITARIO: "{% static 'assets/img/ticket/van.png' %}",
+        OTRO: "{% static 'assets/img/ticket/bus.png' %}",
+    }
+</script>
+
+<div class="mx-n4 px-4 mx-lg-n6 px-lg-6 bg-body-emphasis pt-7 border-y">
+    <div
+        data-list="{&quot;valueNames&quot;:[&quot;product&quot;,&quot;customer&quot;,&quot;rating&quot;,&quot;review&quot;,&quot;time&quot;],&quot;page&quot;:6}">
+        <div class="row align-items-end justify-content-between pb-5 g-3">
+            <div class="col-auto">
+                <h3>Latest reviews</h3>
+                <p class="text-body-tertiary lh-sm mb-0">Payment received across all channels</p>
+            </div>
+            <div class="col-12 col-md-auto">
+                <div class="row g-2 gy-3">
+                    <div class="col-auto flex-1">
+                        <div class="search-box">
+                            <form class="position-relative">
+                                <input class="form-control search-input search form-control-sm" type="search"
+                                    placeholder="Search" aria-label="Search">
+                                <svg class="svg-inline--fa fa-magnifying-glass search-box-icon" aria-hidden="true"
+                                    focusable="false" data-prefix="fas" data-icon="magnifying-glass" role="img"
+                                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg="">
+                                    <path fill="currentColor"
+                                        d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z">
+                                    </path>
+                                </svg><!-- <span class="fas fa-search search-box-icon"></span> Font Awesome fontawesome.com -->
+
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-phoenix-secondary bg-body-emphasis bg-body-hover me-2"
+                            type="button">All products</button>
+                        <button class="btn btn-sm btn-phoenix-secondary bg-body-emphasis bg-body-hover action-btn"
+                            type="button" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true"
+                            aria-expanded="false" data-bs-reference="parent"><svg class="svg-inline--fa fa-ellipsis"
+                                data-fa-transform="shrink-2" aria-hidden="true" focusable="false" data-prefix="fas"
+                                data-icon="ellipsis" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"
+                                data-fa-i2svg="" style="transform-origin: 0.4375em 0.5em;">
+                                <g transform="translate(224 256)">
+                                    <g transform="translate(0, 0)  scale(0.875, 0.875)  rotate(0 0 0)">
+                                        <path fill="currentColor"
+                                            d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"
+                                            transform="translate(-224 -256)"></path>
+                                    </g>
+                                </g>
+                            </svg><!-- <span class="fas fa-ellipsis-h" data-fa-transform="shrink-2"></span> Font Awesome fontawesome.com --></button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Action</a></li>
+                            <li><a class="dropdown-item" href="#">Another action</a></li>
+                            <li><a class="dropdown-item" href="#">Something else here</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive mx-n1 px-1 scrollbar">
+            <table class="table fs-9 mb-0 border-top border-translucent">
+                <thead>
+                    <tr>
+                        <th class="white-space-nowrap fs-9 ps-0 align-middle">
+                            <div class="form-check mb-0 fs-8">
+                                <input class="form-check-input" id="checkbox-bulk-reviews-select" type="checkbox"
+                                    data-bulk-select="{&quot;body&quot;:&quot;table-latest-review-body&quot;}">
+                            </div>
+                        </th>
+                        <th class="sort white-space-nowrap align-middle" scope="col"></th>
+                        <th class="sort white-space-nowrap align-middle" scope="col" style="min-width:360px;"
+                            data-sort="product">PRODUCT</th>
+                        <th class="sort align-middle asc" scope="col" data-sort="customer" style="min-width:200px;">
+                            CUSTOMER</th>
+                        <th class="sort align-middle" scope="col" data-sort="rating" style="min-width:110px;">RATING
+                        </th>
+                        <th class="sort align-middle" scope="col" style="max-width:350px;" data-sort="review">REVIEW
+                        </th>
+                        <th class="sort text-start ps-5 align-middle" scope="col" data-sort="status">STATUS</th>
+                        <th class="sort text-end align-middle" scope="col" data-sort="time">TIME</th>
+                        <th class="sort text-end pe-0 align-middle" scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody class="list" id="table-latest-review-body">
+                    <tr class="hover-actions-trigger btn-reveal-trigger position-static">
+                        <td class="fs-9 align-middle ps-0">
+                            <div class="form-check mb-0 fs-8">
+                                <input class="form-check-input" type="checkbox"
+                                    data-bulk-select-row="{&quot;product&quot;:&quot;Apple Magic Mouse (Wireless, Rechargable) - Silver&quot;,&quot;productImage&quot;:&quot;/products/60x60/10.png&quot;,&quot;customer&quot;:{&quot;name&quot;:&quot;Anthony Hopkins&quot;,&quot;avatar&quot;:&quot;&quot;},&quot;rating&quot;:4,&quot;review&quot;:&quot;This template has allowed me to convert my existing web app into a great looking, easy to use UI in less than 2 weeks. Very easy to use and understand and has a wide range of ready to use elements. &quot;,&quot;status&quot;:{&quot;title&quot;:&quot;Approved&quot;,&quot;badge&quot;:&quot;success&quot;,&quot;icon&quot;:&quot;check&quot;},&quot;time&quot;:&quot;Nov 06, 8:00 AM&quot;}">
+                            </div>
+                        </td>
+                        <td class="align-middle product white-space-nowrap py-0"><a
+                                class="d-block rounded-2 border border-translucent"
+                                href="apps/e-commerce/landing/product-details.html"><img
+                                    src="assets/img//products/60x60/10.png" alt="" width="53"></a></td>
+                        <td class="align-middle product white-space-nowrap"><a class="fw-semibold"
+                                href="apps/e-commerce/landing/product-details.html">Apple Magic Mouse (Wireless,
+                                Rechargable) - Si...</a></td>
+                        <td class="align-middle customer white-space-nowrap"><a
+                                class="d-flex align-items-center text-body" href="apps/e-commerce/landing/profile.html">
+                                <div class="avatar avatar-l">
+                                    <div class="avatar-name rounded-circle"><span>A</span></div>
+                                </div>
+                                <h6 class="mb-0 ms-3 text-body">Anthony Hopkins</h6>
+                            </a></td>
+                        <td class="align-middle rating white-space-nowrap fs-10"><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning-light" data-bs-theme="light"
+                                aria-hidden="true" focusable="false" data-prefix="far" data-icon="star" role="img"
+                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M287.9 0c9.2 0 17.6 5.2 21.6 13.5l68.6 141.3 153.2 22.6c9 1.3 16.5 7.6 19.3 16.3s.5 18.1-5.9 24.5L433.6 328.4l26.2 155.6c1.5 9-2.2 18.1-9.7 23.5s-17.3 6-25.3 1.7l-137-73.2L151 509.1c-8.1 4.3-17.9 3.7-25.3-1.7s-11.2-14.5-9.7-23.5l26.2-155.6L31.1 218.2c-6.5-6.4-8.7-15.9-5.9-24.5s10.3-14.9 19.3-16.3l153.2-22.6L266.3 13.5C270.4 5.2 278.7 0 287.9 0zm0 79L235.4 187.2c-3.5 7.1-10.2 12.1-18.1 13.3L99 217.9 184.9 303c5.5 5.5 8.1 13.3 6.8 21L171.4 443.7l105.2-56.2c7.1-3.8 15.6-3.8 22.6 0l105.2 56.2L384.2 324.1c-1.3-7.7 1.2-15.5 6.8-21l85.9-85.1L358.6 200.5c-7.8-1.2-14.6-6.1-18.1-13.3L287.9 79z">
+                                </path>
+                            </svg><!-- <span class="fa-regular fa-star text-warning-light" data-bs-theme="light"></span> Font Awesome fontawesome.com -->
+                        </td>
+                        <td class="align-middle review" style="min-width:350px;">
+                            <p class="fs-9 fw-semibold text-body-highlight mb-0">This template has allowed me to convert
+                                my existing web app into a great looking, easy to use UI in less than 2 weeks. Very easy
+                                to us...<a href="#!">See more</a></p>
+                        </td>
+                        <td class="align-middle text-start ps-5 status"><span
+                                class="badge badge-phoenix fs-10 badge-phoenix-success"><span
+                                    class="badge-label">Approved</span><svg xmlns="http://www.w3.org/2000/svg"
+                                    width="16px" height="16px" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    class="feather feather-check ms-1" style="height:12.8px;width:12.8px;">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg></span></td>
+                        <td class="align-middle text-end time white-space-nowrap">
+                            <div class="hover-hide">
+                                <h6 class="text-body-highlight mb-0">Nov 06, 8:00 AM</h6>
+                            </div>
+                        </td>
+                        <td class="align-middle white-space-nowrap text-end pe-0">
+                            <div class="position-relative">
+                                <div class="hover-actions">
+                                    <button class="btn btn-sm btn-phoenix-secondary me-1 fs-10"><svg
+                                            class="svg-inline--fa fa-check" aria-hidden="true" focusable="false"
+                                            data-prefix="fas" data-icon="check" role="img"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                            <path fill="currentColor"
+                                                d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z">
+                                            </path>
+                                        </svg><!-- <span class="fas fa-check"></span> Font Awesome fontawesome.com --></button>
+                                    <button class="btn btn-sm btn-phoenix-secondary fs-10"><svg
+                                            class="svg-inline--fa fa-trash" aria-hidden="true" focusable="false"
+                                            data-prefix="fas" data-icon="trash" role="img"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                            <path fill="currentColor"
+                                                d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z">
+                                            </path>
+                                        </svg><!-- <span class="fas fa-trash"></span> Font Awesome fontawesome.com --></button>
+                                </div>
+                            </div>
+                            <div class="btn-reveal-trigger position-static">
+                                <button
+                                    class="btn btn-sm dropdown-toggle dropdown-caret-none transition-none btn-reveal fs-10"
+                                    type="button" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true"
+                                    aria-expanded="false" data-bs-reference="parent"><svg
+                                        class="svg-inline--fa fa-ellipsis fs-10" aria-hidden="true" focusable="false"
+                                        data-prefix="fas" data-icon="ellipsis" role="img"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                        <path fill="currentColor"
+                                            d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z">
+                                        </path>
+                                    </svg><!-- <span class="fas fa-ellipsis-h fs-10"></span> Font Awesome fontawesome.com --></button>
+                                <div class="dropdown-menu dropdown-menu-end py-2"><a class="dropdown-item"
+                                        href="#!">View</a><a class="dropdown-item" href="#!">Export</a>
+                                    <div class="dropdown-divider"></div><a class="dropdown-item text-danger"
+                                        href="#!">Remove</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="hover-actions-trigger btn-reveal-trigger position-static">
+                        <td class="fs-9 align-middle ps-0">
+                            <div class="form-check mb-0 fs-8">
+                                <input class="form-check-input" type="checkbox"
+                                    data-bulk-select-row="{&quot;product&quot;:&quot;Fitbit Sense Advanced Smartwatch with Tools for Heart Health, Stress Management &amp; Skin Temperature Trends, Carbon/Graphite, One Size (S &amp; L Bands)&quot;,&quot;productImage&quot;:&quot;/products/60x60/1.png&quot;,&quot;customer&quot;:{&quot;name&quot;:&quot;Richard Dawkins&quot;,&quot;avatar&quot;:&quot;&quot;},&quot;rating&quot;:5,&quot;review&quot;:&quot;This Fitbit is fantastic! I was trying to be in better shape and needed some motivation, so I decided to treat myself to a new Fitbit.&quot;,&quot;status&quot;:{&quot;title&quot;:&quot;Approved&quot;,&quot;badge&quot;:&quot;success&quot;,&quot;icon&quot;:&quot;check&quot;},&quot;time&quot;:&quot;Just now&quot;}">
+                            </div>
+                        </td>
+                        <td class="align-middle product white-space-nowrap py-0"><a
+                                class="d-block rounded-2 border border-translucent"
+                                href="apps/e-commerce/landing/product-details.html"><img
+                                    src="assets/img//products/60x60/1.png" alt="" width="53"></a></td>
+                        <td class="align-middle product white-space-nowrap"><a class="fw-semibold"
+                                href="apps/e-commerce/landing/product-details.html">Fitbit Sense Advanced Smartwatch
+                                with Tools fo...</a></td>
+                        <td class="align-middle customer white-space-nowrap"><a
+                                class="d-flex align-items-center text-body" href="apps/e-commerce/landing/profile.html">
+                                <div class="avatar avatar-l">
+                                    <div class="avatar-name rounded-circle"><span>R</span></div>
+                                </div>
+                                <h6 class="mb-0 ms-3 text-body">Richard Dawkins</h6>
+                            </a></td>
+                        <td class="align-middle rating white-space-nowrap fs-10"><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com --><svg
+                                class="svg-inline--fa fa-star text-warning" aria-hidden="true" focusable="false"
+                                data-prefix="fas" data-icon="star" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 576 512" data-fa-i2svg="">
+                                <path fill="currentColor"
+                                    d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z">
+                                </path>
+                            </svg><!-- <span class="fa fa-star text-warning"></span> Font Awesome fontawesome.com -->
+                        </td>
+                        <td class="align-middle review" style="min-width:350px;">
+                            <p class="fs-9 fw-semibold text-body-highlight mb-0">This Fitbit is fantastic! I was trying
+                                to be in better shape and needed some motivation, so I decided to treat myself to a new
+                                Fitbit.</p>
+                        </td>
+                        <td class="align-middle text-start ps-5 status"><span
+                                class="badge badge-phoenix fs-10 badge-phoenix-success"><span
+                                    class="badge-label">Approved</span><svg xmlns="http://www.w3.org/2000/svg"
+                                    width="16px" height="16px" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    class="feather feather-check ms-1" style="height:12.8px;width:12.8px;">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg></span></td>
+                        <td class="align-middle text-end time white-space-nowrap">
+                            <div class="hover-hide">
+                                <h6 class="text-body-highlight mb-0">Just now</h6>
+                            </div>
+                        </td>
+                        <td class="align-middle white-space-nowrap text-end pe-0">
+                            <div class="position-relative">
+                                <div class="hover-actions">
+                                    <button class="btn btn-sm btn-phoenix-secondary me-1 fs-10"><svg
+                                            class="svg-inline--fa fa-check" aria-hidden="true" focusable="false"
+                                            data-prefix="fas" data-icon="check" role="img"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                            <path fill="currentColor"
+                                                d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z">
+                                            </path>
+                                        </svg><!-- <span class="fas fa-check"></span> Font Awesome fontawesome.com --></button>
+                                    <button class="btn btn-sm btn-phoenix-secondary fs-10"><svg
+                                            class="svg-inline--fa fa-trash" aria-hidden="true" focusable="false"
+                                            data-prefix="fas" data-icon="trash" role="img"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                            <path fill="currentColor"
+                                                d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z">
+                                            </path>
+                                        </svg><!-- <span class="fas fa-trash"></span> Font Awesome fontawesome.com --></button>
+                                </div>
+                            </div>
+                            <div class="btn-reveal-trigger position-static">
+                                <button
+                                    class="btn btn-sm dropdown-toggle dropdown-caret-none transition-none btn-reveal fs-10"
+                                    type="button" data-bs-toggle="dropdown" data-boundary="window" aria-haspopup="true"
+                                    aria-expanded="false" data-bs-reference="parent"><svg
+                                        class="svg-inline--fa fa-ellipsis fs-10" aria-hidden="true" focusable="false"
+                                        data-prefix="fas" data-icon="ellipsis" role="img"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+                                        <path fill="currentColor"
+                                            d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z">
+                                        </path>
+                                    </svg><!-- <span class="fas fa-ellipsis-h fs-10"></span> Font Awesome fontawesome.com --></button>
+                                <div class="dropdown-menu dropdown-menu-end py-2"><a class="dropdown-item"
+                                        href="#!">View</a><a class="dropdown-item" href="#!">Export</a>
+                                    <div class="dropdown-divider"></div><a class="dropdown-item text-danger"
+                                        href="#!">Remove</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="row align-items-center py-1">
+            <div class="pagination d-none"></div>
+            <div class="col d-flex fs-9">
+                <p class="mb-0 d-none d-sm-block me-3 fw-semibold text-body" data-list-info="data-list-info">1 to 15
+                    <span class="text-body-tertiary"> Items of </span>15</p><a class="fw-semibold d-none" href="#!"
+                    data-list-view="*">View all<svg class="svg-inline--fa fa-angle-right ms-1"
+                        data-fa-transform="down-1" aria-hidden="true" focusable="false" data-prefix="fas"
+                        data-icon="angle-right" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"
+                        data-fa-i2svg="" style="transform-origin: 0.3125em 0.5625em;">
+                        <g transform="translate(160 256)">
+                            <g transform="translate(0, 32)  scale(1, 1)  rotate(0 0 0)">
+                                <path fill="currentColor"
+                                    d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"
+                                    transform="translate(-160 -256)"></path>
+                            </g>
+                        </g>
+                    </svg><!-- <span class="fas fa-angle-right ms-1" data-fa-transform="down-1"></span> Font Awesome fontawesome.com --></a><a
+                    class="fw-semibold" href="#!" data-list-view="less">View Less</a>
+            </div>
+            <div class="col-auto d-flex">
+
+                <button class="btn btn-link px-1 me-1 disabled" type="button" title="Previous"
+                    data-list-pagination="prev" disabled=""><svg class="svg-inline--fa fa-chevron-left me-2"
+                        aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-left" role="img"
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" data-fa-i2svg="">
+                        <path fill="currentColor"
+                            d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z">
+                        </path>
+                    </svg><!-- <span class="fas fa-chevron-left me-2"></span> Font Awesome fontawesome.com -->Previous</button>
+                <button class="btn btn-link px-1 ms-1 disabled" type="button" title="Next" data-list-pagination="next"
+                    disabled="">Next<svg class="svg-inline--fa fa-chevron-right ms-2" aria-hidden="true"
+                        focusable="false" data-prefix="fas" data-icon="chevron-right" role="img"
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" data-fa-i2svg="">
+                        <path fill="currentColor"
+                            d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z">
+                        </path>
+                    </svg><!-- <span class="fas fa-chevron-right ms-2"></span> Font Awesome fontawesome.com --></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block js %}
+<script src="{% static 'build/js/views/ticket/testTable.js' %}"></script>
+{% endblock %}

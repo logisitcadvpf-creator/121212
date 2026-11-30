@@ -1,0 +1,10 @@
+{
+  "redis_host": "192.168.1.100",
+  "redis_port": 6379,
+  "redis_password": null,
+  "redis_db": 1,
+  "station_id": "PEDESTAL_ENTRADA_HORA",
+  "default_printer": "TERMICA",
+  "auto_cut": true,
+  "copies": 1
+}

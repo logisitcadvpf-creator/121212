@@ -1,0 +1,182 @@
+========================================================================
+INSTALACIÓN EN PC REMOTA (192.168.1.101)
+========================================================================
+
+IMPORTANTE: Estas instrucciones son para instalar los archivos en:
+C:\Users\rotte\printer\
+
+========================================================================
+PASO 1: COPIAR ARCHIVOS
+========================================================================
+
+Desde el servidor (192.168.1.100), copiar estos archivos a la PC remota:
+
+ORIGEN (servidor):
+C:\Users\Administrador\parking\IO\
+
+DESTINO (PC remota):
+C:\Users\rotte\printer\
+
+Archivos a copiar:
+✓ exa_io_guif.py                     (programa principal)
+✓ exa_io_config.json                 (configuración)
+✓ start_exa_io_loop_REMOTE.bat      (renombrar a start_exa_io_loop.bat)
+✓ restart_exa_io_REMOTE.bat         (renombrar a restart_exa_io.bat)
+✓ send_restart_command_REMOTE.py    (renombrar a send_restart_command.py)
+
+NOTA: Los archivos con sufijo _REMOTE son versiones adaptadas para la
+      estructura de directorios de la PC remota.
+
+========================================================================
+PASO 2: RENOMBRAR ARCHIVOS
+========================================================================
+
+En C:\Users\rotte\printer\:
+
+Renombrar:
+start_exa_io_loop_REMOTE.bat    →  start_exa_io_loop.bat
+restart_exa_io_REMOTE.bat       →  restart_exa_io.bat
+send_restart_command_REMOTE.py  →  send_restart_command.py
+
+========================================================================
+PASO 3: VERIFICAR CONFIGURACIÓN
+========================================================================
+
+Editar exa_io_config.json y verificar estos valores:
+
+{
+  "device_id": "PEDESTAL_IO",
+  "serial_port": "COM6",
+  "serial_baudrate": 9600,
+  "redis_host": "192.168.1.100",
+  "redis_port": 6379,
+  "redis_password": "CAMBIAR_CLAVE",
+  "redis_db": 1,
+  "relay_count": 3,
+  "autoconnect": true
+}
+
+========================================================================
+PASO 4: VERIFICAR ENTORNO VIRTUAL
+========================================================================
+
+Verificar que existe el entorno virtual:
+C:\Users\rotte\printer\env\
+
+Si no existe, crear uno nuevo:
+cd C:\Users\rotte\printer
+python -m venv env
+env\Scripts\activate
+pip install pyserial redis
+
+========================================================================
+PASO 5: ESTRUCTURA FINAL
+========================================================================
+
+La estructura debe quedar así:
+
+C:\Users\rotte\printer\
+├── env\
+│   └── Scripts\
+│       └── activate.bat
+├── exa_io_guif.py
+├── exa_io_config.json
+├── start_exa_io_loop.bat
+├── restart_exa_io.bat
+├── send_restart_command.py
+└── exa_io_debug.log (se creará automáticamente)
+
+========================================================================
+PASO 6: INICIAR EL PROGRAMA
+========================================================================
+
+1. Abrir CMD o PowerShell
+
+2. cd C:\Users\rotte\printer
+
+3. start_exa_io_loop.bat
+
+4. Dejar la ventana abierta
+
+Deberías ver:
+========================================
+EXA IO Controller - Auto Restart Mode
+========================================
+Directorio: C:\Users\rotte\printer
+
+Activando entorno virtual...
+Entorno virtual activado: env
+
+Python encontrado:
+Python 3.x.x
+
+Iniciando en 3 segundos...
+========================================
+[fecha hora] Iniciando EXA IO Controller...
+========================================
+
+✓ Configuración cargada desde: exa_io_config.json
+  Device ID: PEDESTAL_IO
+  Redis: 192.168.1.100:6379/DB1
+  Puerto Serial: COM6
+
+🖥️  Modo HEADLESS (sin interfaz gráfica)
+  Presioná Ctrl+C para detener
+
+  Autoconectando...
+✓ Thread serial_reader iniciado
+✓ Escuchando comandos en canal 'barrier:command'
+✓ Escuchando comandos de sistema en canal 'system:command'
+
+========================================================================
+PASO 7: PROBAR REINICIO REMOTO
+========================================================================
+
+Opción A - Desde la misma PC remota:
+cd C:\Users\rotte\printer
+restart_exa_io.bat
+
+Opción B - Desde Django (servidor):
+http://192.168.1.100:8000/ticket
+Clic en botón "Reiniciar Barrera"
+
+El programa debería reiniciarse automáticamente en 2 segundos.
+
+========================================================================
+TROUBLESHOOTING
+========================================================================
+
+Error: "No se encontro entorno virtual"
+→ Verificar que existe C:\Users\rotte\printer\env\
+→ Ejecutar: python -m venv env
+
+Error: "exa_io_guif.py no encontrado"
+→ Verificar que el archivo esté en C:\Users\rotte\printer\
+→ NO debe estar en C:\Users\rotte\printer\IO\
+
+Error: "Error conectando a Redis"
+→ Verificar conectividad: ping 192.168.1.100
+→ Verificar contraseña en exa_io_config.json
+
+Error: "Puerto serial no encontrado"
+→ Verificar COM6 en Administrador de Dispositivos
+→ Actualizar "serial_port" en exa_io_config.json
+
+========================================================================
+INICIO AUTOMÁTICO (OPCIONAL)
+========================================================================
+
+Para que inicie automáticamente al encender la PC:
+
+1. Win+R → taskschd.msc
+2. Crear Tarea Básica
+   Nombre: EXA IO Controller
+   Desencadenador: Al iniciar el sistema
+   Acción: Iniciar programa
+   Programa: C:\Users\rotte\printer\start_exa_io_loop.bat
+   Iniciar en: C:\Users\rotte\printer
+
+3. En Condiciones:
+   Desmarcar "Iniciar solo si está conectado a CA"
+
+========================================================================

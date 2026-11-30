@@ -1,0 +1,258 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-8">
+                    <h2 class="mb-2">Configuración del Sistema</h2>
+                    <h5 class="text-body-tertiary fw-semibold">Administra todos los aspectos del parking</h5>
+                </div>
+
+                <!-- Cards de secciones -->
+                <div class="row g-4">
+                    <!-- Puesta en marcha -->
+                    {% if perms.settings.change_parkingsettings %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_setup' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow border-primary">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-primary-subtle">
+                                            <span class="fas fa-rocket text-primary fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Puesta en marcha</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Checklist de configuración inicial</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Dejá la máquina operativa siguiendo los pasos desde el navegador
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Configuración General -->
+                    {% if perms.settings.change_parkingsettings %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_general' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-primary-subtle">
+                                            <span class="fas fa-cog text-primary fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Configuración General</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Ajustes básicos del parking</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Nombre, horarios, capacidad y preferencias generales
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Configuración del Ticket -->
+                    {% if perms.settings.change_parkingsettings %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_ticket' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-warning-subtle">
+                                            <span class="fas fa-receipt text-warning fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Ticket</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Contenido del ticket impreso</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Nombre, dirección, textos, código QR/barras y prueba de impresión
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Facturación / Fiscal -->
+                    {% if perms.settings.change_parkingsettings %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'billing.fiscal_config' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-success-subtle">
+                                            <span class="fas fa-file-invoice-dollar text-success fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Facturación</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Datos fiscales y certificados AFIP</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Razón social, CUIT, punto de venta y carga de certificado + clave AFIP
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Usuarios y Roles -->
+                    {% if perms.settings.view_all_users %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_users' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-success-subtle">
+                                            <span class="fas fa-users text-success fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Usuarios y Roles</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">{{ total_users }} usuarios activos</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Gestiona administradores y operadores del sistema
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Hardware y Periféricos -->
+                    {% if perms.settings.change_hardwaredevice %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_hardware' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-info-subtle">
+                                            <span class="fas fa-microchip text-info fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Hardware</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">{{ devices_online }}/{{ total_devices }} en línea</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Sensores, cámaras, OCR, impresoras y más
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Pedestales -->
+                    {% if perms.settings.change_pedestal %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_pedestals' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-info-subtle">
+                                            <span class="fas fa-traffic-light text-info fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Pedestales</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Cableado de barreras, impresoras y cámaras</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Configurá cada entrada/salida: device_id, impresora y cámaras (sin tocar código)
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sistema OCR -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'settings_ocr' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-primary-subtle">
+                                            <span class="fas fa-camera text-primary fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Sistema OCR</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Estado y cámaras por rol</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Asigná qué cámara del OCR cumple cada rol del parking
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Tarifas -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'tariff.index' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-warning-subtle">
+                                            <span class="fas fa-dollar-sign text-warning fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Tarifas</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">{{ total_tariffs }} tarifas configuradas</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Administra precios y tipos de vehículos
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Reportes -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{% url 'reports.index' %}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="icon-circle icon-circle-lg bg-secondary-subtle">
+                                            <span class="fas fa-chart-bar text-secondary fs-3"></span>
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">Reportes</h5>
+                                            <p class="text-body-secondary fs-9 mb-0">Informes y exportación a Excel</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-body-tertiary fs-9 mb-0">
+                                        Reportes de operación, ingresos y clientes
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{% endblock %}

@@ -1,0 +1,493 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-primary text-white">
+                    <h1 class="mb-2"><i class="uil uil-users-alt"></i> Sistema de Gestión de Usuarios</h1>
+                    <p class="mb-0 fs-5">Guía completa sobre Roles, Permisos y Administración</p>
+                </div>
+            </div>
+
+            <!-- Introducción -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="text-primary mb-3"><i class="uil uil-lightbulb-alt"></i> ¿Qué es el Sistema de Usuarios?</h3>
+                    <p class="fs-5 mb-3">
+                        El sistema de usuarios permite <strong>controlar quién puede acceder al sistema</strong> y qué
+                        acciones puede realizar cada persona según su rol asignado.
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-shield-check text-success"></i> Seguridad:</h5>
+                                    <ul>
+                                        <li>Control de acceso al sistema</li>
+                                        <li>Diferentes niveles de permisos</li>
+                                        <li>Auditoría de acciones</li>
+                                        <li>Protección de datos sensibles</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body">
+                                    <h5><i class="uil uil-layers text-primary"></i> Roles del Sistema:</h5>
+                                    <ul>
+                                        <li><strong>Administrador:</strong> Control total del sistema</li>
+                                        <li><strong>Cajero:</strong> Gestión de tickets y caja</li>
+                                        <li>Permisos personalizados por rol</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roles y Permisos -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-key-skeleton"></i> Roles y Permisos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-primary h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <strong><i class="uil uil-user-square"></i> Administrador</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Acceso completo al sistema</strong></p>
+                                    <h6>Permisos:</h6>
+                                    <ul>
+                                        <li>✅ Gestionar usuarios (crear, editar, eliminar)</li>
+                                        <li>✅ Configurar hardware y dispositivos</li>
+                                        <li>✅ Gestionar tarifas</li>
+                                        <li>✅ Abrir y cerrar jornadas laborales</li>
+                                        <li>✅ Ver reportes completos</li>
+                                        <li>✅ Modificar configuración del sistema</li>
+                                        <li>✅ Todas las funciones de cajero</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-info h-100">
+                                <div class="card-header bg-info text-white">
+                                    <strong><i class="uil uil-user"></i> Cajero</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Operaciones diarias del parking</strong></p>
+                                    <h6>Permisos:</h6>
+                                    <ul>
+                                        <li>✅ Abrir y cerrar turnos de caja</li>
+                                        <li>✅ Crear tickets de entrada</li>
+                                        <li>✅ Cerrar tickets (cobrar estacionamiento)</li>
+                                        <li>✅ Registrar movimientos de caja</li>
+                                        <li>✅ Realizar arqueos</li>
+                                        <li>✅ Ver dashboard de caja</li>
+                                        <li>❌ No puede modificar configuraciones</li>
+                                        <li>❌ No puede gestionar otros usuarios</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear Usuario -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-user-plus"></i> Cómo Crear un Usuario</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Proceso paso a paso:</h5>
+
+                    <div class="accordion" id="accordionCreateUser">
+                        <!-- Paso 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#createUser1">
+                                    <strong>Paso 1: Acceder a la sección de Usuarios</strong>
+                                </button>
+                            </h2>
+                            <div id="createUser1" class="accordion-collapse collapse show" data-bs-parent="#accordionCreateUser">
+                                <div class="accordion-body">
+                                    <p><strong>Requisitos:</strong></p>
+                                    <ul>
+                                        <li>Debes ser <strong>Administrador</strong></li>
+                                        <li>Tener permisos de gestión de usuarios</li>
+                                    </ul>
+                                    <p><strong>Dónde encontrarlo:</strong></p>
+                                    <ul>
+                                        <li>Menú → Configuración → Usuarios</li>
+                                        <li>Click en "Nuevo Usuario"</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createUser2">
+                                    <strong>Paso 2: Completar datos del usuario</strong>
+                                </button>
+                            </h2>
+                            <div id="createUser2" class="accordion-collapse collapse" data-bs-parent="#accordionCreateUser">
+                                <div class="accordion-body">
+                                    <h6>Información requerida:</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary">Datos Obligatorios:</h6>
+                                            <ul>
+                                                <li><strong>Usuario:</strong> Nombre único para login (ej: jperez)</li>
+                                                <li><strong>Contraseña:</strong> Mínimo 8 caracteres</li>
+                                                <li><strong>Email:</strong> Correo electrónico válido</li>
+                                                <li><strong>Rol:</strong> Administrador o Cajero</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-secondary">Datos Opcionales:</h6>
+                                            <ul>
+                                                <li><strong>Nombre:</strong> Nombre real de la persona</li>
+                                                <li><strong>Apellido:</strong> Apellido de la persona</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-warning mt-3">
+                                        <strong>⚠️ Importante:</strong> El nombre de usuario debe ser único. No puede haber dos usuarios con el mismo nombre.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createUser3">
+                                    <strong>Paso 3: Asignar el rol correcto</strong>
+                                </button>
+                            </h2>
+                            <div id="createUser3" class="accordion-collapse collapse" data-bs-parent="#accordionCreateUser">
+                                <div class="accordion-body">
+                                    <p><strong>Es crucial asignar el rol adecuado:</strong></p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <h6>✅ Asigna ROL "Administrador" si:</h6>
+                                                    <ul class="mb-0">
+                                                        <li>Necesita gestionar usuarios</li>
+                                                        <li>Debe configurar el sistema</li>
+                                                        <li>Requiere acceso a reportes completos</li>
+                                                        <li>Abrirá/cerrará jornadas</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <h6>✅ Asigna ROL "Cajero" si:</h6>
+                                                    <ul class="mb-0">
+                                                        <li>Solo opera la caja</li>
+                                                        <li>Crea y cobra tickets</li>
+                                                        <li>Trabaja por turnos</li>
+                                                        <li>No necesita acceso a configuración</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#createUser4">
+                                    <strong>Paso 4: Guardar y activar</strong>
+                                </button>
+                            </h2>
+                            <div id="createUser4" class="accordion-collapse collapse" data-bs-parent="#accordionCreateUser">
+                                <div class="accordion-body">
+                                    <p><strong>Al hacer clic en "Guardar":</strong></p>
+                                    <ol>
+                                        <li>El sistema valida que el usuario no exista</li>
+                                        <li>Verifica que el email sea válido</li>
+                                        <li>Crea el usuario con el rol asignado</li>
+                                        <li>El usuario queda activo inmediatamente</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        <strong>✅ Usuario creado exitosamente!</strong><br>
+                                        El usuario ya puede iniciar sesión con sus credenciales.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editar Usuario -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="uil uil-edit"></i> Editar y Modificar Usuarios</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">¿Qué puedes modificar?</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-success">✅ Datos editables:</h6>
+                            <ul>
+                                <li>Email</li>
+                                <li>Nombre y apellido</li>
+                                <li>Rol (de Cajero a Admin o viceversa)</li>
+                                <li>Contraseña (si es necesario)</li>
+                                <li>Estado (Activo/Inactivo)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-danger">❌ Datos NO editables:</h6>
+                            <ul>
+                                <li>Nombre de usuario (inmutable una vez creado)</li>
+                                <li>Historial de actividad</li>
+                                <li>Fecha de creación</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4">Cambiar contraseña:</h5>
+                    <ol>
+                        <li>Edita el usuario</li>
+                        <li>Ingresa la nueva contraseña</li>
+                        <li>Confírmala en el campo "Repetir contraseña"</li>
+                        <li>Guarda los cambios</li>
+                    </ol>
+                    <div class="alert alert-info">
+                        <strong>💡 Tip:</strong> Si dejas el campo de contraseña vacío al editar, la contraseña actual no se modificará.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desactivar/Activar -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="uil uil-ban"></i> Desactivar y Activar Usuarios</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="uil uil-times-circle text-danger"></i> Desactivar Usuario</h5>
+                            <p><strong>¿Cuándo desactivar un usuario?</strong></p>
+                            <ul>
+                                <li>Cuando un empleado ya no trabaja en el parking</li>
+                                <li>Temporalmente por licencia</li>
+                                <li>Por motivos de seguridad</li>
+                            </ul>
+                            <p><strong>¿Qué sucede al desactivar?</strong></p>
+                            <ul>
+                                <li>❌ No puede iniciar sesión</li>
+                                <li>✅ Se conserva todo su historial</li>
+                                <li>✅ Puede reactivarse cuando sea necesario</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5><i class="uil uil-check-circle text-success"></i> Activar Usuario</h5>
+                            <p><strong>¿Cuándo activar un usuario?</strong></p>
+                            <ul>
+                                <li>Cuando regresa de licencia</li>
+                                <li>Al corregir una desactivación incorrecta</li>
+                            </ul>
+                            <p><strong>¿Qué sucede al activar?</strong></p>
+                            <ul>
+                                <li>✅ Puede volver a iniciar sesión</li>
+                                <li>✅ Recupera todos sus permisos anteriores</li>
+                                <li>✅ Mantiene su historial intacto</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Importante:</strong> No se recomienda eliminar usuarios permanentemente. Es mejor desactivarlos para mantener la integridad del historial.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buenas Prácticas -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-shield-check"></i> Buenas Prácticas de Seguridad</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-lock display-4 text-warning"></i>
+                                <h5 class="mt-3">Contraseñas Seguras</h5>
+                                <ul class="text-start">
+                                    <li>Mínimo 8 caracteres</li>
+                                    <li>Combina letras, números y símbolos</li>
+                                    <li>No uses datos personales obvios</li>
+                                    <li>Cámbialas periódicamente</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-user-check display-4 text-success"></i>
+                                <h5 class="mt-3">Gestión de Roles</h5>
+                                <ul class="text-start">
+                                    <li>Asigna el rol mínimo necesario</li>
+                                    <li>Revisa permisos regularmente</li>
+                                    <li>No crees administradores innecesarios</li>
+                                    <li>Documenta cambios de roles</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-eye display-4 text-primary"></i>
+                                <h5 class="mt-3">Monitoreo</h5>
+                                <ul class="text-start">
+                                    <li>Revisa usuarios activos mensualmente</li>
+                                    <li>Desactiva cuentas no utilizadas</li>
+                                    <li>Verifica accesos sospechosos</li>
+                                    <li>Mantén actualizado el listado</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-question-circle"></i> Preguntas Frecuentes</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="accordionFAQ">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Puedo cambiar el nombre de usuario después de crearlo?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>No.</strong> El nombre de usuario es inmutable una vez creado. Esto es por razones de seguridad y trazabilidad. Si necesitas cambiar el nombre de usuario, debes desactivar el usuario actual y crear uno nuevo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Qué pasa si olvido mi contraseña?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Debes contactar a un <strong>Administrador del sistema</strong>. Ellos pueden editar tu usuario y asignarte una nueva contraseña temporal que deberás cambiar en tu próximo inicio de sesión.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Puedo tener varios administradores?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>Sí.</strong> Puedes tener múltiples administradores, pero se recomienda limitar este número por seguridad. Generalmente 2-3 administradores son suficientes para un parking.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Qué sucede con los tickets creados por un usuario desactivado?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Los tickets y toda la actividad histórica del usuario <strong>se mantienen intactos</strong>. Solo se impide que el usuario inicie sesión, pero todos sus registros anteriores permanecen en el sistema para auditoría.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    ¿Puedo cambiar el rol de un usuario que tiene un turno abierto?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Técnicamente sí, pero <strong>no es recomendable</strong>. Es mejor esperar a que el usuario cierre su turno antes de modificar su rol para evitar inconsistencias en los permisos durante la sesión activa.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces Relacionados -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="uil uil-link"></i> Documentación Relacionada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'settings_hardware_documentation' %}" class="text-decoration-none">
+                                <div class="card border-warning hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-hdd text-warning fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Gestión de Hardware</h5>
+                                        <p class="text-muted mb-0">Configuración de dispositivos y periféricos</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'cashier:documentation' %}" class="text-decoration-none">
+                                <div class="card border-success hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-money-bill text-success fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Gestión de Caja</h5>
+                                        <p class="text-muted mb-0">Jornadas, Turnos y Arqueos</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a href="{% url 'settings_users' %}" class="btn btn-lg btn-secondary">
+                    <i class="uil uil-arrow-left"></i> Volver al Listado de Usuarios
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

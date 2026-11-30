@@ -1,0 +1,186 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-2">Pedestales</h2>
+                            <h5 class="text-body-tertiary fw-semibold">Configurá el cableado de cada pedestal (barrera, impresora, cámaras)</h5>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="addPedestalBtn">
+                            <span class="fas fa-plus me-2"></span>Agregar Pedestal
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-info d-flex align-items-start" role="alert">
+                    <span class="fas fa-info-circle me-2 mt-1"></span>
+                    <div class="fs-9">
+                        Estos valores son la <strong>fuente de verdad</strong> del sistema. El
+                        <code>device_id</code> de barrera debe coincidir con el <code>exa_io_config.json</code>
+                        del pedestal físico, el <code>station_id</code> con su <code>printer_config.json</code>,
+                        y los nombres de cámara con los que reporta el OCR.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <table id="pedestalTable" class="table table-sm fs-9 mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Slug</th>
+                                    <th>Tipo</th>
+                                    <th>device_id barrera</th>
+                                    <th>Impresora</th>
+                                    <th>Cámara patente</th>
+                                    <th>Activo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="datatable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar/editar pedestal -->
+<div class="modal fade" id="pedestalModal" tabindex="-1" aria-labelledby="pedestalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pedestalModalLabel">Agregar Pedestal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="pedestalForm">
+                <div class="modal-body">
+                    <input type="hidden" id="pedestalId">
+
+                    <h6 class="text-primary mb-2">Identidad</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="pedName" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="pedName" name="name" required
+                                   placeholder="ej: Entrada 1">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedSlug" class="form-label">Slug *</label>
+                            <input type="text" class="form-control" id="pedSlug" name="slug" required
+                                   placeholder="ej: entrada-1">
+                            <div class="form-text">ID en la URL del kiosk y en toda la app. No usar espacios.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedKind" class="form-label">Tipo *</label>
+                            <select class="form-select" id="pedKind" name="kind" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="ENTRADA_MIXTA">Entrada mixta (ticket por hora + abonados)</option>
+                                <option value="SALIDA_HORA">Salida (ticket QR/barcode + abonados)</option>
+                                <option value="ENTRADA_HORA">Entrada por hora (legacy)</option>
+                                <option value="ABONADOS_BIDIR">Abonados bidireccional (legacy)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 d-flex align-items-end gap-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="pedActive" name="is_active" checked>
+                                <label class="form-check-label" for="pedActive">Activo</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="pedDefault" name="is_default">
+                                <label class="form-check-label" for="pedDefault">Por defecto (uno por tipo)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-primary mb-2">Barrera</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="pedBarrierDevice" class="form-label">device_id de barrera *</label>
+                            <input type="text" class="form-control" id="pedBarrierDevice" name="barrier_device_id" required
+                                   placeholder="ej: PEDESTAL_ENTRADA_1">
+                            <div class="form-text">⚠ Debe coincidir con <code>exa_io_config.json</code> del pedestal.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedBarrierDeviceExit" class="form-label">device_id de barrera (salida)</label>
+                            <input type="text" class="form-control" id="pedBarrierDeviceExit" name="barrier_device_id_exit"
+                                   placeholder="Solo bidireccional">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedRelay" class="form-label">Relay</label>
+                            <input type="text" class="form-control" id="pedRelay" name="barrier_relay"
+                                   placeholder="R1" value="R1">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedBarrierChannel" class="form-label">Canal Redis de barrera</label>
+                            <input type="text" class="form-control" id="pedBarrierChannel" name="barrier_command_channel"
+                                   placeholder="barrier:command" value="barrier:command">
+                            <div class="form-text">Normalmente compartido; discrimina por device_id.</div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-primary mb-2">Impresora <small class="text-body-tertiary">(solo entradas)</small></h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="pedPrinter" class="form-label">station_id de impresora</label>
+                            <input type="text" class="form-control" id="pedPrinter" name="printer_station_id"
+                                   placeholder="ej: PEDESTAL_ENTRADA_1">
+                            <div class="form-text">⚠ Debe coincidir con <code>printer_config.json</code> del pedestal.</div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-primary mb-2">Cámaras OCR</h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="pedCamPatente" class="form-label">Cámara de patente</label>
+                            <input type="text" class="form-control" id="pedCamPatente" name="camera_patente"
+                                   placeholder="ej: ocr entrada 1">
+                            <div class="form-text">Doble función: enriquece el ticket y detecta abonados. ⚠ Nombre exacto del OCR.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="pedCamCategoria" class="form-label">Cámara de categoría</label>
+                            <input type="text" class="form-control" id="pedCamCategoria" name="camera_categoria"
+                                   placeholder="ej: categoria entrada 1">
+                            <div class="form-text">Solo entradas. ⚠ Nombre exacto del OCR.</div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border mt-3 mb-0" id="pedChannelsInfo" style="display:none;">
+                        <div class="fs-9 text-body-secondary">
+                            <strong>Canales Redis derivados del slug:</strong>
+                            <ul class="mb-0 mt-1">
+                                <li><code id="chEvents">-</code></li>
+                                <li><code id="chBarrierEvent">-</code></li>
+                                <li><code id="chLatest">-</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="savePedestalBtn">
+                        <span class="fas fa-save me-2"></span>Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+  const PEDESTAL_DATATABLE_URL = "{% url 'settings_pedestals_datatable' %}"
+  const PEDESTAL_CREATE_URL = "{% url 'api_pedestal_create' %}"
+  const PEDESTAL_API_BASE = "/settings/api/pedestals/"
+</script>
+<script src="{% static 'build/js/views/settings/pedestals/index.js' %}"></script>
+{% endblock %}

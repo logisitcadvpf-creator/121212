@@ -1,0 +1,103 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row g-4 justify-content-start">
+    {% if not is_cashier %}
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'dashboard' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-chart-line text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Dashboard</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">        
+        <a href="{% url 'cashier:dashboard' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-coins text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Dashboard de Caja</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <div class="col-12 col-md-6 col-lg-3">        
+        <a href="{% url 'cashier:dashboard' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-coins text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Dashboard de Caja</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'ticket.panel' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-ticket-alt text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Tickets</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'client.index' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-user-friends text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Clientes</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'tariff.index' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-cash-register text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Tarifas</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    {% if perms.settings.change_parkingsettings or perms.settings.view_all_users or perms.settings.change_hardwaredevice %}
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'settings_index' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-cog text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Configuraciones</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    {% if perms.audit.view_auditlog %}
+    <div class="col-12 col-md-6 col-lg-3">
+        <a href="{% url 'audit_index' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-history text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Registro de Actividad</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+{% block js %}
+
+{% endblock %}

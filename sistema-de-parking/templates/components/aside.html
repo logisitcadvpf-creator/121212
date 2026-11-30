@@ -1,0 +1,814 @@
+{% load static %}
+
+<nav class="navbar navbar-vertical navbar-expand-lg">
+    <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
+        <!-- scrollbar removed-->
+        <div class="navbar-vertical-content">
+            <ul class="navbar-nav flex-column" id="navbarVerticalNav">
+                <li class="nav-item">
+                    <!-- parent pages-->
+                    <div class="nav-item-wrapper"><a class="nav-link dropdown-indicator label-1" href="#nv-home"
+                            role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="nv-home">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper"><span
+                                        class="fas fa-caret-right dropdown-indicator-icon"></span></div><span
+                                    class="nav-link-icon"><span data-feather="pie-chart"></span></span><span
+                                    class="nav-link-text fs-8">Home</span>
+                                <!-- <span class="fa-solid fa-circle text-info ms-1 new-page-indicator" style="font-size: 6px"></span> -->
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <!-- <ul class="nav collapse parent show" data-bs-parent="#navbarVerticalCollapse" id="nv-home"> -->
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="nv-home">
+                                <li class="collapsed-nav-item-title d-none">Home
+                                </li>
+                                {% if is_cashier %}
+                                    {# Si es cajero, solo mostrar Dashboard de Caja #}
+                                    <li class="nav-item"><a class="nav-link" href="{% url 'cashier:dashboard' %}">
+                                            <div class="d-flex align-items-center"><span
+                                                    class="nav-link-text fs-8">Dashboard de Caja</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    {# Si es admin, mostrar ambos dashboards #}
+                                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">
+                                            <div class="d-flex align-items-center"><span
+                                                    class="nav-link-text fs-8">Dashboard</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item"><a class="nav-link" href="{% url 'cashier:dashboard' %}">
+                                            <div class="d-flex align-items-center"><span
+                                                    class="nav-link-text fs-8">Dashboard de Caja</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    {% if user.is_staff %}
+                                    <li class="nav-item"><a class="nav-link" href="{% url 'cashier:shift_history' %}">
+                                            <div class="d-flex align-items-center"><span
+                                                    class="nav-link-text fs-8">Turnos / Cierres</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                {% endif %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'ticket.panel' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-icon"><span class="fas fa-th-list"></span></span>
+                                            <span class="nav-link-text fs-8">Panel</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <!-- <li class="nav-item"><a class="nav-link" href="dashboard/project-management.html">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text fs-8">Project
+                                                management</span>
+                                        </div>
+                                    </a>
+
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="dashboard/crm.html">
+                                        <div class="d-flex align-items-center"><span
+                                                class="nav-link-text fs-8">CRM</span>
+                                        </div>
+                                    </a>
+
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="dashboard/travel-agency.html">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text fs-8">Travel
+                                                agency</span><span
+                                                class="badge ms-2 badge badge-phoenix badge-phoenix-warning ">New</span>
+                                        </div>
+                                    </a>
+
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="apps/social/feed.html">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text fs-8">Social
+                                                feed</span>
+                                        </div>
+                                    </a>
+
+                                </li> -->
+                            </ul>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <!-- label-->
+                    <p class="navbar-vertical-label">Apps
+                    </p>
+                    <hr class="navbar-vertical-line" />
+                    <!-- parent pages-->
+                    <!-- TICKET-->
+                    <div class="nav-item-wrapper">
+                        <a class="nav-link dropdown-indicator label-1" href="#ticket" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="ticket">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper">
+                                    <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+                                </div>
+                                <span class="nav-link-icon">
+                                    <span data-feather="file-text"></span>
+                                </span>
+                                <span class="nav-link-text fs-8">
+                                    Tickets
+                                </span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="ticket">
+                                <li class="collapsed-nav-item-title d-none">
+                                    Tickets
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="{% url 'ticket.create' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Crear</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                                <!-- <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'ticket.finish' id=0 %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Cerrar</span>
+                                        </div>
+                                    </a>
+                                   
+                                </li> -->
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'ticket.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Documentación</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- parent pages-->
+                    <div class="nav-item-wrapper">
+                        <a class="nav-link dropdown-indicator label-1" href="#clients" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="clients">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper">
+                                    <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+                                </div>
+                                <span class="nav-link-icon">
+                                    <span data-feather="users"></span>
+                                </span>
+                                <span class="nav-link-text fs-8">
+                                    Clientes
+                                </span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="clients">
+                                <li class="collapsed-nav-item-title d-none">
+                                    Clientes
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.frequent' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Clientes frecuentes</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.owner' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Propietarios</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.authorized' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Autorizados</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.create' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Crear</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Documentación</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- TARIFAS -->
+                    <div class="nav-item-wrapper">
+                        <a class="nav-link dropdown-indicator label-1" href="#tariff" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="tariff">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper">
+                                    <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+                                </div>
+                                <span class="nav-link-icon">
+                                    <span data-feather="dollar-sign"></span>
+                                </span>
+                                <span class="nav-link-text fs-8">
+                                    Tarifas
+                                </span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="tariff">
+                                <li class="collapsed-nav-item-title d-none">
+                                    Tarifas
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'tariff.index' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Lista</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'discount.index' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Tarifas fijas / Descuentos</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                                {% if perms.ticket.add_tariff %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'tariff.create' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Crear</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                                {% endif %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'tariff.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Documentación</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- FIN TARIFAS -->
+
+                    <!-- FACTURACIÓN -->
+                    <div class="nav-item-wrapper">
+                        <a class="nav-link dropdown-indicator label-1" href="#billing" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="billing">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper">
+                                    <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+                                </div>
+                                <span class="nav-link-icon">
+                                    <span data-feather="file-plus"></span>
+                                </span>
+                                <span class="nav-link-text fs-8">Facturación</span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="billing">
+                                <li class="collapsed-nav-item-title d-none">Facturación</li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" id="asideBtnCrearFactura">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">
+                                                <i class="fas fa-file-invoice-dollar me-1 text-success"></i>Emitir Comprobante
+                                            </span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'billing.index' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">
+                                                <i class="fas fa-list me-1 text-info"></i>Ver Comprobantes
+                                            </span>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- FIN FACTURACIÓN -->
+
+                    <!-- AYUDA / DOCUMENTACIÓN -->
+                    <div class="nav-item-wrapper">
+                        <a class="nav-link dropdown-indicator label-1" href="#help" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="help">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper">
+                                    <span class="fas fa-caret-right dropdown-indicator-icon"></span>
+                                </div>
+                                <span class="nav-link-icon">
+                                    <span data-feather="help-circle"></span>
+                                </span>
+                                <span class="nav-link-text fs-8">
+                                    Ayuda
+                                </span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="help">
+                                <li class="collapsed-nav-item-title d-none">
+                                    Ayuda
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'ticket.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Sistema de Tickets</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'cashier:documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Gestión de Caja</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'tariff.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Sistema de Tarifas</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'client.documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Clientes Frecuentes</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'settings_users_documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Gestión de Usuarios</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'settings_hardware_documentation' %}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text fs-8">Gestión de Hardware</span>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- FIN AYUDA -->
+
+                    <!-- parent pages-->
+                    <div class="nav-item-wrapper d-none">
+                        <a class="nav-link dropdown-indicator label-1" href="#nv-e-commerce" role="button"
+                            data-bs-toggle="collapse" aria-expanded="false" aria-controls="nv-e-commerce">
+                            <div class="d-flex align-items-center">
+                                <div class="dropdown-indicator-icon-wrapper"><span
+                                        class="fas fa-caret-right dropdown-indicator-icon"></span></div><span
+                                    class="nav-link-icon"><span data-feather="shopping-cart"></span></span><span
+                                    class="nav-link-text fs-8">E commerce</span>
+                            </div>
+                        </a>
+                        <div class="parent-wrapper label-1">
+                            <ul class="nav collapse parent" data-bs-parent="#navbarVerticalCollapse" id="nv-e-commerce">
+                                <li class="collapsed-nav-item-title d-none">E commerce
+                                </li>
+                                <li class="nav-item"><a class="nav-link dropdown-indicator" href="#nv-admin"
+                                        data-bs-toggle="collapse" aria-expanded="true" aria-controls="nv-admin">
+                                        <div class="d-flex align-items-center">
+                                            <div class="dropdown-indicator-icon-wrapper"><span
+                                                    class="fas fa-caret-right dropdown-indicator-icon"></span></div>
+                                            <span class="nav-link-text fs-8">Admin</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                    <div class="parent-wrapper">
+                                        <ul class="nav collapse parent show" data-bs-parent="#e-commerce" id="nv-admin">
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/add-product.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Add product</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/products.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Products</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/customers.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Customers</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/customer-details.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Customer details</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/orders.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Orders</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/order-details.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Order details</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/admin/refund.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Refund</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item"><a class="nav-link dropdown-indicator" href="#nv-customer"
+                                        data-bs-toggle="collapse" aria-expanded="true" aria-controls="nv-customer">
+                                        <div class="d-flex align-items-center">
+                                            <div class="dropdown-indicator-icon-wrapper"><span
+                                                    class="fas fa-caret-right dropdown-indicator-icon"></span></div>
+                                            <span class="nav-link-text fs-8">Customer</span>
+                                        </div>
+                                    </a>
+                                    <!-- more inner pages-->
+                                    <div class="parent-wrapper">
+                                        <ul class="nav collapse parent show" data-bs-parent="#e-commerce"
+                                            id="nv-customer">
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/homepage.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Homepage</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/product-details.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Product details</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/products-filter.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Products filter</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/cart.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Cart</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/checkout.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Checkout</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/shipping-info.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Shipping info</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/profile.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Profile</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/favourite-stores.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Favourite stores</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/wishlist.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Wishlist</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/order-tracking.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Order tracking</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                            <li class="nav-item"><a class="nav-link"
+                                                    href="apps/e-commerce/landing/invoice.html">
+                                                    <div class="d-flex align-items-center"><span
+                                                            class="nav-link-text fs-8">Invoice</span>
+                                                    </div>
+                                                </a>
+                                                <!-- more inner pages-->
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- parent pages-->
+
+                </li>
+
+            </ul>
+
+            <!-- Control de Barrera: vive en la interfaz de ticket/panel (no en el sidebar). -->
+        </div>
+    </div>
+    <div class="navbar-vertical-footer">
+        <button
+            class="btn navbar-vertical-toggle border-0 fw-semibold w-100 white-space-nowrap d-flex align-items-center"><span
+                class="uil uil-left-arrow-to-left fs-8"></span><span class="uil uil-arrow-from-right fs-8"></span><span
+                class="navbar-vertical-footer-text ms-2">Cerrar panel</span></button>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL — EMITIR COMPROBANTE FISCAL
+════════════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="modalCrearFactura" tabindex="-1" aria-labelledby="modalCrearFacturaLabel"
+    aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <!-- Header -->
+            <div class="modal-header bg-primary bg-opacity-10 border-bottom">
+                <h5 class="modal-title text-primary" id="modalCrearFacturaLabel">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>Emitir Comprobante Fiscal
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="formCrearFactura" novalidate>
+
+                    <!-- ── 1. TIPO DE COMPROBANTE ─────────────────────── -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold fs-8 text-uppercase text-muted letter-spacing">
+                            <i class="fas fa-tag me-1"></i>Tipo de Comprobante
+                        </label>
+                        <div class="row g-2">
+                            <!-- FACTURA B 6 -->
+                            <div class="col-6">
+                                <label class="w-100 cursor-pointer">
+                                    <input type="radio" name="cbte_tipo" value="6" class="d-none" checked>
+                                    <div class="cbte-tipo-card border rounded-2 p-2 text-center border-primary bg-primary bg-opacity-10 text-primary"
+                                         data-tipo="6">
+                                        <div class="fw-bold fs-8">FACTURA B</div>
+                                        <div class="text-muted fs-10 small">Consumidor Final</div>
+                                        <div class="badge bg-secondary bg-opacity-25 text-secondary mt-1 fs-10">006</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <!-- FACTURA A 1 -->
+                            <div class="col-6">
+                                <label class="w-100 cursor-pointer">
+                                    <input type="radio" name="cbte_tipo" value="1" class="d-none">
+                                    <div class="cbte-tipo-card border rounded-2 p-2 text-center" data-tipo="1">
+                                        <div class="fw-bold fs-8">FACTURA A</div>
+                                        <div class="text-muted fs-10 small">Resp. Inscripto</div>
+                                        <div class="badge bg-secondary bg-opacity-25 text-secondary mt-1 fs-10">001</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── 2. DATOS DEL RECEPTOR (condicional) ────────── -->
+                    <div id="sectionReceptor" class="d-none mb-4">
+                        <label class="form-label fw-semibold fs-8 text-uppercase text-muted letter-spacing">
+                            <i class="fas fa-user me-1"></i>Datos del Receptor
+                        </label>
+
+                        <!-- Para FACTURA A — CUIT obligatorio -->
+                        <div id="receptorCuit" class="d-none">
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <label class="form-label fs-9 mb-1">CUIT <span class="text-danger">*</span></label>
+                                    <input type="text" id="inputCuit" class="form-control form-control-sm"
+                                           placeholder="20-00000000-0" maxlength="13" autocomplete="off">
+                                    <div class="invalid-feedback">Ingresá un CUIT válido (11 dígitos).</div>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label fs-9 mb-1">Razón Social / Nombre</label>
+                                    <input type="text" id="inputCustomerNameCuit" class="form-control form-control-sm"
+                                           placeholder="Opcional" maxlength="200">
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="chkIvaExento">
+                                    <label class="form-check-label fs-9" for="chkIvaExento">
+                                        Cliente IVA Exento
+                                        <span class="text-muted fs-10">(el importe no lleva IVA)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Para FACTURA B — identificación opcional -->
+                        <div id="receptorOptional">
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label fs-9 mb-1">Tipo doc.</label>
+                                    <select id="selectDocTipo" class="form-select form-select-sm">
+                                        <option value="96">DNI</option>
+                                        <option value="86">CUIL</option>
+                                        <option value="80">CUIT</option>
+                                        <option value="87">CDI</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fs-9 mb-1">Nro. documento</label>
+                                    <input type="text" id="inputDocNro" class="form-control form-control-sm"
+                                           placeholder="Opcional" maxlength="20" autocomplete="off">
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label fs-9 mb-1">Nombre / Razón Social</label>
+                                    <input type="text" id="inputCustomerNameOpt" class="form-control form-control-sm"
+                                           placeholder="Opcional" maxlength="200">
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="chkIvaExento">
+                                    <label class="form-check-label fs-9" for="chkIvaExento">
+                                        Cliente IVA Exento
+                                        <span class="text-muted fs-10">(el importe no lleva IVA)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── 3. VINCULAR TICKET ─────────────────────────── -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold fs-8 text-uppercase text-muted letter-spacing">
+                            <i class="fas fa-ticket-alt me-1"></i><span id="tituloVinculo">Ticket de Estacionamiento</span>
+                        </label>
+                        <div id="sectionVincularTicket">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="chkVincularTicket">
+                            <label class="form-check-label fs-9" for="chkVincularTicket">
+                                Asociar con un ticket
+                            </label>
+                        </div>
+                        <div id="sectionTicketSearch" class="d-none">
+                            <input type="text" id="ticketSearchInput" class="form-control form-control-sm"
+                                   placeholder="Patente o N° de ticket (ej: ABC123 o 000500)"
+                                   autocomplete="off">
+                            <div id="ticketResultCard" class="mt-2 d-none"></div>
+                        </div>
+                        </div>
+
+                        <div id="sectionAsociarAbono" class="mt-3">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="chkAsociarAbono">
+                                <label class="form-check-label fs-9" for="chkAsociarAbono" id="lblAsociarAbono">
+                                    Asociar con renovación de abono
+                                </label>
+                            </div>
+                            <div id="sectionAbono" class="d-none">
+                                <input type="text" id="abonoSearchInput" class="form-control form-control-sm"
+                                       placeholder="Nombre, patente, CUIT o razón social del abonado"
+                                       autocomplete="off">
+                                <div id="abonoResultados" class="list-group mt-1"></div>
+                                <div id="abonoElegido" class="alert alert-success py-2 mt-2 mb-2 d-none"></div>
+                                <div class="form-check form-switch mt-2" id="wrapExtenderAbono">
+                                    <input class="form-check-input" type="checkbox" id="chkExtenderAbono">
+                                    <label class="form-check-label fs-9" for="chkExtenderAbono">
+                                        Extender el vencimiento del abono
+                                    </label>
+                                </div>
+                                <div id="sectionExtender" class="d-none mt-1">
+                                    <label class="form-label fs-9 mb-1" for="inputExtenderHasta">Hasta</label>
+                                    <input type="date" id="inputExtenderHasta" class="form-control form-control-sm">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- ── 4. ÍTEMS ───────────────────────────────────── -->
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <label class="form-label fw-semibold fs-8 text-uppercase text-muted letter-spacing mb-0">
+                                <i class="fas fa-list me-1"></i>Ítems
+                            </label>
+                            <button type="button" id="btnAddItem"
+                                    class="btn btn-sm btn-outline-secondary py-0 px-2 fs-9">
+                                <i class="fas fa-plus me-1"></i>Agregar
+                            </button>
+                        </div>
+                        <div id="itemsList"></div>
+                    </div>
+
+                    <!-- ── 5. TOTAL Y PAGO ────────────────────────────── -->
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-5">
+                            <label class="form-label fs-9 mb-1 fw-semibold">Total $</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text fw-bold">$</span>
+                                <input type="text" inputmode="decimal" id="facturaTotal" class="form-control fw-bold"
+                                       placeholder="0,00">
+                            </div>
+                            <small class="text-muted fs-10">Se calcula automáticamente de los ítems</small>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fs-9 mb-1 fw-semibold">Método de Pago</label>
+                            <select id="facturaPaymentMethod" class="form-select form-select-sm">
+                                <option value="EFECTIVO">💵 Efectivo</option>
+                                <option value="TARJETA">💳 Tarjeta de Crédito</option>
+                                <option value="DEBITO">💳 Débito</option>
+                                <option value="MERCADOPAGO">📱 MercadoPago</option>
+                                <option value="OTRO">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </form><!-- /formCrearFactura -->
+            </div><!-- /modal-body -->
+
+            <!-- Footer -->
+            <div class="modal-footer border-top bg-light">
+                <div class="form-check me-auto">
+                    <input class="form-check-input" type="checkbox" id="chkSkipPrint">
+                    <label class="form-check-label fs-9 text-muted" for="chkSkipPrint">
+                        Sin impresión
+                    </label>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" id="btnEmitirFactura" class="btn btn-primary btn-sm">
+                    <i class="fas fa-paper-plane me-1"></i>Emitir Comprobante
+                </button>
+            </div>
+
+        </div><!-- /modal-content -->
+    </div><!-- /modal-dialog -->
+</div><!-- /modal -->
+
+

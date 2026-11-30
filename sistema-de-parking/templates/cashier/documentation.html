@@ -1,0 +1,745 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-primary text-white">
+                    <h1 class="mb-2"><i class="uil uil-money-bill"></i> Sistema de Gestión de Caja</h1>
+                    <p class="mb-0 fs-5">Guía completa sobre Jornadas, Turnos y Arqueos</p>
+                </div>
+            </div>
+
+            <!-- Introducción -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="text-primary mb-3"><i class="uil uil-lightbulb-alt"></i> Lo Básico</h3>
+                    <p class="fs-5 mb-3">
+                        El sistema de caja del parking funciona con <strong>tres conceptos principales</strong> que trabajan juntos:
+                    </p>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="uil uil-calendar-alt display-4 text-primary"></i>
+                                    <h5 class="mt-3">1. Jornada</h5>
+                                    <p class="mb-0">Día laboral completo del parking (24 horas)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="uil uil-clock display-4 text-success"></i>
+                                    <h5 class="mt-3">2. Turno</h5>
+                                    <p class="mb-0">Período de trabajo de un cajero específico</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="uil uil-receipt display-4 text-warning"></i>
+                                    <h5 class="mt-3">3. Arqueo</h5>
+                                    <p class="mb-0">Conteo físico del dinero en caja</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jerarquía y Relaciones -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="uil uil-sitemap"></i> Jerarquía del Sistema</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5 mb-3">Así se relacionan entre sí:</p>
+                    <div class="alert alert-info">
+                        <div class="text-center">
+                            <h5>🏢 JORNADA (Día Laboral)</h5>
+                            <p class="mb-2">Una jornada contiene múltiples turnos</p>
+                            <div class="ms-4">
+                                <h6>👤 TURNO (Cajero 1 - Mañana)</h6>
+                                <p class="mb-2 ms-3">→ Arqueo de Apertura</p>
+                                <p class="mb-2 ms-3">→ Tickets procesados</p>
+                                <p class="mb-3 ms-3">→ Arqueo de Cierre</p>
+
+                                <h6>👤 TURNO (Cajero 2 - Tarde)</h6>
+                                <p class="mb-2 ms-3">→ Arqueo de Apertura</p>
+                                <p class="mb-2 ms-3">→ Tickets procesados</p>
+                                <p class="mb-3 ms-3">→ Arqueo de Cierre</p>
+
+                                <h6>👤 TURNO (Cajero 3 - Noche)</h6>
+                                <p class="mb-2 ms-3">→ Arqueo de Apertura</p>
+                                <p class="mb-2 ms-3">→ Tickets procesados</p>
+                                <p class="mb-0 ms-3">→ Arqueo de Cierre</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conceptos Detallados -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-book-open"></i> Conceptos Detallados</h3>
+                </div>
+                <div class="card-body">
+
+                    <!-- Jornada -->
+                    <div class="mb-4">
+                        <h4 class="text-primary"><i class="uil uil-calendar-alt"></i> Jornada (WorkDay)</h4>
+                        <p class="fs-5">Es el <strong>día laboral completo</strong> del estacionamiento.</p>
+
+                        <h6 class="mt-3">Características:</h6>
+                        <ul>
+                            <li>Solo puede haber <strong>una jornada abierta</strong> a la vez</li>
+                            <li>La abre un <strong>administrador o supervisor</strong> al inicio del día</li>
+                            <li>Contiene todos los turnos del día</li>
+                            <li>Se registra el <strong>efectivo inicial</strong> del día</li>
+                            <li>Al cerrarla se consolida toda la recaudación del día</li>
+                        </ul>
+
+                        <div class="alert alert-warning">
+                            <strong>Importante:</strong> Los cajeros NO pueden abrir jornadas. Solo pueden abrir turnos dentro de una jornada ya abierta.
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Turno -->
+                    <div class="mb-4">
+                        <h4 class="text-success"><i class="uil uil-clock"></i> Turno (Shift)</h4>
+                        <p class="fs-5">Es el <strong>período de trabajo</strong> de un cajero específico dentro de una jornada.</p>
+
+                        <h6 class="mt-3">Características:</h6>
+                        <ul>
+                            <li>Cada cajero <strong>abre su propio turno</strong> al comenzar a trabajar</li>
+                            <li>Solo puede tener <strong>un turno abierto</strong> a la vez</li>
+                            <li>Debe pertenecer a una <strong>jornada activa</strong></li>
+                            <li>Registra el <strong>efectivo inicial</strong> del cajero</li>
+                            <li>Todos los tickets se asocian al turno activo del cajero</li>
+                        </ul>
+
+                        <h6 class="mt-3">Tipos de Turno:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th>Horario Típico</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-info">Mañana</span></td>
+                                        <td>Turno de la mañana</td>
+                                        <td>08:00 - 14:00</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-warning">Tarde</span></td>
+                                        <td>Turno de la tarde</td>
+                                        <td>14:00 - 20:00</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-dark">Noche</span></td>
+                                        <td>Turno de la noche</td>
+                                        <td>20:00 - 02:00</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary">Completo</span></td>
+                                        <td>Turno completo (todo el día)</td>
+                                        <td>Variable</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Arqueo -->
+                    <div class="mb-4">
+                        <h4 class="text-warning"><i class="uil uil-receipt"></i> Arqueo (Cash Count)</h4>
+                        <p class="fs-5">Es el <strong>conteo físico del dinero</strong> que hay en la caja.</p>
+
+                        <h6 class="mt-3">Tipos de Arqueo:</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <strong>Apertura</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Se hace al <strong>abrir un turno</strong></p>
+                                        <ul class="mb-0">
+                                            <li>Cuenta el dinero inicial</li>
+                                            <li>Obligatorio para abrir turno</li>
+                                            <li>Establece el punto de partida</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <strong>Cierre</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Se hace al <strong>cerrar un turno</strong></p>
+                                        <ul class="mb-0">
+                                            <li>Cuenta todo el efectivo final</li>
+                                            <li>Compara con lo esperado</li>
+                                            <li>Detecta faltantes o sobrantes</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info text-white">
+                                        <strong>Intermedio</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Durante el turno</strong></p>
+                                        <ul class="mb-0">
+                                            <li>Opcional</li>
+                                            <li>Control adicional</li>
+                                            <li>Útil en turnos largos</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="mt-3">¿Qué se cuenta en un arqueo?</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Billetes:</h6>
+                                <ul>
+                                    <li>$1000</li>
+                                    <li>$500</li>
+                                    <li>$200</li>
+                                    <li>$100</li>
+                                    <li>$50</li>
+                                    <li>$20</li>
+                                    <li>$10</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Monedas:</h6>
+                                <p>Monto total en monedas</p>
+                                <div class="alert alert-info mt-3">
+                                    <strong>El sistema calcula automáticamente:</strong>
+                                    <ul class="mb-0">
+                                        <li>Total contado</li>
+                                        <li>Total esperado</li>
+                                        <li>Diferencia (faltante/sobrante)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Flujo de Trabajo -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="uil uil-process"></i> Flujo de Trabajo Completo</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Proceso paso a paso:</h5>
+
+                    <div class="accordion" id="accordionWorkflow">
+
+                        <!-- Paso 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#workflow1">
+                                    <strong>Paso 1: Supervisor abre la Jornada</strong>
+                                </button>
+                            </h2>
+                            <div id="workflow1" class="accordion-collapse collapse show" data-bs-parent="#accordionWorkflow">
+                                <div class="accordion-body">
+                                    <p><strong>Quién:</strong> Administrador o Supervisor</p>
+                                    <p><strong>Cuándo:</strong> Al inicio del día laboral (ej: 8:00 AM)</p>
+                                    <p><strong>Qué hacer:</strong></p>
+                                    <ol>
+                                        <li>Ir al panel de administración</li>
+                                        <li>Abrir nueva jornada</li>
+                                        <li>Registrar efectivo inicial del día</li>
+                                        <li>Guardar</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        ✅ Ahora los cajeros pueden abrir sus turnos
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#workflow2">
+                                    <strong>Paso 2: Cajero abre su Turno</strong>
+                                </button>
+                            </h2>
+                            <div id="workflow2" class="accordion-collapse collapse" data-bs-parent="#accordionWorkflow">
+                                <div class="accordion-body">
+                                    <p><strong>Quién:</strong> Cajero</p>
+                                    <p><strong>Cuándo:</strong> Al llegar a su puesto de trabajo</p>
+                                    <p><strong>Qué hacer:</strong></p>
+                                    <ol>
+                                        <li>Ir a "Dashboard de Caja"</li>
+                                        <li>Click en "Abrir Turno"</li>
+                                        <li>Seleccionar tipo de turno (Mañana/Tarde/Noche/Completo)</li>
+                                        <li>Realizar <strong>arqueo de apertura</strong></li>
+                                        <li>Guardar</li>
+                                    </ol>
+                                    <div class="alert alert-warning">
+                                        ⚠️ Si no hay jornada abierta, no podrás abrir turno
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#workflow3">
+                                    <strong>Paso 3: Cajero trabaja durante el turno</strong>
+                                </button>
+                            </h2>
+                            <div id="workflow3" class="accordion-collapse collapse" data-bs-parent="#accordionWorkflow">
+                                <div class="accordion-body">
+                                    <p><strong>Durante el turno el cajero puede:</strong></p>
+                                    <ul>
+                                        <li>✅ Cerrar tickets (cobrar estacionamiento) — su tarea principal</li>
+                                        <li>✅ Crear tickets de entrada manualmente (respaldo o parkings sin pedestal)</li>
+                                        <li>✅ Registrar movimientos de caja (ingresos/egresos)</li>
+                                        <li>✅ Realizar arqueos intermedios (opcional)</li>
+                                    </ul>
+                                    <div class="alert alert-info">
+                                        💡 Los tickets creados <strong>manualmente</strong> quedan ligados al turno del cajero
+                                        desde que se crean. Los generados por el <strong>pedestal</strong> nacen
+                                        <strong>sin turno</strong> y se asocian al turno del cajero recién cuando éste los
+                                        <strong>cobra</strong> a la salida.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 4 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#workflow4">
+                                    <strong>Paso 4: Cajero cierra su Turno</strong>
+                                </button>
+                            </h2>
+                            <div id="workflow4" class="accordion-collapse collapse" data-bs-parent="#accordionWorkflow">
+                                <div class="accordion-body">
+                                    <p><strong>Quién:</strong> Cajero</p>
+                                    <p><strong>Cuándo:</strong> Al terminar su jornada laboral</p>
+                                    <p><strong>Qué hacer:</strong></p>
+                                    <ol>
+                                        <li>Ir a "Cerrar Turno"</li>
+                                        <li>Realizar <strong>arqueo de cierre</strong></li>
+                                        <li>Revisar el resumen del turno</li>
+                                        <li>Verificar que no haya diferencias significativas</li>
+                                        <li>Confirmar cierre</li>
+                                    </ol>
+                                    <div class="alert alert-success">
+                                        ✅ El sistema calcula automáticamente:
+                                        <ul class="mb-0">
+                                            <li>Total recaudado</li>
+                                            <li>Efectivo esperado</li>
+                                            <li>Diferencia con lo contado</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 5 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#workflow5">
+                                    <strong>Paso 5: Supervisor cierra la Jornada</strong>
+                                </button>
+                            </h2>
+                            <div id="workflow5" class="accordion-collapse collapse" data-bs-parent="#accordionWorkflow">
+                                <div class="accordion-body">
+                                    <p><strong>Quién:</strong> Administrador o Supervisor</p>
+                                    <p><strong>Cuándo:</strong> Al final del día, cuando todos los turnos están cerrados</p>
+                                    <p><strong>Qué hacer:</strong></p>
+                                    <ol>
+                                        <li>Verificar que todos los turnos estén cerrados</li>
+                                        <li>Revisar el resumen de la jornada</li>
+                                        <li>Confirmar cierre de jornada</li>
+                                    </ol>
+                                    <div class="alert alert-warning">
+                                        ⚠️ No se puede cerrar una jornada si hay turnos abiertos
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movimientos de Caja -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-exchange"></i> Movimientos de Caja</h3>
+                </div>
+                <div class="card-body">
+                    <p class="fs-5">Son registros de <strong>dinero que entra o sale</strong> de la caja, además de los pagos de tickets.</p>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-success h-100">
+                                <div class="card-header bg-success text-white">
+                                    <strong><i class="uil uil-arrow-down"></i> Ingresos / Depósitos</strong>
+                                </div>
+                                <div class="card-body">
+                                    <h6>Ingreso:</h6>
+                                    <p>Dinero que entra a la caja por conceptos adicionales</p>
+                                    <p class="mb-2"><strong>Ejemplos:</strong></p>
+                                    <ul>
+                                        <li>Venta de productos</li>
+                                        <li>Servicios adicionales</li>
+                                        <li>Otros ingresos</li>
+                                    </ul>
+                                    <hr>
+                                    <h6>Depósito:</h6>
+                                    <p>Dinero que se agrega a la caja</p>
+                                    <p class="mb-0"><strong>Ejemplo:</strong> Cambio adicional para la caja</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-danger h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <strong><i class="uil uil-arrow-up"></i> Egresos / Retiros</strong>
+                                </div>
+                                <div class="card-body">
+                                    <h6>Egreso:</h6>
+                                    <p>Dinero que sale de la caja por gastos</p>
+                                    <p class="mb-2"><strong>Ejemplos:</strong></p>
+                                    <ul>
+                                        <li>Compra de insumos</li>
+                                        <li>Pago a proveedores</li>
+                                        <li>Gastos menores</li>
+                                    </ul>
+                                    <hr>
+                                    <h6>Retiro:</h6>
+                                    <p>Dinero que se retira de la caja</p>
+                                    <p class="mb-0"><strong>Ejemplo:</strong> Envío a tesorería central</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <strong>Importante:</strong> Todos los movimientos se registran en el turno activo y afectan el cálculo del efectivo esperado en el arqueo de cierre.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejemplos Prácticos -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0 text-white"><i class="uil uil-file-check-alt"></i> Ejemplo Práctico: Un Día Completo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="alert alert-primary">
+                            <strong>08:00 AM - Supervisor abre la Jornada</strong>
+                            <p class="mb-0">Efectivo inicial: $50,000</p>
+                        </div>
+
+                        <div class="alert alert-success ms-4">
+                            <strong>08:30 AM - María (Cajera) abre Turno Mañana</strong>
+                            <p>Arqueo de apertura: $50,000</p>
+                            <p class="mb-0">Trabaja hasta las 14:00</p>
+                        </div>
+
+                        <div class="alert alert-info ms-5">
+                            <strong>Durante la mañana:</strong>
+                            <ul class="mb-0">
+                                <li>Procesa 25 tickets → Recauda $87,500</li>
+                                <li>Egreso: Compra papel para tickets → -$5,000</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-success ms-4">
+                            <strong>14:00 PM - María cierra su turno</strong>
+                            <p>Arqueo de cierre:</p>
+                            <ul>
+                                <li>Efectivo inicial: $50,000</li>
+                                <li>+ Recaudado: $87,500</li>
+                                <li>- Egresos: $5,000</li>
+                                <li><strong>= Esperado: $132,500</strong></li>
+                                <li>Contado físicamente: $132,500</li>
+                                <li>✅ Diferencia: $0</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-warning ms-4">
+                            <strong>14:30 PM - Juan (Cajero) abre Turno Tarde</strong>
+                            <p>Arqueo de apertura: $132,500 (lo que dejó María)</p>
+                            <p class="mb-0">Trabaja hasta las 20:00</p>
+                        </div>
+
+                        <div class="alert alert-info ms-5">
+                            <strong>Durante la tarde:</strong>
+                            <ul class="mb-0">
+                                <li>Procesa 30 tickets → Recauda $105,000</li>
+                                <li>Retiro: Envía a tesorería → -$100,000</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-warning ms-4">
+                            <strong>20:00 PM - Juan cierra su turno</strong>
+                            <p>Arqueo de cierre:</p>
+                            <ul>
+                                <li>Efectivo inicial: $132,500</li>
+                                <li>+ Recaudado: $105,000</li>
+                                <li>- Retiros: $100,000</li>
+                                <li><strong>= Esperado: $137,500</strong></li>
+                                <li>Contado físicamente: $137,000</li>
+                                <li>⚠️ Diferencia: -$500 (faltante)</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-primary">
+                            <strong>23:00 PM - Supervisor cierra la Jornada</strong>
+                            <p><strong>Resumen del día:</strong></p>
+                            <ul class="mb-0">
+                                <li>Total tickets procesados: 55</li>
+                                <li>Total recaudado: $192,500</li>
+                                <li>Turnos: 2 (Mañana y Tarde)</li>
+                                <li>Diferencia global: -$500</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="uil uil-question-circle"></i> Preguntas Frecuentes</h3>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="accordionFAQ">
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    ¿Puedo abrir un turno si no hay jornada abierta?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>No.</strong> Primero debe existir una jornada abierta. Si intentas abrir un turno y no hay jornada, contacta al supervisor para que abra la jornada del día.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    ¿Qué hago si hay una diferencia en el arqueo de cierre?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <p>Si hay diferencia entre el efectivo esperado y el contado:</p>
+                                    <ol>
+                                        <li><strong>Vuelve a contar</strong> el dinero para verificar</li>
+                                        <li>Si persiste, <strong>anótalo en las observaciones</strong> del arqueo</li>
+                                        <li><strong>Notifica al supervisor</strong> inmediatamente</li>
+                                        <li>El sistema registra automáticamente la diferencia</li>
+                                    </ol>
+                                    <p class="mb-0">Las diferencias pequeñas (ej: $100-500) pueden deberse a errores de cambio. Diferencias grandes requieren investigación.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ¿Puedo tener dos turnos abiertos al mismo tiempo?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <strong>No.</strong> Cada cajero solo puede tener un turno abierto a la vez. Debes cerrar tu turno actual antes de poder abrir uno nuevo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    ¿Para qué sirven los arqueos intermedios?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Los arqueos intermedios son <strong>opcionales</strong> y sirven para:
+                                    <ul>
+                                        <li>Control adicional durante turnos largos</li>
+                                        <li>Verificar que no haya diferencias importantes antes del cierre</li>
+                                        <li>Detectar errores temprano</li>
+                                        <li>Mayor seguridad en días de alta actividad</li>
+                                    </ul>
+                                    <p class="mb-0">No son obligatorios, pero son una buena práctica.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    ¿Cómo registro un gasto o ingreso adicional?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    <p>Durante tu turno, ve a "Movimientos de Caja" y:</p>
+                                    <ol>
+                                        <li>Selecciona el tipo: Ingreso, Egreso, Depósito o Retiro</li>
+                                        <li>Ingresa el monto</li>
+                                        <li>Describe el concepto (ej: "Compra de papel")</li>
+                                        <li>Agrega notas adicionales si es necesario</li>
+                                        <li>Guardar</li>
+                                    </ol>
+                                    <p class="mb-0">El sistema ajustará automáticamente el efectivo esperado en tu arqueo de cierre.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                    ¿Qué pasa si cierro mal un arqueo?
+                                </button>
+                            </h2>
+                            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+                                <div class="accordion-body">
+                                    Una vez cerrado un turno con su arqueo, <strong>no se puede modificar</strong>. Por eso es importante:
+                                    <ul>
+                                        <li>Contar bien el dinero</li>
+                                        <li>Verificar dos veces antes de confirmar</li>
+                                        <li>Revisar el resumen antes de cerrar</li>
+                                    </ul>
+                                    <p class="mb-0">Si necesitas corregir algo, contacta al supervisor inmediatamente.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consejos -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="uil uil-lightbulb"></i> Consejos y Buenas Prácticas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-check-circle display-4 text-success"></i>
+                                <h5 class="mt-3">Al Abrir Turno</h5>
+                                <ul class="text-start">
+                                    <li>Cuenta bien el efectivo inicial</li>
+                                    <li>Verifica que la caja esté organizada</li>
+                                    <li>Asegúrate de tener cambio suficiente</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-receipt display-4 text-primary"></i>
+                                <h5 class="mt-3">Durante el Turno</h5>
+                                <ul class="text-start">
+                                    <li>Mantén el dinero organizado</li>
+                                    <li>Registra los movimientos inmediatamente</li>
+                                    <li>Verifica bien el cambio al cobrar</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="uil uil-times-circle display-4 text-warning"></i>
+                                <h5 class="mt-3">Al Cerrar Turno</h5>
+                                <ul class="text-start">
+                                    <li>Tómate tu tiempo para contar</li>
+                                    <li>Cuenta dos veces antes de confirmar</li>
+                                    <li>Revisa que no queden tickets pendientes</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces Relacionados -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="uil uil-link"></i> Documentación Relacionada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'ticket.documentation' %}" class="text-decoration-none">
+                                <div class="card border-info hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-ticket text-info fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tickets</h5>
+                                        <p class="text-muted mb-0">Cómo crear, cerrar y gestionar tickets</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'tariff.documentation' %}" class="text-decoration-none">
+                                <div class="card border-primary hover-shadow h-100">
+                                    <div class="card-body text-center">
+                                        <i class="uil uil-calculator-alt text-primary fs-1 mb-2"></i>
+                                        <h5 class="mb-2">Sistema de Tarifas</h5>
+                                        <p class="text-muted mb-0">Aprende cómo se calculan los precios de estacionamiento</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Volver -->
+            <div class="text-center mb-4">
+                <a href="{% url 'cashier:dashboard' %}" class="btn btn-lg btn-secondary">
+                    <i class="uil uil-arrow-left"></i> Volver al Dashboard de Caja
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

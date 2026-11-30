@@ -1,0 +1,129 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<div class="d-flex flex-start content-min-h flex-column gap-10">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2>Detalle de Tarifa</h2>
+            {% if perms.ticket.change_tariff %}
+            <a href="{% url 'tariff.edit' id=tariff.id %}" class="btn btn-warning btn-sm">
+                <i class="uil uil-edit"></i> Editar
+            </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <h4 class="text-muted mb-3">Tipo de Vehículo</h4>
+                    <h3 class="fw-bold">{{ tariff.vehicle_type.label }}</h3>
+                    <small class="text-muted">Código: {{ tariff.vehicle_type.code }}</small>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h5 class="mb-3">Tarifas Configuradas</h5>
+                </div>
+
+                <div class="col-12 col-md-4 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <small class="text-muted d-block mb-2">Primera Hora</small>
+                            <h3 class="text-primary mb-0">${{ tariff.first_hour_rate|floatformat:2 }}</h3>
+                            <small class="text-muted">0 - 60 minutos</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <small class="text-muted d-block mb-2">Fracción 5 Minutos</small>
+                            <h3 class="text-success mb-0">${{ tariff.fraction_5min_rate|floatformat:2 }}</h3>
+                            <small class="text-muted">Después de 1ra hora</small>
+                        </div>
+                    </div>
+                </div>
+
+                {% if tariff.half_day_enabled and tariff.half_day_rate is not None %}
+                <div class="col-12 col-md-4 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <small class="text-muted d-block mb-2">Media Estadía (12hs)</small>
+                            <h3 class="text-info mb-0">${{ tariff.half_day_rate|floatformat:2 }}</h3>
+                            <small class="text-muted">Desde {{ tariff.half_day_from_h }}h {{ tariff.half_day_from_m }}min</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="col-12 col-md-4 mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <small class="text-muted d-block mb-2">Estadía Completa (24hs)</small>
+                            <h3 class="text-warning mb-0">${{ tariff.daily_rate|floatformat:2 }}</h3>
+                            <small class="text-muted">Desde {{ tariff.full_day_from_h }}h {{ tariff.full_day_from_m }}min</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h5 class="mb-3">Ejemplos de Cálculo</h5>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tiempo</th>
+                                <th>Cálculo</th>
+                                <th class="text-end px-1">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="px-1">30 minutos</td>
+                                <td>Primera hora</td>
+                                <td class="text-end fw-bold px-1">${{ tariff.first_hour_rate|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="px-1">1h 30min (90 min)</td>
+                                <td>1ra hora + 6 fracciones</td>
+                                <td class="text-end fw-bold px-1">${{ tariff.first_hour_rate|add:tariff.fraction_5min_rate|add:tariff.fraction_5min_rate|add:tariff.fraction_5min_rate|add:tariff.fraction_5min_rate|add:tariff.fraction_5min_rate|add:tariff.fraction_5min_rate|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="px-1">5 horas</td>
+                                <td>Tarifa diaria</td>
+                                <td class="text-end fw-bold px-1 ">${{ tariff.daily_rate|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted small mt-2">
+                        <i class="uil uil-info-circle"></i>
+                        El motor tarifario calcula automáticamente según el tiempo de permanencia.
+                        <a href="{% url 'tariff.documentation' %}" class="btn btn-sm btn-outline-primary ms-2">
+                            <i class="uil uil-book-open"></i> Ver Guía Completa
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{% url 'tariff.index' %}" class="btn btn-secondary fs-8">
+                <i class="uil uil-arrow-left"></i> Volver
+            </a>
+            {% if perms.ticket.change_tariff %}
+            <a href="{% url 'tariff.edit' id=tariff.id %}" class="btn btn-warning fs-8">
+                <i class="uil uil-edit"></i> Editar Tarifa
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

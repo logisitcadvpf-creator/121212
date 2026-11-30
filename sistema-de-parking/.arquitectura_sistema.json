@@ -1,0 +1,82 @@
+{
+  "arquitectura_sistema": {
+    "descripcion": "Sistema de Parking - Arquitectura de 3 capas",
+    "maquinas": {
+      "desarrollo": {
+        "nombre": "Máquina de Desarrollo",
+        "ubicacion": "M:\\PROYECTOS\\LEAN\\parking",
+        "proposito": "Escribir y modificar código fuente",
+        "que_NO_hacer": [
+          "NO ejecutar el servidor Django en producción",
+          "NO ejecutar printer_client.py aquí",
+          "NO instalar dependencias de producción"
+        ],
+        "que_SI_hacer": [
+          "Escribir código",
+          "Hacer commits a git",
+          "Compilar JavaScript (npm run build)",
+          "Crear migraciones",
+          "Preparar archivos para deployment"
+        ]
+      },
+      "servidor": {
+        "nombre": "Servidor de Producción",
+        "proposito": "Ejecutar Django + Redis + Base de datos",
+        "componentes": [
+          "Django application server",
+          "Redis (cola de impresión y OCR)",
+          "Base de datos",
+          "Archivos estáticos"
+        ],
+        "que_hace": [
+          "Procesa solicitudes web",
+          "Gestiona tickets y pagos",
+          "Publica trabajos de impresión en Redis",
+          "Gestiona OCR de patentes"
+        ]
+      },
+      "clientes": {
+        "nombre": "PCs de Cajeros",
+        "proposito": "Ejecutar cliente de impresión local",
+        "componentes": [
+          "printer_client.py",
+          "printer_config.json",
+          "Impresora térmica conectada localmente"
+        ],
+        "que_hace": [
+          "Escucha comandos de impresión vía Redis",
+          "Imprime tickets en impresora local",
+          "Reporta estado al servidor"
+        ],
+        "dependencias_requeridas": [
+          "Python 3.x",
+          "redis (pip install redis)",
+          "pywin32 (pip install pywin32) - Windows solamente"
+        ],
+        "archivos_necesarios": [
+          "printer_client.py",
+          "printer_config.json",
+          "run_printer_client.bat",
+          "instalar_cliente_impresion.bat"
+        ]
+      }
+    },
+    "flujo_impresion": {
+      "paso_1": "Usuario crea ticket en navegador (se conecta al Servidor)",
+      "paso_2": "Django genera datos de impresión (ESC/POS o PDF)",
+      "paso_3": "Django publica trabajo en Redis (canal: printer:print:request)",
+      "paso_4": "printer_client.py (en PC Cajero) escucha Redis",
+      "paso_5": "printer_client.py imprime en impresora local",
+      "paso_6": "printer_client.py confirma impresión vía Redis"
+    },
+    "notas_importantes": [
+      "NUNCA ejecutar printer_client.py en la máquina de desarrollo",
+      "NUNCA instalar dependencias del cliente en desarrollo",
+      "El código se escribe en DESARROLLO y se despliega en SERVIDOR",
+      "printer_client.py se COPIA a cada PC de cajero",
+      "Cada cajero tiene su propia impresora local"
+    ]
+  },
+  "ultima_actualizacion": "2025-01-14",
+  "version": "1.0"
+}

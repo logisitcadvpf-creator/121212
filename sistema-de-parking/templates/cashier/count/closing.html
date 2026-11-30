@@ -1,0 +1,341 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12 col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0 text-dark">
+                    <span class="fas fa-money-check-alt me-2"></span>
+                    Arqueo de Cierre
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <span class="fas fa-exclamation-circle me-2"></span>
+                    <strong>Error:</strong> {{ error }}
+                </div>
+                <div class="text-center">
+                    <a href="{% url 'cashier:dashboard' %}" class="btn btn-primary">
+                        <span class="fas fa-arrow-left me-2"></span>
+                        Volver al Dashboard
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-4">
+                    <span class="fas fa-info-circle me-2"></span>
+                    <strong>Instrucciones:</strong> Cuenta todo el efectivo en caja y registra las cantidades.
+                    El sistema comparará con el monto esperado y calculará la diferencia.
+                </div>
+
+                <!-- Resumen por Método de Pago -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <span class="fas fa-chart-pie me-2"></span>
+                            Resumen por Método de Pago
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if payment_methods_totals %}
+                        <div class="row">
+                            {% for method, total in payment_methods_totals.items %}
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex justify-content-between align-items-center p-2 border rounded">
+                                    <span class="fw-semibold">{{ method }}:</span>
+                                    <span class="badge bg-primary fs-6">${{ total|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <!-- Total del resumen por método de pago -->
+                        <div class="card bg-dark text-white border-0 mt-2">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold fs-6">
+                                        <span class="fas fa-calculator me-2"></span>
+                                        Total Recaudado (todos los métodos):
+                                    </span>
+                                    <span class="badge bg-warning text-dark fs-5">${{ payment_methods_total|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            <span class="fas fa-info-circle me-1"></span>
+                            Incluye tickets, renovaciones de abonados y facturas sin ticket (netas de notas de crédito).
+                        </small>
+                        {% else %}
+                        <p class="text-muted mb-0">No hay cobros registrados en este turno aún.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Facturas / Notas de Crédito sin ticket -->
+                {% if billing_docs %}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0 text-white">
+                            <span class="fas fa-file-invoice-dollar me-2"></span>
+                            Facturas / Notas de Crédito sin ticket ({{ billing_docs.count }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Comprobante</th>
+                                        <th>Cliente</th>
+                                        <th>Método</th>
+                                        <th class="text-end">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in billing_docs %}
+                                    <tr>
+                                        <td>{{ doc.cbte_tipo_label }} {{ doc.pv|stringformat:"05d" }}-{{ doc.number|stringformat:"08d" }}</td>
+                                        <td>{{ doc.customer_name|default:"-" }}</td>
+                                        <td>{{ doc.get_payment_method_display }}</td>
+                                        <td class="text-end">
+                                            {% if doc.cbte_tipo == 3 or doc.cbte_tipo == 8 %}
+                                                <span class="text-danger fw-bold">-${{ doc.total|floatformat:2 }}</span>
+                                            {% else %}
+                                                <span class="text-success fw-bold">+${{ doc.total|floatformat:2 }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Movimientos de Caja -->
+                {% if movements %}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0 text-white">
+                            <span class="fas fa-exchange-alt me-2"></span>
+                            Movimientos de Caja ({{ movements|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th class="text-end">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for movement in movements %}
+                                    <tr>
+                                        <td>
+                                            {% if movement.movement_type == 'INCOME' %}
+                                                <span class="badge bg-success">{{ movement.get_movement_type_display }}</span>
+                                            {% elif movement.movement_type == 'EXPENSE' %}
+                                                <span class="badge bg-danger">{{ movement.get_movement_type_display }}</span>
+                                            {% elif movement.movement_type == 'WITHDRAWAL' %}
+                                                <span class="badge bg-warning">{{ movement.get_movement_type_display }}</span>
+                                            {% elif movement.movement_type == 'ADJUSTMENT' %}
+                                                <span class="badge bg-secondary">{{ movement.get_movement_type_display }}</span>
+                                            {% else %}
+                                                <span class="badge bg-info">{{ movement.get_movement_type_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ movement.description }}</td>
+                                        <td class="text-end">
+                                            {% if movement.movement_type == 'ADJUSTMENT' %}
+                                                {% if movement.amount < 0 %}
+                                                    <span class="text-danger fw-bold">-${{ movement.amount|floatformat:2|cut:"-" }}</span>
+                                                {% else %}
+                                                    <span class="text-success fw-bold">+${{ movement.amount|floatformat:2 }}</span>
+                                                {% endif %}
+                                            {% elif movement.movement_type == 'INCOME' or movement.movement_type == 'DEPOSIT' %}
+                                                <span class="text-success fw-bold">+${{ movement.amount|floatformat:2 }}</span>
+                                            {% else %}
+                                                <span class="text-danger fw-bold">-${{ movement.amount|floatformat:2 }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Monto esperado -->
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-0">Efectivo Esperado en Caja</h6>
+                                <small class="text-muted">(Solo efectivo: inicial + cobros en efectivo + movimientos de caja)</small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h4 class="text-warning mb-0">${{ expected_cash|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secuencia completa de tickets del turno (#9) -->
+                {% include "cashier/shift/_secuencia_tickets.html" with table_id="ticketsTable" %}
+
+                <form id="closingCountForm">
+                    {% csrf_token %}
+
+                    <!-- Billetes -->
+                    <h5 class="mb-3">
+                        <span class="fas fa-money-bill-wave me-2"></span>
+                        Billetes
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $1000</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_1000"
+                                       data-value="1000" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $500</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_500"
+                                       data-value="500" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $200</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_200"
+                                       data-value="200" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $100</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_100"
+                                       data-value="100" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $50</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_50"
+                                       data-value="50" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $20</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_20"
+                                       data-value="20" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Billetes de $10</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control bill-input" name="bills_10"
+                                       data-value="10" min="0" value="0">
+                                <span class="input-group-text bill-total">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monedas -->
+                    <h5 class="mb-3">
+                        <span class="fas fa-coins me-2"></span>
+                        Monedas
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Total en Monedas</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="coins" name="coins"
+                                       step="0.01" min="0" value="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumen -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <strong>Total Contado:</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <h4 class="text-success mb-0" id="totalCounted">$0.00</h4>
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <strong>Monto Esperado:</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <h4 class="text-warning mb-0">${{ expected_cash|floatformat:2 }}</h4>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-6">
+                                    <h5 class="mb-0">Diferencia:</h5>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <h3 class="mb-0" id="difference">$0.00</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notas -->
+                    <div class="mb-4">
+                        <label class="form-label">Notas/Observaciones (Opcional)</label>
+                        <textarea class="form-control" name="notes" rows="3"
+                                  placeholder="Ingresa cualquier observación relevante sobre el arqueo o explica diferencias..."></textarea>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'cashier:dashboard' %}" class="btn btn-outline-secondary">
+                            <span class="fas fa-times me-2"></span>
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <span class="fas fa-save me-2"></span>
+                            Guardar Arqueo
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    window.EXPECTED_CASH = {{ expected_cash|default:0 }};
+    window.CURRENT_SHIFT_ID = "{{ current_shift.id }}";
+    window.CASHIER_DASHBOARD_URL = "{% url 'cashier:dashboard' %}";
+</script>
+<script src="{% static 'build/js/views/cashier/count/closing.js' %}"></script>
+{% endblock %}

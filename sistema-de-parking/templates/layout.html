@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% include 'components/aside.html' %}
+{% include 'components/header.html' %}
+<div class="content" id="content">
+    {% include 'components/breadcrumb.html' %}
+    {% block main_content %}
+    
+    {% endblock %}
+    {% include 'components/footer.html' %}
+</div>
+
+{% endblock %}

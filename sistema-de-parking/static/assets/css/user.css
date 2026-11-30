@@ -1,0 +1,22 @@
+/* prettier-ignore */
+/*# sourceMappingURL=user.css.map */
+
+.bg-primary-orange {
+    background-color: #EC8C50 !important;
+}
+
+.text-orange {
+    color: #EC8C50 !important;
+}
+
+/* Fix: animar margin-left del contenido al colapsar/expandir el aside */
+@media (min-width: 992px) {
+    .navbar-vertical.navbar-expand-lg ~ .navbar-top ~ .content {
+        transition: margin-left 0.2s ease;
+    }
+
+    /* Selector con ~ (general sibling) para mayor robustez */
+    .navbar-vertical-collapsed .navbar-vertical.navbar-expand-lg ~ .navbar-top ~ .content {
+        margin-left: 4rem !important;
+    }
+}

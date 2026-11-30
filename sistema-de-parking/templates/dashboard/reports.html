@@ -1,0 +1,100 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="mb-4">
+            <h2 class="mb-2">Reportes</h2>
+            <h5 class="text-body-tertiary fw-semibold">Informes del sistema. Cada reporte se puede descargar en Excel.</h5>
+        </div>
+
+        {# ===================== ESTACIONAMIENTO (base) ===================== #}
+        <h5 class="mb-3"><span class="fas fa-square-parking text-primary me-2"></span>Estacionamiento</h5>
+        <div class="row g-4 mb-5">
+            {% include 'dashboard/_report_card.html' with title='Ocupación por hora' desc='Promedio de ocupación por franja horaria (últimos 7 días).' url_name='dashboard_occupancy_by_hour' icon='fa-clock' color='primary' %}
+            {% include 'dashboard/_report_card.html' with title='Distribución de estadía' desc='Cuánto tiempo permanecen los vehículos.' url_name='dashboard_stay_duration' icon='fa-hourglass-half' color='primary' %}
+            {% include 'dashboard/_report_card.html' with title='Tipos de vehículo' desc='Distribución de tickets por tipo de vehículo (hoy).' url_name='dashboard_vehicle_types' icon='fa-car' color='primary' %}
+        </div>
+
+        {# ===================== CONTROL (solo administradores) ===================== #}
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <h5 class="mb-3"><span class="fas fa-ban text-secondary me-2"></span>Control</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="icon-circle icon-circle-lg bg-secondary-subtle">
+                                <span class="fas fa-ban text-secondary fs-3"></span>
+                            </div>
+                            <div class="ms-3"><h5 class="mb-0">Tickets anulados</h5></div>
+                        </div>
+                        <p class="text-body-tertiary fs-9 mb-3 flex-grow-1">Quién anuló cada ticket, cuándo y por qué, y cuántos anuló cada usuario.</p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'reports.anulados' %}?format=xlsx" class="btn btn-sm btn-secondary">
+                                <span class="fas fa-file-excel me-1"></span>Excel
+                            </a>
+                            <a href="{% url 'reports.anulados' %}" class="btn btn-sm btn-outline-secondary" id="card-tickets-anulados">
+                                <span class="fas fa-list me-1"></span>Ver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {# ===================== CAJA / INGRESOS ===================== #}
+        {% if 'cashier' in active_modules %}
+        <h5 class="mb-3"><span class="fas fa-cash-register text-success me-2"></span>Caja e ingresos</h5>
+        <div class="row g-4 mb-5">
+            {% include 'dashboard/_report_card.html' with title='Ingresos últimos 7 días' desc='Recaudación diaria de la última semana.' url_name='dashboard_revenue_chart' icon='fa-chart-line' color='success' %}
+            {% include 'dashboard/_report_card.html' with title='Ingresos por método de pago' desc='Recaudación discriminada por forma de pago.' url_name='dashboard_payment_methods' icon='fa-credit-card' color='success' %}
+            {% include 'dashboard/_report_card.html' with title='Ingresos por tipo de vehículo' desc='Recaudación por categoría de vehículo.' url_name='dashboard_revenue_by_vehicle' icon='fa-coins' color='success' %}
+        </div>
+        {% endif %}
+
+        {# ===================== CLIENTES ===================== #}
+        <h5 class="mb-3"><span class="fas fa-users text-info me-2"></span>Clientes</h5>
+        <div class="row g-4 mb-5">
+            {% include 'dashboard/_report_card.html' with title='Frecuentes vs regulares' desc='Proporción de clientes con abono vs ocasionales (hoy).' url_name='dashboard_client_types' icon='fa-user-group' color='info' %}
+        </div>
+
+        {# ===================== FACTURACIÓN (módulo billing) ===================== #}
+        {% if 'billing' in active_modules %}
+        <h5 class="mb-3"><span class="fas fa-file-invoice-dollar text-warning me-2"></span>Facturación</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="icon-circle icon-circle-lg bg-warning-subtle">
+                                <span class="fas fa-receipt text-warning fs-3"></span>
+                            </div>
+                            <div class="ms-3"><h5 class="mb-0">Comprobantes emitidos</h5></div>
+                        </div>
+                        <p class="text-body-tertiary fs-9 mb-3">Listado de facturas/tiques fiscales emitidos (AFIP).</p>
+                        <a href="{% url 'billing.index' %}" class="btn btn-sm btn-outline-warning">
+                            <span class="fas fa-arrow-up-right-from-square me-1"></span>Ver listado
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {# ===================== LAVADERO (módulo opcional, solo si activo) ===================== #}
+        {% if 'lavadero' in active_modules %}
+        <h5 class="mb-3"><span class="fas fa-soap text-primary me-2"></span>Lavadero</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <div class="alert alert-subtle-primary mb-0">
+                    El módulo Lavadero está activo. Sus reportes aparecerán acá a medida que se registren datos.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

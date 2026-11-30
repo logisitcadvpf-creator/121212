@@ -1,0 +1,148 @@
+{
+    "device_id": "OCR",
+    "cameras": [
+        {
+            "name": "Entrada abonado",
+            "url": "rtsp://USUARIO:CLAVE@IP_CAMARA:554/Streaming/Channels/101/",
+            "processing_type": "plate",
+            "plate_engine": "fast_alpr",
+            "device": "gpu",
+            "frame_skip": "15",
+            "averaging_enabled": false,
+            "enabled": false,
+            "role": "SUBSCRIBER_ENTRY",
+            "filter_rules": {
+                "cases": [],
+                "direction": {
+                    "min_observations": 3,
+                    "min_change_ratio": 0.1,
+                    "track_timeout_seconds": 2.0
+                },
+                "debug_enabled": false
+            }
+        },
+        {
+            "name": "Salida abonado",
+            "url": "rtsp://USUARIO:CLAVE@IP_CAMARA:554/Streaming/Channels/101/",
+            "processing_type": "plate",
+            "plate_engine": "fast_alpr",
+            "device": "gpu",
+            "frame_skip": "25",
+            "averaging_enabled": false,
+            "enabled": false,
+            "role": "SUBSCRIBER_EXIT",
+            "filter_rules": {
+                "cases": [],
+                "direction": {
+                    "min_observations": 3,
+                    "min_change_ratio": 0.1,
+                    "track_timeout_seconds": 2.0
+                },
+                "debug_enabled": false
+            }
+        },
+        {
+            "name": "ocr 1",
+            "url": "rtsp://USUARIO:CLAVE@IP_CAMARA:554/Streaming/Channels/101/",
+            "processing_type": "plate",
+            "plate_engine": "fast_alpr",
+            "device": "gpu",
+            "frame_skip": "15",
+            "averaging_enabled": true,
+            "enabled": false,
+            "role": "ENTRY_PLATE",
+            "filter_rules": {
+                "cases": [],
+                "direction": {
+                    "min_observations": 3,
+                    "min_change_ratio": 0.1,
+                    "track_timeout_seconds": 2.0
+                },
+                "debug_enabled": false
+            }
+        },
+        {
+            "name": "salida por hora",
+            "url": "rtsp://USUARIO:CLAVE@IP_CAMARA:554/Streaming/Channels/101/",
+            "processing_type": "plate",
+            "plate_engine": "fast_alpr",
+            "device": "gpu",
+            "frame_skip": "25",
+            "averaging_enabled": true,
+            "enabled": false,
+            "filter_rules": {
+                "cases": [],
+                "direction": {
+                    "min_observations": 3,
+                    "min_change_ratio": 0.1,
+                    "track_timeout_seconds": 2.0
+                },
+                "debug_enabled": false
+            }
+        },
+        {
+            "name": "Categorizacion",
+            "url": "rtsp://USUARIO:CLAVE@IP_CAMARA:554/Streaming/Channels/101/",
+            "processing_type": "vehicle",
+            "plate_engine": "fast_alpr",
+            "device": "cpu",
+            "frame_skip": "20",
+            "averaging_enabled": true,
+            "enabled": false,
+            "role": "ENTRY_CATEGORY"
+        }
+    ],
+    "api_endpoint_url": "http://localhost:8000/api/ticket/ocr-detection/",
+    "log_clear_interval_minutes": 60,
+    "vehicle_classification": {
+        "global_confidence_threshold": 0.2,
+        "classifier_confidence_threshold": 0.35,
+        "categorization_mode": "classifier",
+        "classes": [
+            {
+                "yolo_class": "car",
+                "confidence_threshold": 0.4
+            },
+            {
+                "yolo_class": "truck",
+                "confidence_threshold": 0.3
+            },
+            {
+                "yolo_class": "bus",
+                "confidence_threshold": 0.4
+            },
+            {
+                "yolo_class": "motorcycle",
+                "confidence_threshold": 0.4
+            },
+            {
+                "yolo_class": "bicycle",
+                "confidence_threshold": 0.4
+            }
+        ],
+        "category_overrides": {
+            "Auto": "Auto",
+            "Camioneta": "Camioneta",
+            "SUV": "Camioneta",
+            "Pickup": "Pickup",
+            "Moto": "Moto",
+            "Bicicleta": "Bicicleta"
+        }
+    },
+    "plate_recognition": {
+        "detector_model": "yolo-v9-t-384-license-plate-end2end",
+        "detector_conf_thresh": 0.4,
+        "ocr_model": "argentinian-plates-cnn-synth-model",
+        "min_confidence": 0.35
+    },
+    "performance": {
+        "torch_num_threads": 0,
+        "opencv_num_threads": 0,
+        "plate_reader_pool_size": 2,
+        "max_plate_candidates": 8
+    },
+    "console_log": {
+        "only_frame_requests": true,
+        "cameras": []
+    }
+}

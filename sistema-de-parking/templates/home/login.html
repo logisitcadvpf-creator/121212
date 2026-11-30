@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container">
+    <div class="row flex-center min-vh-100 py-5">
+        <form class="col-sm-10 col-md-8 col-lg-5 col-xl-5 col-xxl-3" method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <span class="d-flex flex-center text-decoration-none mb-4">
+                <div class="d-flex align-items-center fw-bolder fs-3 d-inline-block"><img
+                        src="{% static 'assets/img/icons/rottec.png' %}" alt="phoenix" width="300" />
+                </div>
+            </span>
+            <div class="text-center mb-7">
+                <h3 class="text-body-highlight">Iniciar sesión</h3>
+            </div>
+            <div class="position-relative">
+                <hr class="bg-body-secondary mt-5 mb-4" />
+                <div class="divider-content-center">login</div>
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label" for="user">Usuario</label>
+                <div class="form-icon-container">
+                    <input class="form-control form-icon-input" id="user" name="user" type="text" placeholder="Usuario" /><span
+                        class="fas fa-user text-body fs-9 form-icon"></span>
+                </div>
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label" for="password">Password</label>
+                <div class="form-icon-container data-password" >
+                    <input class="form-control form-icon-input pe-6" id="password" name="password" type="password"
+                        placeholder="Password" data-password-input="data-password-input" /><span
+                        class="fas fa-key text-body fs-9 form-icon"></span>
+                    <button type="button" class="btn px-3 py-0 h-100 position-absolute top-0 end-0 fs-7 text-body-tertiary"
+                        data-password-toggle="data-password-toggle"><span class="uil uil-eye show"></span><span
+                            class="uil uil-eye-slash hide"></span></button>
+                </div>
+            </div>
+            <input type="submit" class="btn btn-primary w-100 mt-3" style="background-color: #EC8C50;" id="login" value="Iniciar sesión" />
+        </form>
+        {% if error %}<div id="login-error" data-message="{{ error }}" hidden></div>{% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script src="{% static 'build/js/views/home/login.js' %}"></script>
+{% endblock %}

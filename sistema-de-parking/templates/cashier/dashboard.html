@@ -1,0 +1,406 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+            <h2 class="fw-bold mb-0">Dashboard de Caja</h2>
+            <div class="d-flex align-items-center gap-2">
+                <div class="text-muted">
+                    <span class="fas fa-calendar-day me-2"></span>
+                    {{ workday.date|date:"d/m/Y" }}
+                    {% if workday.status == 'OPEN' %}
+                        <span class="badge bg-success ms-2">Jornada Abierta</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">Jornada Cerrada</span>
+                    {% endif %}
+                </div>
+
+                <!-- Botones de gestión de jornada (solo supervisores) -->
+                {% if user.is_staff %}
+                    {% if workday.status == 'OPEN' %}
+                        <button id="btnCloseWorkDay" class="btn btn-sm btn-warning" title="Cerrar jornada manualmente">
+                            <span class="fas fa-lock me-1"></span>
+                            Cerrar Jornada
+                        </button>
+                    {% else %}
+                        <button id="btnReopenWorkDay" class="btn btn-sm btn-info" title="Reabrir jornada">
+                            <span class="fas fa-unlock me-1"></span>
+                            Reabrir Jornada
+                        </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_shift %}
+<!-- Flujo de Trabajo Visual -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <span class="fas fa-stream me-2"></span>
+                    Estado del Flujo de Trabajo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <!-- Paso 1: Jornada -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-calendar-day fs-3 text-success"></span>
+                        </div>
+                        <div class="fw-semibold">Jornada</div>
+                        <span class="badge bg-success mt-1">Abierta</span>
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        <span class="fas fa-arrow-right text-muted"></span>
+                    </div>
+
+                    <!-- Paso 2: Turno -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-clock fs-3 text-success"></span>
+                        </div>
+                        <div class="fw-semibold">Turno</div>
+                        <span class="badge bg-success mt-1">Abierto</span>
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        <span class="fas fa-arrow-right text-muted"></span>
+                    </div>
+
+                    <!-- Paso 3: Arqueo Apertura -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-calculator fs-3 {% if has_opening_count %}text-success{% else %}text-warning{% endif %}"></span>
+                        </div>
+                        <div class="fw-semibold">Arqueo Apertura</div>
+                        {% if has_opening_count %}
+                            <span class="badge bg-success mt-1">Realizado</span>
+                        {% else %}
+                            <span class="badge bg-warning mt-1">Pendiente</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        <span class="fas fa-arrow-right text-muted"></span>
+                    </div>
+
+                    <!-- Paso 4: Trabajo -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-briefcase fs-3 text-info"></span>
+                        </div>
+                        <div class="fw-semibold">Trabajo</div>
+                        <span class="badge bg-info mt-1">En Proceso</span>
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        <span class="fas fa-arrow-right text-muted"></span>
+                    </div>
+
+                    <!-- Paso 5: Arqueo Cierre -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-money-check-alt fs-3 {% if has_closing_count %}text-success{% else %}text-secondary{% endif %}"></span>
+                        </div>
+                        <div class="fw-semibold">Arqueo Cierre</div>
+                        {% if has_closing_count %}
+                            <span class="badge bg-success mt-1">Realizado</span>
+                        {% else %}
+                            <span class="badge bg-secondary mt-1">Pendiente</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-shrink-0">
+                        <span class="fas fa-arrow-right text-muted"></span>
+                    </div>
+
+                    <!-- Paso 6: Cerrar Turno -->
+                    <div class="text-center flex-grow-1 px-2 mb-2">
+                        <div class="mb-2">
+                            <span class="fas fa-door-open fs-3 text-secondary"></span>
+                        </div>
+                        <div class="fw-semibold">Cerrar Turno</div>
+                        <span class="badge bg-secondary mt-1">Pendiente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Información del Turno Actual -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <span class="fas fa-clock me-2"></span>
+                    Turno Activo - {{ shift_info.shift_type }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Hora de Apertura</small>
+                            <strong>{{ shift_info.opened_at|date:"H:i" }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Efectivo Inicial</small>
+                            <strong class="text-primary">${{ shift_info.initial_cash|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Total Recaudado</small>
+                            <strong class="text-success" id="statTotalCollected">${{ shift_info.total_collected|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Tickets Procesados</small>
+                            <strong class="text-info" id="statTicketsCount">{{ shift_info.total_tickets }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex flex-column">
+                            <small class="text-muted">Efectivo Esperado en Caja</small>
+                            <h4 class="text-warning mb-0" id="statExpectedCash">${{ shift_info.expected_cash|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{% url 'cashier:current_shift' %}" class="btn btn-outline-primary me-2">
+                            <span class="fas fa-eye me-1"></span>
+                            Ver Detalles
+                        </a>
+                        {% if has_closing_count %}
+                            <a href="{% url 'cashier:close_shift' %}" class="btn btn-danger">
+                                <span class="fas fa-door-open me-1"></span>
+                                Cerrar Turno
+                            </a>
+                        {% else %}
+                            <button class="btn btn-danger" disabled title="Debes realizar el arqueo de cierre primero">
+                                <span class="fas fa-door-open me-1"></span>
+                                Cerrar Turno
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas de Acción Requerida -->
+{% if not has_opening_count %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <span class="fas fa-exclamation-triangle me-3 fs-3"></span>
+            <div>
+                <h5 class="alert-heading mb-1">Arqueo de Apertura Pendiente</h5>
+                <p class="mb-0">Debes realizar el arqueo de apertura para comenzar a trabajar. Haz clic en la tarjeta "Arqueo de Apertura" abajo.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif not has_closing_count and shift_info.total_tickets > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info d-flex align-items-center" role="alert">
+            <span class="fas fa-info-circle me-3 fs-3"></span>
+            <div>
+                <h5 class="alert-heading mb-1">Recordatorio</h5>
+                <p class="mb-0">Cuando termines tu jornada, no olvides realizar el arqueo de cierre antes de cerrar el turno.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<!-- No hay turno activo -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <span class="fas fa-exclamation-triangle me-3 fs-3"></span>
+            <div>
+                <h5 class="alert-heading mb-1">No tenes un turno abierto</h5>
+                <p class="mb-0">Para comenzar a trabajar, tenes que abrir un nuevo turno.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Acciones Rápidas -->
+<div class="row g-4">
+    {% if not current_shift %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'cashier:open_shift' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center border-success">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-door-closed text-success fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Abrir Turno</h4>
+                    <small class="text-muted mt-2">Iniciar nueva jornada de trabajo</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    {% if current_shift %}
+    <!-- Arqueo de Apertura -->
+    <div class="col-12 col-md-6 col-lg-4">
+        {% if has_opening_count %}
+            <!-- Ya se hizo el arqueo de apertura -->
+            <div class="card dashboard-card text-center border-success position-relative" style="opacity: 0.7;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-calculator text-success fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Arqueo de Apertura</h4>
+                    <small class="text-success mt-2">
+                        <span class="fas fa-check-circle me-1"></span>
+                        Completado
+                    </small>
+                </div>
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-success">
+                        <span class="fas fa-check"></span>
+                    </span>
+                </div>
+            </div>
+        {% else %}
+            <!-- Falta hacer arqueo de apertura -->
+            <a href="{% url 'cashier:opening_count' %}" class="text-decoration-none">
+                <div class="card dashboard-card text-center border-warning hover-shadow">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <span class="fas fa-calculator text-warning fs-1 mb-3"></span>
+                        <h4 class="fw-bold text-body-emphasis mb-0">Arqueo de Apertura</h4>
+                        <small class="text-warning mt-2">
+                            <span class="fas fa-exclamation-triangle me-1"></span>
+                            Pendiente - Clic para realizar
+                        </small>
+                    </div>
+                </div>
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Arqueo de Cierre -->
+    <div class="col-12 col-md-6 col-lg-4">
+        {% if has_closing_count %}
+            <!-- Ya se hizo el arqueo de cierre -->
+            <div class="card dashboard-card text-center border-success position-relative" style="opacity: 0.7;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-money-check-alt text-success fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Arqueo de Cierre</h4>
+                    <small class="text-success mt-2">
+                        <span class="fas fa-check-circle me-1"></span>
+                        Completado
+                    </small>
+                </div>
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-success">
+                        <span class="fas fa-check"></span>
+                    </span>
+                </div>
+            </div>
+        {% elif not has_opening_count %}
+            <!-- No se puede hacer cierre sin apertura -->
+            <div class="card dashboard-card text-center" style="opacity: 0.5; cursor: not-allowed;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-money-check-alt text-secondary fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-secondary mb-0">Arqueo de Cierre</h4>
+                    <small class="text-muted mt-2">
+                        <span class="fas fa-lock me-1"></span>
+                        Requiere arqueo de apertura
+                    </small>
+                </div>
+            </div>
+        {% else %}
+            <!-- Se puede hacer el cierre -->
+            <a href="{% url 'cashier:closing_count' %}" class="text-decoration-none">
+                <div class="card dashboard-card text-center hover-shadow">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <span class="fas fa-money-check-alt text-primary fs-1 mb-3"></span>
+                        <h4 class="fw-bold text-body-emphasis mb-0">Arqueo de Cierre</h4>
+                        <small class="text-muted mt-2">Contar efectivo final</small>
+                    </div>
+                </div>
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Movimientos -->
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'cashier:current_shift' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center hover-shadow">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-exchange-alt text-info fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Movimientos</h4>
+                    <small class="text-muted mt-2">Ver y registrar movimientos de caja</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'ticket.panel' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-ticket-alt text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Tickets</h4>
+                    <small class="text-muted mt-2">Ver tickets de estacionamiento</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'client.index' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-user-friends text-orange fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Clientes</h4>
+                    <small class="text-muted mt-2">Gestionar clientes frecuentes</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'cashier:documentation' %}" class="text-decoration-none">
+            <div class="card dashboard-card text-center border-info hover-shadow">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <span class="fas fa-book-open text-info fs-1 mb-3"></span>
+                    <h4 class="fw-bold text-body-emphasis mb-0">Documentación</h4>
+                    <small class="text-muted mt-2">Guía de Jornadas, Turnos y Arqueos</small>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    window.HAS_CURRENT_SHIFT = {{ current_shift|yesno:"true,false" }};
+    window.SHIFT_STATUS_URL = "{% url 'cashier:shift_status_api' %}";
+</script>
+<script src="{% static 'build/js/views/cashier/dashboard/index.js' %}"></script>
+{% endblock %}

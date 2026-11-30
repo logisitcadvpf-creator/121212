@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="content">
+    <div class="pb-5">
+        <div class="mb-4">
+            <h2 class="mb-2">Puesta en marcha</h2>
+            <h5 class="text-body-tertiary fw-semibold">Configurá la máquina paso a paso desde el navegador.</h5>
+        </div>
+
+        {# Resumen de pasos obligatorios #}
+        <div class="card mb-4">
+            <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    {% if all_required_done %}
+                        <span class="badge badge-phoenix badge-phoenix-success fs-9">
+                            <span class="fas fa-circle-check me-1"></span>Listo para operar
+                        </span>
+                        <p class="text-body-tertiary fs-9 mb-0 mt-2">Los pasos obligatorios están completos.</p>
+                    {% else %}
+                        <span class="badge badge-phoenix badge-phoenix-warning fs-9">
+                            <span class="fas fa-triangle-exclamation me-1"></span>Faltan pasos obligatorios
+                        </span>
+                        <p class="text-body-tertiary fs-9 mb-0 mt-2">Completá los pasos marcados como obligatorios para empezar a operar.</p>
+                    {% endif %}
+                </div>
+                <div class="text-end">
+                    <h3 class="mb-0">{{ required_done }}/{{ required_total }}</h3>
+                    <p class="text-body-tertiary fs-9 mb-0">obligatorios</p>
+                </div>
+            </div>
+        </div>
+
+        {# Lista de pasos #}
+        <div class="row g-4">
+            {% for step in steps %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <a href="{% url step.url %}" class="text-decoration-none">
+                    <div class="card h-100 hover-shadow">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="icon-circle icon-circle-lg bg-{{ step.color }}-subtle">
+                                    <span class="fas {{ step.icon }} text-{{ step.color }} fs-3"></span>
+                                </div>
+                                {% if step.done is True %}
+                                    <span class="badge badge-phoenix badge-phoenix-success"><span class="fas fa-check me-1"></span>Hecho</span>
+                                {% elif step.done is False %}
+                                    {% if step.required %}
+                                        <span class="badge badge-phoenix badge-phoenix-warning"><span class="fas fa-clock me-1"></span>Pendiente</span>
+                                    {% else %}
+                                        <span class="badge badge-phoenix badge-phoenix-secondary">Sin configurar</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-phoenix badge-phoenix-info">Opcional</span>
+                                {% endif %}
+                            </div>
+                            <h5 class="mb-1">{{ step.title }}
+                                {% if step.required %}<span class="text-danger" title="Obligatorio">*</span>{% endif %}
+                            </h5>
+                            <p class="text-body-tertiary fs-9 mb-0">{{ step.desc }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="text-body-tertiary fs-9 mt-4 mb-0">
+            <span class="text-danger">*</span> Pasos obligatorios para poder operar (crear y cobrar tickets).
+        </p>
+    </div>
+</div>
+{% endblock %}

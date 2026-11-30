@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+logs/
+# Config real de cada caja (IP del server, clave de Redis, impresora).
+# Partir de printer_config.example.json y guardar como printer_config.json.
+printer_config.json

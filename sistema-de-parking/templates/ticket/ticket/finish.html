@@ -1,0 +1,467 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block main_content %}
+<div class="d-flex flex-center content-min-h">
+  <div class="py-4 w-100" style="max-width: 1200px; padding: 0 20px;">
+    {% if no_ticket %}
+      <h1 class="text-body-secondary fw-normal mb-5 text-center">Escanee el código QR para cerrar el Ticket</h1>
+    {% else %}
+      {% if ticket.status == 'CLOSED' %}
+        <div class="card shadow-sm"
+             data-entry-iso="{{ ticket.entry_time.isoformat }}"
+             data-exit-iso="{{ ticket.exit_time.isoformat }}">
+          <div class="card-body p-4">
+            <h2 class="text-center mb-4 text-success">
+              <i class="fas fa-check-circle"></i> Ticket Cerrado
+            </h2>
+
+            <div class="row">
+              {% if ticket.entry_image or ticket.entry_image_category %}
+              <div class="col-12 col-md-6 mb-4 mb-md-0">
+                <div class="row g-2">
+                    {% if ticket.entry_image %}
+                    <div class="{% if ticket.entry_image_category %}col-12{% else %}col-12{% endif %} text-center">
+                      <img src="{{ ticket.entry_image.url }}" alt="Vehículo al ingresar" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain;">
+                    </div>
+                    {% endif %}
+                    {% if ticket.entry_image_category %}
+                    <div class="{% if ticket.entry_image %}col-12{% else %}col-12{% endif %} text-center">
+                      <img src="{{ ticket.entry_image_category.url }}" alt="Categoría del vehículo" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain;">
+                    </div>
+                    {% endif %}
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+              {% else %}
+              <div class="col-12">
+              {% endif %}
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Patente:</span>
+                    <span class="text-end">{{ ticket.license_plate }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Tipo de vehículo:</span>
+                    <span class="text-end">{{ ticket.vehicle_type.label }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Ticket N°:</span>
+                    <span class="text-end">{{ ticket.ticket_number }}</span>
+                  </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Entrada:</span>
+                    <span class="text-end" id="entry-time">{{ ticket.entry_time|date:"d/m/Y H:i" }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Salida:</span>
+                    <span class="text-end" id="exit-time">{{ ticket.exit_time|date:"d/m/Y H:i" }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Tiempo transcurrido:</span>
+                    <span class="text-end fw-bold" id="time-elapsed">Calculando...</span>
+                  </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold">Total pagado:</span>
+                    <span class="fs-5 fw-bold text-warning">$ <span id="total-amount">{{ ticket.total_amount|floatformat:0 }}</span></span>
+                  </div>
+                </div>
+
+                <a class="btn btn-lg btn-orange w-100" href="{% if return_url %}{{ return_url }}{% else %}{% url 'ticket.view_all' %}{% endif %}">Volver al listado</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% elif ticket.status == 'ANULADO' %}
+        {# Anulado (#5/#19): no se cobra. Solo el aviso, sin formulario de cobro. #}
+        <div class="card shadow-sm" id="ticket-anulado"
+             data-entry-iso="{{ ticket.entry_time.isoformat }}"
+             data-exit-iso="{{ ticket.exit_time.isoformat }}">
+          <div class="card-body p-4">
+            <h2 class="text-center mb-4 text-secondary">
+              <i class="fas fa-ban"></i> Ticket anulado
+            </h2>
+            <div class="alert alert-secondary mb-4" role="alert">
+              Este ticket está anulado: no se cobra ni se factura.
+              <strong>Anulado{% if ticket.voided_at %} el {{ ticket.voided_at|date:"d/m/Y H:i" }}{% endif %}{% if ticket.voided_by %} por {{ ticket.voided_by.get_full_name|default:ticket.voided_by.username }}{% endif %}</strong>{% if ticket.void_reason %} — {{ ticket.get_void_reason_display }}{% endif %}.
+              {% if ticket.void_note %}<div class="mt-2">Nota: {{ ticket.void_note|linebreaksbr }}</div>{% endif %}
+            </div>
+            <div class="mb-4">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold">Ticket N°:</span>
+                <span class="text-end">{{ ticket.ticket_number }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold">Patente:</span>
+                <span class="text-end">{{ ticket.license_plate }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold">Entrada:</span>
+                <span class="text-end">{{ ticket.entry_time|date:"d/m/Y H:i" }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold">Tiempo hasta la anulación:</span>
+                <span class="text-end fw-bold" id="time-elapsed">Calculando...</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <a class="btn btn-lg btn-secondary flex-fill" href="{% url 'ticket.view' id=ticket.id %}">Ver ticket</a>
+              <a class="btn btn-lg btn-orange flex-fill" href="{% if return_url %}{{ return_url }}{% else %}{% url 'ticket.view_all' %}{% endif %}">Volver al listado</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="card shadow-sm"
+             data-entry-iso="{{ ticket.entry_time.isoformat }}"
+             data-vehicle-type="{{ ticket.vehicle_type.code }}">
+          <div class="card-body p-4">
+            <h2 class="text-center mb-1 text-success">Confirmar Cierre de Ticket</h2>
+
+            <div class="row">
+              {% if ticket.entry_image or ticket.entry_image_category %}
+              <div class="col-12 col-md-6 mb-4 mb-md-0">
+                <!-- Toggle emitir comprobante (siempre visible) -->
+                <div class="bg-light border rounded-2 px-3 py-2 mb-2">
+                  <div class="form-check form-switch mb-0 d-flex align-items-center">
+                    <input class="form-check-input me-2" type="checkbox" role="switch" id="chkEmitirComprobante" style="cursor:pointer;width:2.5em;height:1.25em;margin-top:0.2em;">
+                    <label class="form-check-label fw-bold fs-6" for="chkEmitirComprobante" style="cursor:pointer;">
+                      <i class="fas fa-file-invoice me-2 text-primary"></i>Emitir comprobante fiscal
+                    </label>
+                  </div>
+                </div>
+                <div id="imagesSection">
+                  <div class="row g-2 mb-2">
+                      {% if ticket.entry_image %}
+                      <div class="col-12 text-center">
+                        <img src="{{ ticket.entry_image.url }}" alt="Vehículo al ingresar" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain;">
+                      </div>
+                      {% endif %}
+                      {% if ticket.entry_image_category %}
+                      <div class="col-12 text-center">
+                        <img src="{{ ticket.entry_image_category.url }}" alt="Categoría del vehículo" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain;">
+                      </div>
+                      {% endif %}
+                  </div>
+                  <div class="text-center">
+                    <small class="text-muted me-2">¿Algo no coincide?</small>
+                    <a href="{% url 'ticket.edit' id=ticket.id %}" class="btn btn-outline-warning btn-sm fs-9 py-1">
+                      <i class="fas fa-edit me-1"></i>Editar ticket
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+              {% else %}
+              <div class="col-12">
+              {% endif %}
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Patente:</span>
+                    <span class="text-end">{{ ticket.license_plate }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Tipo de vehículo:</span>
+                    <span class="text-end" id="vehicle-type-display">{{ ticket.vehicle_type.label }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Ticket N°:</span>
+                    <span class="text-end">{{ ticket.ticket_number }}</span>
+                  </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Entrada:</span>
+                    <span class="text-end">{{ ticket.entry_time|date:"d/m/Y H:i" }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Ahora:</span>
+                    <span class="text-end fw-bold" id="current-time">--:--</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-semibold">Tiempo transcurrido:</span>
+                    <span class="text-end fw-bold text-info" id="time-elapsed">Calculando...</span>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold">Total a pagar:</span>
+                    <div class="d-flex align-items-center gap-1">
+                      <span class="fs-5 fw-bold text-warning">$</span>
+                      <input type="text" id="total-amount" value="0" readonly tabindex="-1"
+                             class="fs-5 fw-bold text-warning text-end"
+                             style="width:140px;border:none;background:transparent;outline:none;cursor:default;">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label for="vehicle-type" class="form-label fw-semibold fs-7">Tipo de vehículo:</label>
+                  <select class="form-select form-select-lg" id="vehicle-type" required>
+                    <option value="">Seleccione un tipo de vehículo</option>
+                    {% for vehicle_type in vehicle_types %}
+                    <option value="{{ vehicle_type.id }}" data-label="{{ vehicle_type.label }}" {% if vehicle_type.id == ticket.vehicle_type_id %}selected{% endif %}>{{ vehicle_type.label }}</option>
+                    {% endfor %}
+                  </select>
+                  {% if is_generic_vehicle %}
+                  <div class="form-text text-warning">Selecciona el tipo real para cerrar el ticket.</div>
+                  {% endif %}
+                </div>
+
+                <div class="mb-4">
+                  <label for="payment-method" class="form-label fw-semibold fs-7">Método de pago:</label>
+                  <select class="form-select form-select-lg" id="payment-method" required>
+                    <option value="CASH" selected>Efectivo</option>
+                    <option value="CREDIT_CARD">Tarjeta de Crédito</option>
+                    <option value="DEBIT_CARD">Tarjeta de Débito</option>
+                    <option value="MERCADOPAGO">Mercadopago</option>
+                    {% if not hide_gratification %}<option value="GRATIFICATION">Gratificación</option>{% endif %}
+                    <option value="OTHER">Otros</option>
+                  </select>
+                  <div id="comprobante-required-hint" class="form-text text-primary d-none">
+                    <i class="fas fa-file-invoice me-1"></i>Este medio de pago requiere emitir comprobante fiscal.
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label fw-semibold fs-7 d-block">Convenio / Descuento:</label>
+                  <button type="button" class="btn btn-outline-primary btn-lg w-100 d-flex justify-content-between align-items-center"
+                          id="btn-adjustment" data-bs-toggle="modal" data-bs-target="#adjustmentModal">
+                    <span id="adjustment-btn-text"><i class="fas fa-tag me-2"></i>Aplicar convenio / descuento</span>
+                    <i class="fas fa-chevron-right"></i>
+                  </button>
+                  <div id="discount-summary" class="text-success fw-semibold fs-7 mt-2 d-none"></div>
+                  {% if premarked_adjustment %}
+                  <div id="premarked-hint" class="form-text text-primary">
+                    <i class="fas fa-bookmark me-1"></i>Descuento pre-marcado: {{ premarked_adjustment.label }}{% if ticket.premarked_by %} (por {{ ticket.premarked_by.get_full_name|default:ticket.premarked_by.username }}){% endif %}. Lo podés cambiar o quitar.
+                  </div>
+                  {% endif %}
+                </div>
+                {% if not ticket.entry_image and not ticket.entry_image_category %}
+                <!-- Toggle emitir comprobante (sin imágenes: se muestra aquí) -->
+                <div class="form-check form-switch d-flex justify-content-center align-items-center gap-2 bg-light border rounded-2 px-3 py-2 mb-3">
+                  <input class="form-check-input flex-shrink-0" type="checkbox" role="switch" id="chkEmitirComprobante" style="width:2.8em;height:1.5em;cursor:pointer;">
+                  <label class="form-check-label fw-bold fs-6 mb-0" for="chkEmitirComprobante" style="cursor:pointer;">
+                    <i class="fas fa-file-invoice me-2 text-primary"></i>Emitir comprobante fiscal
+                  </label>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-3">
+                  <a href="{% if return_url %}{{ return_url }}{% else %}{% url 'ticket.view_all' %}{% endif %}" class="btn btn-lg btn-secondary flex-fill">
+                    Cancelar
+                  </a>
+                  <button class="btn btn-lg btn-orange flex-fill" id="ticket-close" data-id="{{ ticket.id }}">
+                    Cerrar Ticket
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: seleccionar/crear convenio o descuento -->
+        <div class="modal fade" id="adjustmentModal" tabindex="-1" aria-labelledby="adjustmentModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="adjustmentModalLabel">Convenio / Descuento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+              </div>
+              <div class="modal-body">
+                <input type="text" id="adjustment-search" class="form-control mb-3" placeholder="Buscar por nombre…" autocomplete="off">
+
+                <button type="button" class="list-group-item list-group-item-action rounded border mb-3" data-clear="1" id="adjustment-clear">
+                  <i class="fas fa-ban me-2 text-muted"></i>Sin ajuste
+                </button>
+
+                <div class="row g-3 mb-2">
+                  <div class="col-12 col-md-6">
+                    <h6 class="fw-bold text-primary mb-2"><i class="fas fa-handshake me-1"></i>Convenios (tarifa fija)</h6>
+                    <div id="adjustment-list-fixed" class="list-group" style="max-height:300px;overflow-y:auto;">
+                      <!-- items cargados por JS -->
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <h6 class="fw-bold text-info mb-2"><i class="fas fa-percent me-1"></i>Descuentos</h6>
+                    <div id="adjustment-list-percent" class="list-group" style="max-height:300px;overflow-y:auto;">
+                      <!-- items cargados por JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border-top pt-3">
+                  <button type="button" class="btn btn-success btn-lg w-100 mb-3" id="adjustment-new-toggle">
+                    <i class="fas fa-plus-circle me-2"></i>Crear nuevo convenio / descuento
+                  </button>
+                  <div id="adjustment-new-form" class="d-none">
+                    <div class="row g-2">
+                      <div class="col-12 col-sm-5">
+                        <label class="form-label fs-9 mb-1">Identificador</label>
+                        <input type="text" id="adjustment-new-label" class="form-control form-control-sm" placeholder="Ej: ALAS, EVENTO" maxlength="50" autocomplete="off">
+                      </div>
+                      <div class="col-6 col-sm-4">
+                        <label class="form-label fs-9 mb-1">Tipo</label>
+                        <select id="adjustment-new-kind" class="form-select form-select-sm">
+                          <option value="PERCENT" selected>Descuento (%)</option>
+                          <option value="FIXED">Tarifa fija ($)</option>
+                        </select>
+                      </div>
+                      <div class="col-6 col-sm-3">
+                        <label class="form-label fs-9 mb-1" id="adjustment-new-value-label">Porcentaje</label>
+                        <div class="input-group input-group-sm">
+                          <span class="input-group-text" id="adjustment-new-prefix" style="display:none;">$</span>
+                          <input type="number" id="adjustment-new-value" class="form-control" placeholder="10" min="0" max="100" step="0.01">
+                          <span class="input-group-text" id="adjustment-new-suffix">%</span>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-success btn-sm mt-2 w-100" id="adjustment-new-save">Crear y aplicar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: comprobante fiscal (obligatorio para todo salvo gratificación) -->
+        <div class="modal fade" id="comprobanteModal" tabindex="-1" aria-labelledby="comprobanteModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="comprobanteModalLabel"><i class="fas fa-file-invoice me-2 text-primary"></i>Comprobante fiscal</h5>
+                <button type="button" class="btn-close" id="comprobante-close-x" aria-label="Cerrar"></button>
+              </div>
+              <div class="modal-body">
+                <div id="comprobanteMandatoryAlert" class="alert alert-warning py-2 px-3 fs-8 d-none" role="alert">
+                  <i class="fas fa-exclamation-triangle me-1"></i>
+                  El pago con <span id="comprobantePmLabel" class="fw-bold"></span> requiere emitir comprobante fiscal.
+                </div>
+                <!-- Tipo -->
+                <div class="mb-3">
+                  <label class="form-label fw-semibold fs-8 text-uppercase text-muted letter-spacing">Tipo de Comprobante</label>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="w-100 cursor-pointer">
+                        <input type="radio" name="finish_cbte_tipo" value="6" class="d-none" checked>
+                        <div class="cbte-tipo-card border rounded-2 p-2 text-center border-primary bg-primary bg-opacity-10 text-primary">
+                          <div class="fw-bold fs-8">FACTURA B</div>
+                          <div class="text-muted fs-10 small">Consumidor Final</div>
+                        </div>
+                      </label>
+                    </div>
+                    <div class="col-6">
+                      <label class="w-100 cursor-pointer">
+                        <input type="radio" name="finish_cbte_tipo" value="1" class="d-none">
+                        <div class="cbte-tipo-card border rounded-2 p-2 text-center">
+                          <div class="fw-bold fs-8">FACTURA A</div>
+                          <div class="text-muted fs-10 small">Resp. Inscripto</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <!-- Receptor opcional (Factura B) -->
+                <div id="finishReceptorOptional" class="mb-3">
+                  <div class="row g-2">
+                    <div class="col-3">
+                      <label class="form-label fs-9 mb-1">Tipo doc.</label>
+                      <select id="finishSelectDocTipo" class="form-select form-select-sm">
+                        <option value="99">CF</option>
+                        <option value="96" selected>DNI</option>
+                        <option value="86">CUIL</option>
+                        <option value="80">CUIT</option>
+                      </select>
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label fs-9 mb-1">Nro. documento</label>
+                      <input type="text" id="finishInputDocNro" class="form-control form-control-sm" placeholder="Opcional" maxlength="20" autocomplete="off">
+                    </div>
+                    <div class="col-5">
+                      <label class="form-label fs-9 mb-1">Nombre / Razón Social</label>
+                      <input type="text" id="finishInputNombre" class="form-control form-control-sm" placeholder="Opcional" maxlength="200">
+                    </div>
+                  </div>
+                </div>
+                <!-- Receptor CUIT obligatorio (Factura A) -->
+                <div id="finishReceptorCuit" class="d-none mb-3">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="form-label fs-9 mb-1">CUIT <span class="text-danger">*</span></label>
+                      <input type="text" id="finishInputCuit" class="form-control form-control-sm" placeholder="20-00000000-0" maxlength="13" autocomplete="off">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label fs-9 mb-1">Razón Social</label>
+                      <input type="text" id="finishInputRazonSocial" class="form-control form-control-sm" placeholder="Opcional" maxlength="200">
+                    </div>
+                  </div>
+                  <div id="finishClienteDropdown" class="list-group shadow mt-1 d-none" style="max-height:320px;overflow-y:auto;"></div>
+                </div>
+                <!-- IVA exento -->
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="finishChkIvaExento">
+                  <label class="form-check-label fs-9" for="finishChkIvaExento">
+                    Cliente IVA Exento <span class="text-muted fs-10">(el importe no lleva IVA)</span>
+                  </label>
+                </div>
+                <!-- Sin impresión -->
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="finishChkSkipPrint">
+                  <label class="form-check-label fs-9 text-muted" for="finishChkSkipPrint">Sin impresión</label>
+                </div>
+              </div>
+              <div class="modal-footer flex-column flex-sm-row gap-2">
+                <button type="button" class="btn btn-outline-secondary flex-sm-fill order-2 order-sm-1" id="comprobante-skip">Omitir comprobante</button>
+                <button type="button" class="btn btn-orange flex-sm-fill order-1 order-sm-2" id="comprobante-emit">
+                  <i class="fas fa-check me-1"></i>Cobrar y emitir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  {% if not no_ticket and ticket.status == 'OPEN' %}
+  window.TARIFF_DATA = {
+    firstHourRate: {{ tariff.first_hour_rate|unlocalize }},
+    fraction5minRate: {{ tariff.fraction_5min_rate|unlocalize }},
+    dailyRate: {{ tariff.daily_rate|unlocalize }},
+    halfDayEnabled: {{ tariff.half_day_enabled|yesno:"true,false" }},
+    halfDayRate: {% if tariff.half_day_rate is not None %}{{ tariff.half_day_rate|unlocalize }}{% else %}null{% endif %},
+    halfDayFromMinutes: {{ tariff.half_day_from_minutes|default:"null"|unlocalize }},
+    fullDayFromMinutes: {{ tariff.full_day_from_minutes|default:"null"|unlocalize }},
+  };
+  window.TARIFF_MAP = {{ tariff_map_json|safe }};
+  window.TARIFF_GRACE_MINUTES = {{ tariff_grace_minutes|default:5|unlocalize }};
+  window.TARIFF_GRACE_INCLUSIVE = {{ tariff_grace_inclusive|yesno:"true,false" }};
+  window.GENERIC_VEHICLE_TYPE_ID = {{ generic_vehicle_type_id|default:"null"|unlocalize }};
+  {% else %}
+  window.TARIFF_DATA = null;
+  window.TARIFF_MAP = null;
+  window.GENERIC_VEHICLE_TYPE_ID = null;
+  {% endif %}
+  window.RETURN_URL = "{{ return_url }}";
+</script>
+{{ premarked_adjustment|json_script:"premarked-adjustment" }}
+<script src="{% static 'build/js/views/ticket/ticket/finish.js' %}"></script>
+{% endblock %}
